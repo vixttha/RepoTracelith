@@ -42,7 +42,12 @@ function suggestions(view:ReturnType<typeof historyView>,profiles:any[],pending:
       if(c.conflict)out.push({kind:"reconcile_evidence",subject:p.id,resource:c.kind,reason:"Conflicting resource evidence",evidence:receipts,uncertainty:"No single current value asserted.",status:"suggestion",priority:2});
       else if(c.stale||c.coverage.some((x:any)=>x.status!=="complete"))out.push({kind:"refresh_evidence",subject:p.id,resource:c.kind,reason:c.stale?"Last complete scan is stale":"Resource coverage incomplete or unknown",evidence:receipts,uncertainty:receipts.length?"Current source state not established.":"Speculative until a collection receipt exists.",status:"suggestion",priority:4});
     }
-    for(const e of [...p.work.issues,...p.work.pulls].filter((e:any)=>e.data.state==="open"))out.push({kind:"review_open_work",subject:p.id,reason:"Review recorded open work item "+e.data.number,evidence:[e.evidence,...e.corroboration],uncertainty:e.stale?"Record is stale; verify current work.":"Open status does not establish blocker or owner assignment.",status:"suggestion",priority:3});
+    // A disputed collection is not a reliable source of open-work advice.
+    const conflicted=new Set(p.coverage.filter((c:any)=>c.conflict).map((c:any)=>c.kind));
+    for(const [kind,items] of [["issue",p.work.issues],["pull",p.work.pulls]] as const){
+      if(conflicted.has(kind))continue;
+      for(const e of items.filter((e:any)=>e.data.state==="open"))out.push({kind:"review_open_work",subject:p.id,reason:"Review recorded open work item "+e.data.number,evidence:[e.evidence,...e.corroboration],uncertainty:e.stale?"Record is stale; verify current work.":"Open status does not establish blocker or owner assignment.",status:"suggestion",priority:3});
+    }
   }
   for(const d of view.dependencies.filter(x=>profiles.some(p=>p.id===x.source)))out.push({kind:"review_dependency",subject:d.source,target:d.target,reason:d.reason,evidence:d.evidence,uncertainty:"Proposed dependency; not a confirmed prerequisite or blocker.",status:"suggestion",priority:3});
   const rank=new Map(profiles.map(p=>[p.id,priorityRank(p.owner_priority)]));
@@ -59,7 +64,7 @@ export function queryIntelligence(history:History,revision:string,query:Query,pe
   const advice=suggestions(v,profiles,pending);
   let result:any;
   switch(q.kind){
-    case "overview":{const matches=q.search===undefined?all:searchHistory({...v,profiles:all},q.search,limit).rows;const total=q.search===undefined?all.length:searchHistory({...v,profiles:all},q.search,limit).total;result={repositories:{total,items:matches.slice(0,limit).map(p=>({id:p.repository,label:p.label,registered:p.registered,owner_priority:ownerPriority(p.owner),unknown_resources:p.resources.filter((r:any)=>r.coverage.some((c:any)=>c.status!=="complete")).map((r:any)=>r.kind)})),truncated:total>limit},projects:bounded(projectRows,limit)};break;}
+    case "overview":{const search=q.search===undefined?null:searchHistory({...v,profiles:all},q.search,limit);const matches=search?.rows??all;const total=search?.total??all.length;result={repositories:{total,items:matches.slice(0,limit).map(p=>({id:p.repository,label:p.label,registered:p.registered,owner_priority:ownerPriority(p.owner),unknown_resources:p.resources.filter((r:any)=>r.coverage.some((c:any)=>c.status!=="complete")).map((r:any)=>r.kind)})),truncated:total>limit},projects:bounded(projectRows,limit)};break;}
     case "project":check(ids.length===1&&chosenProjects.length===1,"one project required");result={project:chosenProjects[0],members:bounded(profiles,limit),dependencies:bounded(v.dependencies.filter(d=>repoIds.has(d.source)),limit),membership_note:"Only confirmed memberships aggregate facts; proposals remain separate."};break;
     case "development":result={repositories:bounded(profiles.map(p=>({id:p.id,label:p.label,version_evidence:p.version_evidence,coverage:p.coverage})),limit)};break;
     case "work":result={repositories:bounded(profiles.map(p=>({id:p.id,label:p.label,work:p.work,coverage:p.coverage})),limit),suggestions:bounded(advice,limit)};break;
