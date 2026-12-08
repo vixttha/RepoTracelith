@@ -1,0 +1,50 @@
+{
+  "version": "v0.0.0.8",
+  "predecessor": "643f3e66438713ca09258fe1273f39bcd63ef3ab",
+  "status": "implementation_candidate",
+  "scope": "WP-08 shared agent/memory/dashboard and trusted write-port orchestration",
+  "release_asserted": false,
+  "main_merge_authorized": false,
+  "owner_stack_approved": false,
+  "features": {
+    "FEAT-000014": [
+      "INT-003",
+      "INT-008",
+      "INT-009",
+      "INT-010",
+      "INT-013",
+      "INT-016"
+    ],
+    "FEAT-000015": [
+      "prior Code Stack reports",
+      "DISC-015",
+      "native current source review"
+    ],
+    "FEAT-000010": [
+      "INT-001",
+      "INT-002",
+      "INT-004"
+    ],
+    "FEAT-000011": [
+      "INT-005",
+      "INT-006",
+      "INT-007",
+      "INT-011",
+      "INT-012",
+      "INT-014",
+      "INT-015"
+    ]
+  },
+  "limits": [
+    "No live GitHub write adapter",
+    "No durable adopter journal",
+    "No actual host authentication",
+    "No full acceptance"
+  ],
+  "tools": {
+    "Provenistem": "75723743b70dc6181aac2f1a7dd2f5c4339965f5",
+    "Lydite-Test-Vault": "8ec1c91233b44febd431b6e3ac18739c285b3a64",
+    "Code-Stack": "336fc6b3fb2204211791d0e3cbcd9f43a0b36a53",
+    "Veraphify": "565b5f0815ce858dde814c7777540db27d8f622d"
+  }
+}

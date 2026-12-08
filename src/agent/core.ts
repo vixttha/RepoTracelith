@@ -22,7 +22,7 @@ const same=(a:unknown,b:unknown)=>digest(a)===digest(b);
 const validTarget=(t:Target)=>!!t&&uuid.test(t.installationId)&&rid.test(t.repository)&&typeof t.ref==="string"&&t.ref.startsWith("refs/heads/");
 function clock(at:string){if(typeof at!=="string"||!Number.isFinite(Date.parse(at))||new Date(at).toISOString()!==at)throw Error("invalid clock");}
 function binding(t:Target,m:any){return m.installation.id===t.installationId&&m.installation.repository===t.repository&&m.installation.ref===t.ref&&m.installation.visibility==="private";}
-async function read(host:Host,target:Target){
+export async function readBoundInstallation(host:Host,target:Target){
   let r:Readback;
   try{r=await host.read(structuredClone(target));}catch{throw Error("host read unavailable");}
   if(!r||r.repository!==target.repository||r.ref!==target.ref||!sha.test(r.revision))throw Error("target or revision mismatch");
@@ -79,7 +79,7 @@ function reconcile(p:Pending,target:Target,r:Awaited<ReturnType<typeof read>>){
 export async function openSession(host:Host,target:Target,expectedRevision:string,pending?:Pending){
   if(!validTarget(target)||!sha.test(expectedRevision)||!host||typeof host.read!=="function")throw Error("invalid session binding");
   const bound=structuredClone(target);
-  const initial=await read(host,bound);
+  const initial=await readBoundInstallation(host,bound);
   if(initial.revision!==expectedRevision)throw Error("stale session revision");
   let revision=initial.revision,baseDigest=digest(initial.memory),busy=false;
   let unresolved=pending?structuredClone(pending):undefined;
@@ -90,7 +90,7 @@ export async function openSession(host:Host,target:Target,expectedRevision:strin
     if(busy)throw Error("single lane busy");
     busy=true;
     try{
-      const r=await read(host,bound);
+      const r=await readBoundInstallation(host,bound);
       if(r.revision!==revision||digest(r.memory)!==baseDigest)throw Error("stale session; reopen");
       const result=await worker(r);
       return {action,phases:[...lane],source_revision:revision,qualification:"same-agent synthetic capability contract",result:structuredClone(result)};
@@ -110,7 +110,7 @@ export async function openSession(host:Host,target:Target,expectedRevision:strin
       requireStage(r,"refresh");
       if(!Array.isArray(requested)||requested.some(x=>!r.grant.scope.includes(x)))throw Error("source scope denied");
       const s=await stageRefresh(r.memory,{installationId:bound.installationId,expectedRevision:revision,actualRevision:r.revision,scope:[...requested],at,maxPages},host.transport!);
-      const after=await read(host,bound);
+      const after=await readBoundInstallation(host,bound);
       if(after.revision!==revision||digest(after.memory)!==baseDigest||!capabilities(after.grant,host,after.memory.installation.lifecycle).refresh.available||s.scan.scope.some(x=>!after.grant.scope.includes(x))||!same(after.grant,r.grant))throw Error("refresh authority or revision changed; stage discarded");
       unresolved=envelope(bound,revision,r.memory,s.next,"refresh",s.operation_id);recovery="staged";
       return {pending:unresolved,scan:s.scan,status:"staged_not_persisted"};
@@ -132,7 +132,7 @@ export async function openSession(host:Host,target:Target,expectedRevision:strin
       if(!unresolved)throw Error("no pending operation");
       busy=true;
       try{
-        const r=await read(host,bound);
+        const r=await readBoundInstallation(host,bound);
         recovery=reconcile(unresolved,bound,r);
         if(recovery==="matched_readback"){revision=r.revision;baseDigest=digest(r.memory);unresolved=undefined;}
         return {status:recovery,source_revision:r.revision,phases:[...lane]};
