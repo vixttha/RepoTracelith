@@ -29,7 +29,7 @@ export function packageCandidate(root,out,source){
   const viewer="dashboard/repotracelith.html";
   execFileSync(process.execPath,[join(out,"tools/build-dashboard.mjs"),join(out,viewer)],{cwd:out,stdio:["ignore","pipe","pipe"]});
   const generated=[{path:viewer,sha256:hash(readFileSync(join(out,viewer)))}];
-  writeFileSync(join(out,"PACKAGE.json"),JSON.stringify({source_commit:source,product_version:version,npm_version:npmVersion,status:"development_candidate_not_release",adopter_data:false,license_approval:false,distribution_authorized:false,files:inventory,generated},null,2)+"\n",{flag:"wx"});
+  writeFileSync(join(out,"package-manifest.json"),JSON.stringify({source_commit:source,product_version:version,npm_version:npmVersion,status:"development_candidate_not_release",adopter_data:false,license_approval:false,distribution_authorized:false,files:inventory,generated},null,2)+"\n",{flag:"wx"});
   return inventory;
 }
 if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url)packageCandidate(process.cwd(),process.argv[2],process.argv[3]);
