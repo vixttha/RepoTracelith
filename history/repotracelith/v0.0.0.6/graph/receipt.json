@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "template_version": "v0.0.8",
+  "repository": "vixttha/RepoTracelith",
+  "source_commit": "07fbd79c14d5074d6d102eccc735c63eaead1c9e",
+  "pull_request": null,
+  "scope": "feature-evidence",
+  "graphify_version": "0.9.109",
+  "graph_sha256": "2e41a7576bbe417edd81a0e9ca1e38013857c89d9ae5d19b8c6e814520415366",
+  "nodes": 13,
+  "edges": 17,
+  "feature_links": {
+    "feature:personal-agent": {
+      "documented_in": 1,
+      "changed_in": 1,
+      "tested_by": 1,
+      "implemented_in": 2
+    }
+  },
+  "source_files": [
+    ".github/workflows/agent.yml",
+    "agent/README.md",
+    "agent/contract.json",
+    "agent/coverage.json",
+    "src/agent/core.ts",
+    "tests/agent.test.ts"
+  ],
+  "source_sha256": {
+    ".github/workflows/agent.yml": "25ca6e732f24ea50fe70806e48b23e486bb896258c3cfe6c1ec4f7de2499f69b",
+    "agent/README.md": "e5552c4b5e9f22e4e276406153727e13ed51b1de8fe8982af423fdaf0b3a7143",
+    "agent/contract.json": "9c8fdd8256a1ab21f6301871928cffdf14b2e1fab2899b61b6ee18ab24fb47df",
+    "agent/coverage.json": "0fe9d2e1077885c8df1944a87fd5353d864c18522107bea77b0448ff84b11c80",
+    "src/agent/core.ts": "891d11585225827bf7a0a92729e5010aab475ca27efdaf3a121f16546607ec29",
+    "tests/agent.test.ts": "b3bbeda10ca73e098ad532a034f546754d9b52f89ff5ed5f90999f9bfbda5960"
+  },
+  "mcp_verified": true
+}
