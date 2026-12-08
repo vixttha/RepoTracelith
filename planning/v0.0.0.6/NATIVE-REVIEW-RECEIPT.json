@@ -1,0 +1,22 @@
+{
+  "source": "07fbd79c14d5074d6d102eccc735c63eaead1c9e",
+  "run": "https://github.com/vixttha/RepoTracelith/actions/runs/48158207768",
+  "job_id": 147803281470,
+  "result": "pass",
+  "recommendations": 21,
+  "tracked_entries": 36,
+  "evidence_paths_bound": 9,
+  "runtime_validated": false,
+  "external_links_fetched": 0,
+  "artifact": {
+    "id": 16213382095,
+    "sha256": "85955c603e918a7e38ff5689adb4033eb9ba5e45bb194c45ee279383ab08b825",
+    "git_blob": "141722c4f65081f836a98f12ee6ef4d3913e6516"
+  },
+  "outputs_sha256": {
+    "REPORT.md": "c45fa025a01db4301748071906ff1edb354a9eb6c0ba4d211fcd15d97bfb8265",
+    "code-stack.json": "6764c617b48e8777c9f0e9607d783f2e87ed83e1f272748b7d4425694a6b73a7",
+    "receipt.json": "d38d6f0a9b07a092580f92a5a5af41a0cd55e100ebe5596a2421c9973f21d9d0"
+  },
+  "decision": "Retain provisional TypeScript; no new dependencies or owner stack approval."
+}
