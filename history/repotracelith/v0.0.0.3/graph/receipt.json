@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "template_version": "v0.0.8",
+  "repository": "vixttha/RepoTracelith",
+  "source_commit": "6ca70b9bc4d015275d38ddb1ae097aacd93ac797",
+  "pull_request": null,
+  "scope": "feature-evidence",
+  "graphify_version": "0.9.109",
+  "graph_sha256": "9b27da337afbc850ce8f3f7f10c783493080f8ee7d768e8324ffc4e16e782f54",
+  "nodes": 13,
+  "edges": 17,
+  "feature_links": {
+    "feature:canonical-memory": {
+      "documented_in": 1,
+      "changed_in": 1,
+      "tested_by": 1,
+      "implemented_in": 2
+    }
+  },
+  "source_files": [
+    ".github/workflows/memory.yml",
+    "memory/README.md",
+    "memory/coverage.json",
+    "src/memory/core.ts",
+    "src/memory/schema.json",
+    "tests/memory.test.ts"
+  ],
+  "source_sha256": {
+    ".github/workflows/memory.yml": "2a3193943a9c761a21adaa5d89865f4169f1cba88f39e739717bcbf330f9fb12",
+    "memory/README.md": "17645a7854c68a4c084fdc474e977ca091ee0b88d9853b3f97e4081a774e0cc7",
+    "memory/coverage.json": "a1c0ce77cb5e44dddee5bcd98a1aa069424698e81e7a25a0838594a5eb9fe1d8",
+    "src/memory/core.ts": "9ee145dfa81d550f77f1491f096af758797fb215a32f0c37e4c71b69b8486198",
+    "src/memory/schema.json": "4d9029647042f2336d928f85d0c958beeb8e12d2f12918e0708a052df165e252",
+    "tests/memory.test.ts": "69888ba333c9d1ba6501dc80543067f13352bdd7773554fe5a0e8111a00f010e"
+  },
+  "mcp_verified": true
+}
