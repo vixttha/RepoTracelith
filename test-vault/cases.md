@@ -151,3 +151,26 @@ Synthetic private snapshots only; ordinary Chromium smoke tests, not hosted acce
 | DASH-014 | Dashboard | P0 | Chromium smoke test | Browser invalid replacement and clear. |
 | DASH-015 | Dashboard | P0 | Chromium smoke test | Browser hostile text and no network. |
 | DASH-016 | Dashboard | P0 | Chromium smoke test | Responsive viewport and accessible controls. |
+
+## v0.0.0.8 product integration checks
+
+Synthetic private installation and temporary Git repositories on public CI; no live GitHub credentials.
+
+| Case | Area | Priority | Suggested implementation | Expected outcome |
+| --- | --- | --- | --- | --- |
+| INT-001 | Integration | P0 | Node integration test | Shared revision-bound snapshot and agent projection. |
+| INT-002 | Integration | P0 | Node integration test | Private destination and export size. |
+| INT-003 | Integration | P0 | Node integration test | Refresh to real Git commit and dashboard. |
+| INT-004 | Integration | P0 | Node integration test | Priority commit and owner decision. |
+| INT-005 | Integration | P0 | Node integration test | Partial scan retains prior observations. |
+| INT-006 | Integration | P0 | Node integration test | Write capability absent or denied. |
+| INT-007 | Integration | P0 | Node integration test | Stale expected head prevents write. |
+| INT-008 | Integration | P0 | Node integration test | Prepare parent or content mismatch. |
+| INT-009 | Integration | P0 | Node integration test | Non-force competing head rejection. |
+| INT-010 | Integration | P0 | Node integration test | Ambiguous advance reconciled by exact readback. |
+| INT-011 | Integration | P0 | Node integration test | Unapplied journal requires explicit discard. |
+| INT-012 | Integration | P0 | Node integration test | Divergent readback retained as conflict. |
+| INT-013 | Integration | P0 | Node integration test | Journal failure prevents ref mutation. |
+| INT-014 | Integration | P0 | Node integration test | Single lane and competing journal claim. |
+| INT-015 | Integration | P0 | Node integration test | Read denial and cross-installation recovery. |
+| INT-016 | Integration | P0 | Node integration test | Evidence status and release boundaries. |
