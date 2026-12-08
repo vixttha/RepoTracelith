@@ -90,6 +90,7 @@ export async function openPortfolio(host:IntegrationHost,target:Target){
     if(raw!==undefined&&!same(JSON.parse(raw),m))throw Error("canonical bytes mismatch");
     const verified=await readBoundInstallation({read:async()=>({...actual,memory:legacyOf(m)})},bound);
     const r={...verified,memory:structuredClone(m),memory_json:raw as string|undefined};
+    if(m.schema_version===2&&!same([...r.grant.scope].sort(),[...m.legacy.scope.repositories].sort()))throw Error("full private read scope required");
     if(expected!==undefined&&r.revision!==expected)throw Error("stale expected revision");
     return r;
   }
@@ -174,8 +175,8 @@ export async function openPortfolio(host:IntegrationHost,target:Target){
       });
       return {...result,...(staged?{plan:staged.plan,reused:staged.reused,changes:result.status==="committed"?staged.changes:[],staged_not_committed:result.status!=="committed"&&!!staged.batch}:{})};
     });},
-    query:(q:Query)=>{const request=structuredClone(q);return lane(async()=>{const r=await capture();return queryIntelligence(history(r),r.revision,request,await load()?"unknown":"none");});},
-    richSnapshot:(at:string,age:number,destination:"private")=>lane(async()=>{if(await load())throw Error("pending journal requires reconciliation");const r=await capture();return exportRich(history(r),r.revision,at,age,destination);}),
+    query:(q:Query)=>{const request=structuredClone(q);return lane(async()=>{const r=await capture();return queryIntelligence(history(r),r.revision,request,!port||await load()?"unknown":"none");});},
+    richSnapshot:(at:string,age:number,destination:"private")=>lane(async()=>{if(await load())throw Error("pending journal requires reconciliation");const r=await capture();return exportRich(history(r),r.revision,at,age,destination,port?"none":"unknown");}),
     refresh:(expected:string,approval:string,scope:string[],at:string,maxPages=20)=>{const requested=structuredClone(scope);return lane(()=>apply(expected,approval,async r=>{if(r.memory.schema_version===2)throw Error("use sync for schema v2");return (await (await openSession(legacyHost,bound,r.revision)).refresh(requested,at,maxPages)).result.pending;}));},
     priority:(expected:string,approval:string,input:Parameters<Session["priority"]>[0])=>{const request=structuredClone(input);return lane(()=>apply(expected,approval,async r=>{
       const p=(await (await openSession(legacyHost,bound,r.revision)).priority(request)).result.pending;

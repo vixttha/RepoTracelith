@@ -8,13 +8,13 @@ export const t2="2026-01-03T00:00:00.000Z",t3="2026-01-04T00:00:00.000Z";
 export const target={installationId:id(1),repository:"github.com:999",ref:"refs/heads/RepoTracelith"};
 export function createFixture(){
   const dir=mkdtempSync(join(tmpdir(),"rt-integration-"));
-  const git=(args,input)=>execFileSync("git",["-C",dir,...args],{input,encoding:"utf8",stdio:["pipe","pipe","pipe"],env:{...process.env,GIT_AUTHOR_NAME:"Synthetic CI",GIT_AUTHOR_EMAIL:"synthetic@example.invalid",GIT_COMMITTER_NAME:"Synthetic CI",GIT_COMMITTER_EMAIL:"synthetic@example.invalid"}}).trim();
+  const git=(args,input,raw=false)=>{const result=execFileSync("git",["-C",dir,...args],{input,encoding:"utf8",stdio:["pipe","pipe","pipe"],env:{...process.env,GIT_AUTHOR_NAME:"Synthetic CI",GIT_AUTHOR_EMAIL:"synthetic@example.invalid",GIT_COMMITTER_NAME:"Synthetic CI",GIT_COMMITTER_EMAIL:"synthetic@example.invalid"}});return raw?result:result.trim();};
   git(["init","--bare","--object-format=sha1"]);
   const m=fixture().memory;m.installation.product_version="v0.0.0.8";
-  const prepare=(parent,memory)=>{const blob=git(["hash-object","-w","--stdin"],JSON.stringify(memory));const subtree=git(["mktree"],"100644 blob "+blob+"\tmemory.json\n");const tree=git(["mktree"],"040000 tree "+subtree+"\tstate\n");return git(["commit-tree",tree,...(parent?["-p",parent]:[]),"-m","Synthetic portfolio memory"]);};
+  const prepare=(parent,memory)=>{const blob=git(["hash-object","-w","--stdin"],JSON.stringify(memory)+(parent?"":"\n"));const subtree=git(["mktree"],"100644 blob "+blob+"\tmemory.json\n");const tree=git(["mktree"],"040000 tree "+subtree+"\tstate\n");return git(["commit-tree",tree,...(parent?["-p",parent]:[]),"-m","Synthetic portfolio memory"]);};
   const root=prepare(null,m);git(["update-ref",target.ref,root,"0".repeat(40)]);
   const head=()=>git(["rev-parse",target.ref]);
-  const readRaw=sha=>git(["show",sha+":state/memory.json"]);const readMemory=sha=>JSON.parse(readRaw(sha));
+  const readRaw=sha=>git(["show",sha+":state/memory.json"],undefined,true);const readMemory=sha=>JSON.parse(readRaw(sha));
   let journal=null,advanceCalls=0,locked=false;
   const flags={read:true,stage:true,sourceRead:true,authorize:true,prepareMismatch:false,pathMismatch:false,advance:"normal",claim:true,replace:true,clear:true};
   const equal=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
