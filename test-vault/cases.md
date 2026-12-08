@@ -105,3 +105,26 @@ Synthetic graph and grouping behavior, not browser rendering or live account qua
 | GRAPH-013 | Mapping | P0 | Node unit test | Detached output and privacy boundary. |
 | GRAPH-014 | Mapping | P0 | Node unit test | Historical confirmation not current. |
 | GRAPH-015 | Mapping | P0 | Node unit test | Malformed input and duplicate identities. |
+
+## v0.0.0.6 personal agent checks
+
+Synthetic host bindings, not live host qualification.
+
+| Case | Area | Priority | Suggested implementation | Expected outcome |
+| --- | --- | --- | --- | --- |
+| CAP-001 | Agent | P0 | Node unit test | Session identity and exact revision. |
+| CAP-002 | Agent | P0 | Node unit test | Private installation and authorized scope. |
+| CAP-003 | Agent | P0 | Node unit test | Missing capabilities and connector fallback. |
+| CAP-004 | Agent | P0 | Node unit test | Sequential operation and overlap denial. |
+| CAP-005 | Agent | P0 | Node unit test | Context recovery from canonical records. |
+| CAP-006 | Agent | P0 | Node unit test | Pending refresh reconciliation. |
+| CAP-007 | Agent | P0 | Node unit test | Unresolved effects block further staging. |
+| CAP-008 | Agent | P0 | Node unit test | Read-only inspection and detached output. |
+| CAP-009 | Agent | P0 | Node unit test | Evidence-backed advice and freshness. |
+| CAP-010 | Agent | P0 | Node unit test | Owner priority distinct from advice. |
+| CAP-011 | Agent | P0 | Node unit test | Explicit priority staging and reconciliation. |
+| CAP-012 | Agent | P0 | Node unit test | Reject stale session and changed authority. |
+| CAP-013 | Agent | P0 | Node unit test | Scoped refresh integration. |
+| CAP-014 | Agent | P0 | Node unit test | Mapping integration. |
+| CAP-015 | Agent | P0 | Node unit test | Unsupported requests and hostile text. |
+| CAP-016 | Agent | P0 | Node unit test | Safe host failure and retry boundaries. |
