@@ -110,6 +110,7 @@ export async function openPortfolio(host:IntegrationHost,target:Target){
   function pendingFor(r:Awaited<ReturnType<typeof capture>>,next:any,kind:"history_sync"|"history_priority",record_id:string):Pending{return {target:bound,base_revision:r.revision,base_digest:digest(r.memory),next_digest:digest(next),kind,record_id,next,base_raw_sha:hashRaw(r.memory_json!)};}
   async function recover(){
     const r=await capture(),j=await load();
+    if(!port)return {status:"unknown",revision:r.revision};
     if(!j)return {status:"none",revision:r.revision};
     if(!validJournal(j,bound))return {status:"conflict",revision:r.revision};
     const p=j.pending;
