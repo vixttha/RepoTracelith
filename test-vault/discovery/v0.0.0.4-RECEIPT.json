@@ -1,0 +1,36 @@
+{
+  "source": "a4880c7bcf3debfef81de905d472bbf491fb545e",
+  "run": "https://github.com/vixttha/RepoTracelith/actions/runs/48153502009",
+  "job_id": 147786570384,
+  "outcome": "pass",
+  "catalog": {
+    "cases": 58,
+    "topics": 20
+  },
+  "executed_discovery_cases": [
+    "DISC-001",
+    "DISC-002",
+    "DISC-003",
+    "DISC-004",
+    "DISC-005",
+    "DISC-006",
+    "DISC-007",
+    "DISC-008",
+    "DISC-009",
+    "DISC-010",
+    "DISC-011",
+    "DISC-012",
+    "DISC-013",
+    "DISC-014",
+    "DISC-015"
+  ],
+  "discovery_node_passed": 14,
+  "adapter_pilot_passed": 1,
+  "pilot_fixtures": 4,
+  "memory_passed": 14,
+  "planning_passed": 5,
+  "architecture_passed": 8,
+  "product_integration_cases_unexecuted": 15,
+  "environment": "public standard GitHub-hosted Ubuntu / Node 24 / Python 3.12",
+  "limits": "Synthetic transport and pure staging only; no live account qualification, actual Git write, static compiler or full acceptance."
+}
