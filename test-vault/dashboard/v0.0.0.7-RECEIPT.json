@@ -1,0 +1,47 @@
+{
+  "source": "643f3e66438713ca09258fe1273f39bcd63ef3ab",
+  "run": "https://github.com/vixttha/RepoTracelith/actions/runs/48167986078",
+  "job_id": 147837949577,
+  "outcome": "pass",
+  "catalog": {
+    "cases": 105,
+    "topics": 23
+  },
+  "executed_dashboard_cases": [
+    "DASH-001",
+    "DASH-002",
+    "DASH-003",
+    "DASH-004",
+    "DASH-005",
+    "DASH-006",
+    "DASH-007",
+    "DASH-008",
+    "DASH-009",
+    "DASH-010",
+    "DASH-011",
+    "DASH-012",
+    "DASH-013",
+    "DASH-014",
+    "DASH-015",
+    "DASH-016"
+  ],
+  "dashboard_node_passed": 12,
+  "dashboard_browser_passed": 4,
+  "browser_actual_widths": [
+    1280,
+    500
+  ],
+  "browser_requested_widths": [
+    1280,
+    390
+  ],
+  "prior_checks_passed": 73,
+  "node_total": 71,
+  "planning_passed": 5,
+  "architecture_passed": 8,
+  "adapter_pilot_passed": 1,
+  "total_executable_checks": 89,
+  "product_integration_cases_unexecuted": 15,
+  "environment": "standard public GitHub-hosted Ubuntu / Node 24 / Python 3.12 / installed Chromium",
+  "limits": "Synthetic data; desktop and actual 500px smoke, not 390px/mobile qualification; no cross-browser/accessibility certification, live private auth, persistent writes, or full product acceptance."
+}
