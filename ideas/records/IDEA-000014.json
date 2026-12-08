@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "id": "IDEA-000014",
+  "title": "First development checkpoint",
+  "summary": "v0.0.0.1 records product identity, architecture options, traceable requirements, planned test cases and evidence boundaries; not a product release or claim of implemented portfolio functionality.",
+  "kind": "process",
+  "origin": {
+    "created_by": "joint",
+    "source": "Proposed planning synthesis, 2026-12-08; not an owner approval."
+  },
+  "lifecycle_status": "captured",
+  "implementation_status": "not_planned",
+  "testing": {
+    "status": "untested"
+  },
+  "importance": "high",
+  "complexity": "medium",
+  "categories": [
+    "checkpoint"
+  ],
+  "benefits": [
+    "Auditable starting point"
+  ],
+  "risks": [
+    "False completion claims"
+  ],
+  "related_ideas": [
+    "IDEA-000012",
+    "IDEA-000013"
+  ],
+  "evidence": []
+}

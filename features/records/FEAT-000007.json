@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "id": "FEAT-000007",
+  "title": "Development tracking",
+  "summary": "Track versions, checkpoints, active work and blockers.",
+  "kind": "capability",
+  "lifecycle_status": "proposed",
+  "implementation_status": "not_planned",
+  "idea_ids": [
+    "IDEA-000006"
+  ],
+  "acceptance_criteria": [
+    "No fabricated completion or version state.",
+    "Each status has date and provenance."
+  ],
+  "testing": {
+    "status": "untested"
+  },
+  "evidence": [],
+  "release_membership": "NOT_ASSERTED"
+}

@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "id": "FEAT-000006",
+  "title": "Repository and project profiles",
+  "summary": "Show purpose, state, technologies and relevant source evidence.",
+  "kind": "capability",
+  "lifecycle_status": "proposed",
+  "implementation_status": "not_planned",
+  "idea_ids": [
+    "IDEA-000004",
+    "IDEA-000008",
+    "IDEA-000009"
+  ],
+  "acceptance_criteria": [
+    "Profiles distinguish observed and owner-assigned status.",
+    "Freshness and source references are visible."
+  ],
+  "testing": {
+    "status": "untested"
+  },
+  "evidence": [],
+  "release_membership": "NOT_ASSERTED"
+}

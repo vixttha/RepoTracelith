@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "id": "IDEA-000005",
+  "title": "Portfolio topology and relationship map",
+  "summary": "Represent typed relationships, dependencies, installations, predecessors, successor and related projects with evidence and visual navigation.",
+  "kind": "feature",
+  "origin": {
+    "created_by": "joint",
+    "source": "Proposed planning synthesis, 2026-12-08; not an owner approval."
+  },
+  "lifecycle_status": "captured",
+  "implementation_status": "not_planned",
+  "testing": {
+    "status": "untested"
+  },
+  "importance": "high",
+  "complexity": "high",
+  "categories": [
+    "map",
+    "dashboard"
+  ],
+  "benefits": [
+    "Understand overlap"
+  ],
+  "risks": [
+    "Unverified inferred edges"
+  ],
+  "related_ideas": [
+    "IDEA-000004"
+  ],
+  "evidence": []
+}

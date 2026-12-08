@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "id": "FEAT-000002",
+  "title": "Agent entry and continuity",
+  "summary": "Recover project context through a canonical BNAI operating contract.",
+  "kind": "integration",
+  "lifecycle_status": "proposed",
+  "implementation_status": "not_planned",
+  "idea_ids": [
+    "IDEA-000003",
+    "IDEA-000007"
+  ],
+  "acceptance_criteria": [
+    "Fresh session reads authoritative installation and scoped records.",
+    "Unsupported capabilities are disclosed.",
+    "Only one sequential agent lane operates."
+  ],
+  "testing": {
+    "status": "untested"
+  },
+  "evidence": [],
+  "release_membership": "NOT_ASSERTED"
+}

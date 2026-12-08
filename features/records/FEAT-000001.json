@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "id": "FEAT-000001",
+  "title": "Installation isolation",
+  "summary": "Install reusable product into an independently owned private repository.",
+  "kind": "capability",
+  "lifecycle_status": "proposed",
+  "implementation_status": "not_planned",
+  "idea_ids": [
+    "IDEA-000002"
+  ],
+  "acceptance_criteria": [
+    "Public package contains no adopter data or credentials.",
+    "Private installation identity and upstream version are distinct.",
+    "No automatic writeback upstream."
+  ],
+  "testing": {
+    "status": "untested"
+  },
+  "evidence": [],
+  "release_membership": "NOT_ASSERTED"
+}

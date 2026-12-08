@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "id": "FEAT-000009",
+  "title": "Durable memory records",
+  "summary": "Preserve decisions, history and observations in Git.",
+  "kind": "capability",
+  "lifecycle_status": "proposed",
+  "implementation_status": "not_planned",
+  "idea_ids": [
+    "IDEA-000007",
+    "IDEA-000002"
+  ],
+  "acceptance_criteria": [
+    "History is preserved when a current view changes.",
+    "Conflicts and stale facts are visible.",
+    "Private memory is never exported to public source."
+  ],
+  "testing": {
+    "status": "untested"
+  },
+  "evidence": [],
+  "release_membership": "NOT_ASSERTED"
+}

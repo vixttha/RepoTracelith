@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "id": "FEAT-000011",
+  "title": "Scoped refresh and recovery",
+  "summary": "Refresh observations without silently losing records.",
+  "kind": "integration",
+  "lifecycle_status": "proposed",
+  "implementation_status": "not_planned",
+  "idea_ids": [
+    "IDEA-000009",
+    "IDEA-000007"
+  ],
+  "acceptance_criteria": [
+    "Failed or partial scans preserve last known good observations.",
+    "Rate-limit errors and missing scopes are explicit.",
+    "Write conflicts are detected and reconciled."
+  ],
+  "testing": {
+    "status": "untested"
+  },
+  "evidence": [],
+  "release_membership": "NOT_ASSERTED"
+}

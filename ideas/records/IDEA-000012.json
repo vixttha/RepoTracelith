@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "id": "IDEA-000012",
+  "title": "Development engineering tools",
+  "summary": "Use independent Provenistem, Code Stack, Veraphify and Lydite branches for development; README HQ and A.R.C.H deferred until reusable package readiness. No mandatory adopter dependency.",
+  "kind": "process",
+  "origin": {
+    "created_by": "human",
+    "source": "Owner direction recorded in RepoTracelith planning discussion, 2026-12-08; public-safe paraphrase."
+  },
+  "lifecycle_status": "captured",
+  "implementation_status": "not_planned",
+  "testing": {
+    "status": "untested"
+  },
+  "importance": "high",
+  "complexity": "medium",
+  "categories": [
+    "engineering"
+  ],
+  "benefits": [
+    "Traceable development"
+  ],
+  "risks": [
+    "Tool scope overlap"
+  ],
+  "related_ideas": [
+    "IDEA-000001",
+    "IDEA-000003"
+  ],
+  "evidence": []
+}

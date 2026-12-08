@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "id": "IDEA-000003",
+  "title": "Harness-independent BNAI operation",
+  "summary": "ChatGPT.com first, with compatible cloud services, Codex and Claude Code through authorized GitHub access; propose BNAI Layers 1–3, one sequential agent lane; no mandatory provider or service.",
+  "kind": "architecture",
+  "origin": {
+    "created_by": "joint",
+    "source": "Owner direction recorded in RepoTracelith planning discussion, 2026-12-08; public-safe paraphrase."
+  },
+  "lifecycle_status": "captured",
+  "implementation_status": "not_planned",
+  "testing": {
+    "status": "untested"
+  },
+  "importance": "critical",
+  "complexity": "high",
+  "categories": [
+    "agent",
+    "portability"
+  ],
+  "benefits": [
+    "Cross-session recovery"
+  ],
+  "risks": [
+    "Provider permission differences"
+  ],
+  "related_ideas": [
+    "IDEA-000001",
+    "IDEA-000002"
+  ],
+  "evidence": []
+}

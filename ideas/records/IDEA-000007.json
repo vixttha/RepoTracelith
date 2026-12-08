@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "id": "IDEA-000007",
+  "title": "Durable GitHub memory",
+  "summary": "Keep project purpose, observations, decision rationale, historical progress and superseded directions in private Git-backed records; distinguish evidence from interpretation and authority.",
+  "kind": "feature",
+  "origin": {
+    "created_by": "joint",
+    "source": "Proposed planning synthesis, 2026-12-08; not an owner approval."
+  },
+  "lifecycle_status": "captured",
+  "implementation_status": "not_planned",
+  "testing": {
+    "status": "untested"
+  },
+  "importance": "critical",
+  "complexity": "high",
+  "categories": [
+    "memory",
+    "history"
+  ],
+  "benefits": [
+    "Provider-independent continuity"
+  ],
+  "risks": [
+    "Conflicting or stale knowledge"
+  ],
+  "related_ideas": [
+    "IDEA-000002",
+    "IDEA-000004"
+  ],
+  "evidence": []
+}

@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "id": "IDEA-000001",
+  "title": "Unified portfolio intelligence",
+  "summary": "Owner-selected product: a publicly distributed, installable personal GitHub portfolio agent, dashboard and GitHub memory system, with a living dedicated map shared by all three.",
+  "kind": "product",
+  "origin": {
+    "created_by": "human",
+    "source": "Owner direction recorded in RepoTracelith planning discussion, 2026-12-08; public-safe paraphrase."
+  },
+  "lifecycle_status": "captured",
+  "implementation_status": "not_planned",
+  "testing": {
+    "status": "untested"
+  },
+  "importance": "critical",
+  "complexity": "high",
+  "categories": [
+    "product"
+  ],
+  "benefits": [
+    "Unified project awareness"
+  ],
+  "risks": [
+    "Scope growth"
+  ],
+  "related_ideas": [],
+  "evidence": []
+}

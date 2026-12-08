@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "id": "IDEA-000009",
+  "title": "Scoped refresh and evidence",
+  "summary": "Enumerate only authorized repositories; record access scope, pagination, timestamps and exact evidence where available. Incomplete scans never silently retire projects or erase earlier knowledge.",
+  "kind": "architecture",
+  "origin": {
+    "created_by": "assistant",
+    "source": "Proposed planning synthesis, 2026-12-08; not an owner approval."
+  },
+  "lifecycle_status": "captured",
+  "implementation_status": "not_planned",
+  "testing": {
+    "status": "untested"
+  },
+  "importance": "critical",
+  "complexity": "high",
+  "categories": [
+    "sync",
+    "privacy"
+  ],
+  "benefits": [
+    "Trustworthy observations"
+  ],
+  "risks": [
+    "Rate limits",
+    "Partial access"
+  ],
+  "related_ideas": [
+    "IDEA-000002",
+    "IDEA-000004",
+    "IDEA-000007"
+  ],
+  "evidence": []
+}

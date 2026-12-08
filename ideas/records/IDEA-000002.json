@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "id": "IDEA-000002",
+  "title": "Private adopter installations",
+  "summary": "Public reusable product installs into a separate private owner-controlled repository; public and private accessible projects are tracked without sending adopter records upstream.",
+  "kind": "architecture",
+  "origin": {
+    "created_by": "human",
+    "source": "Owner direction recorded in RepoTracelith planning discussion, 2026-12-08; public-safe paraphrase."
+  },
+  "lifecycle_status": "captured",
+  "implementation_status": "not_planned",
+  "testing": {
+    "status": "untested"
+  },
+  "importance": "critical",
+  "complexity": "high",
+  "categories": [
+    "installation",
+    "privacy"
+  ],
+  "benefits": [
+    "User ownership",
+    "Isolated data"
+  ],
+  "risks": [
+    "Accidental publication"
+  ],
+  "related_ideas": [
+    "IDEA-000001"
+  ],
+  "evidence": []
+}

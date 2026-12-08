@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "id": "IDEA-000011",
+  "title": "Minimal portable implementation",
+  "summary": "Prefer a simple Git-native canonical store, human and machine-readable views, provider-native entry points and no mandatory external database, paid API, server, custom CLI or MCP; dashboard delivery remains a design decision.",
+  "kind": "architecture",
+  "origin": {
+    "created_by": "assistant",
+    "source": "Proposed planning synthesis, 2026-12-08; not an owner approval."
+  },
+  "lifecycle_status": "captured",
+  "implementation_status": "not_planned",
+  "testing": {
+    "status": "untested"
+  },
+  "importance": "high",
+  "complexity": "medium",
+  "categories": [
+    "architecture",
+    "cost"
+  ],
+  "benefits": [
+    "Low maintenance"
+  ],
+  "risks": [
+    "Hosting tradeoffs"
+  ],
+  "related_ideas": [
+    "IDEA-000002",
+    "IDEA-000003",
+    "IDEA-000008"
+  ],
+  "evidence": []
+}

@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "id": "IDEA-000004",
+  "title": "Repository and logical project library",
+  "summary": "Catalog repositories by stable host identity and group related source, documentation, template and private installation repositories into logical projects.",
+  "kind": "feature",
+  "origin": {
+    "created_by": "joint",
+    "source": "Proposed planning synthesis, 2026-12-08; not an owner approval."
+  },
+  "lifecycle_status": "captured",
+  "implementation_status": "not_planned",
+  "testing": {
+    "status": "untested"
+  },
+  "importance": "high",
+  "complexity": "medium",
+  "categories": [
+    "map",
+    "inventory"
+  ],
+  "benefits": [
+    "Searchable portfolio"
+  ],
+  "risks": [
+    "Misclassification"
+  ],
+  "related_ideas": [
+    "IDEA-000001"
+  ],
+  "evidence": []
+}

@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "id": "FEAT-000008",
+  "title": "Personal priority and advice",
+  "summary": "Recommend next actions and detect overlap or stalled projects.",
+  "kind": "capability",
+  "lifecycle_status": "proposed",
+  "implementation_status": "not_planned",
+  "idea_ids": [
+    "IDEA-000006",
+    "IDEA-000010"
+  ],
+  "acceptance_criteria": [
+    "Recommendations cite relevant evidence.",
+    "Owner priorities remain distinct from suggestions."
+  ],
+  "testing": {
+    "status": "untested"
+  },
+  "evidence": [],
+  "release_membership": "NOT_ASSERTED"
+}

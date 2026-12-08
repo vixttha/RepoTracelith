@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "id": "FEAT-000003",
+  "title": "Repository discovery",
+  "summary": "Inventory authorized public and private GitHub repositories.",
+  "kind": "capability",
+  "lifecycle_status": "proposed",
+  "implementation_status": "not_planned",
+  "idea_ids": [
+    "IDEA-000004",
+    "IDEA-000009"
+  ],
+  "acceptance_criteria": [
+    "Pagination and scope are recorded.",
+    "Stable repository identity survives rename.",
+    "Incomplete access is marked unknown rather than deleted."
+  ],
+  "testing": {
+    "status": "untested"
+  },
+  "evidence": [],
+  "release_membership": "NOT_ASSERTED"
+}

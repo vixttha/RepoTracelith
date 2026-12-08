@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "id": "IDEA-000013",
+  "title": "Technology stack research",
+  "summary": "Compare browser, core, GitHub adapter, state and test technologies with Code Stack; stack decisions are recommendations until owner approval.",
+  "kind": "research",
+  "origin": {
+    "created_by": "human",
+    "source": "Owner direction recorded in RepoTracelith planning discussion, 2026-12-08; public-safe paraphrase."
+  },
+  "lifecycle_status": "captured",
+  "implementation_status": "not_planned",
+  "testing": {
+    "status": "untested"
+  },
+  "importance": "high",
+  "complexity": "medium",
+  "categories": [
+    "technology"
+  ],
+  "benefits": [
+    "Fit component needs"
+  ],
+  "risks": [
+    "Premature commitment"
+  ],
+  "related_ideas": [
+    "IDEA-000011",
+    "IDEA-000012"
+  ],
+  "evidence": []
+}

@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "id": "FEAT-000005",
+  "title": "Relationship map",
+  "summary": "Navigate typed project and repository relationships.",
+  "kind": "capability",
+  "lifecycle_status": "proposed",
+  "implementation_status": "not_planned",
+  "idea_ids": [
+    "IDEA-000005",
+    "IDEA-000008"
+  ],
+  "acceptance_criteria": [
+    "Map nodes and edges resolve to canonical records.",
+    "Unverified edges are distinguishable.",
+    "Cycles and isolated projects render without data loss."
+  ],
+  "testing": {
+    "status": "untested"
+  },
+  "evidence": [],
+  "release_membership": "NOT_ASSERTED"
+}

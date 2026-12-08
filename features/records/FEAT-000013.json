@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "id": "FEAT-000013",
+  "title": "Portable host bindings",
+  "summary": "Support compatible ChatGPT, Codex, Claude Code and other host mechanisms.",
+  "kind": "integration",
+  "lifecycle_status": "proposed",
+  "implementation_status": "not_planned",
+  "idea_ids": [
+    "IDEA-000003",
+    "IDEA-000011"
+  ],
+  "acceptance_criteria": [
+    "Shared canonical instructions and state.",
+    "Per-host capabilities and limitations are verified independently.",
+    "A missing custom CLI or MCP is not a blocker for connector-only reading."
+  ],
+  "testing": {
+    "status": "untested"
+  },
+  "evidence": [],
+  "release_membership": "NOT_ASSERTED"
+}

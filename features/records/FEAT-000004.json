@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "id": "FEAT-000004",
+  "title": "Logical project grouping",
+  "summary": "Map multiple repositories to a logical project.",
+  "kind": "capability",
+  "lifecycle_status": "proposed",
+  "implementation_status": "not_planned",
+  "idea_ids": [
+    "IDEA-000004",
+    "IDEA-000005"
+  ],
+  "acceptance_criteria": [
+    "Repository and project IDs remain distinct.",
+    "Relationships cite evidence and direction.",
+    "Uncertain matches remain proposed."
+  ],
+  "testing": {
+    "status": "untested"
+  },
+  "evidence": [],
+  "release_membership": "NOT_ASSERTED"
+}

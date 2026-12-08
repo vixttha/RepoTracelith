@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "id": "IDEA-000008",
+  "title": "Visual dashboard",
+  "summary": "Provide a real personal dashboard for portfolio navigation, searchable profiles, filtering, project details, history, activity, focus and relationship map views; hosting and authentication remain undecided.",
+  "kind": "feature",
+  "origin": {
+    "created_by": "human",
+    "source": "Owner direction recorded in RepoTracelith planning discussion, 2026-12-08; public-safe paraphrase."
+  },
+  "lifecycle_status": "captured",
+  "implementation_status": "not_planned",
+  "testing": {
+    "status": "untested"
+  },
+  "importance": "critical",
+  "complexity": "high",
+  "categories": [
+    "dashboard"
+  ],
+  "benefits": [
+    "Human-readable intelligence"
+  ],
+  "risks": [
+    "Private data exposure"
+  ],
+  "related_ideas": [
+    "IDEA-000001",
+    "IDEA-000004",
+    "IDEA-000005",
+    "IDEA-000006",
+    "IDEA-000007"
+  ],
+  "evidence": []
+}

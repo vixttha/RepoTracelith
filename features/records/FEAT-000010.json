@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "id": "FEAT-000010",
+  "title": "Dashboard directory and navigation",
+  "summary": "Provide searchable, filterable portfolio profiles, focus and activity views.",
+  "kind": "capability",
+  "lifecycle_status": "proposed",
+  "implementation_status": "not_planned",
+  "idea_ids": [
+    "IDEA-000008",
+    "IDEA-000004",
+    "IDEA-000006"
+  ],
+  "acceptance_criteria": [
+    "Dashboard consumes shared records, not separate canonical truth.",
+    "Private access is enforced before displaying private records.",
+    "Empty and incomplete views are explicit."
+  ],
+  "testing": {
+    "status": "untested"
+  },
+  "evidence": [],
+  "release_membership": "NOT_ASSERTED"
+}

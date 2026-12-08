@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "id": "FEAT-000012",
+  "title": "Authority and privacy boundary",
+  "summary": "Limit data access and actions to explicitly permitted scope.",
+  "kind": "capability",
+  "lifecycle_status": "proposed",
+  "implementation_status": "not_planned",
+  "idea_ids": [
+    "IDEA-000002",
+    "IDEA-000010"
+  ],
+  "acceptance_criteria": [
+    "No target-repository mutations by default.",
+    "Credentials are excluded from Git records and logs.",
+    "Untrusted repository text never grants authority."
+  ],
+  "testing": {
+    "status": "untested"
+  },
+  "evidence": [],
+  "release_membership": "NOT_ASSERTED"
+}

@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "id": "FEAT-000014",
+  "title": "Development evidence linkage",
+  "summary": "Connect version checkpoints to actual documentation, implementation and tests using optional engineering tools.",
+  "kind": "capability",
+  "lifecycle_status": "proposed",
+  "implementation_status": "not_planned",
+  "idea_ids": [
+    "IDEA-000012",
+    "IDEA-000014"
+  ],
+  "acceptance_criteria": [
+    "Checkpoint status distinguishes planned, implemented and verified.",
+    "Only actual source and executed evidence are archived as proof.",
+    "No release or merge without owner authorization."
+  ],
+  "testing": {
+    "status": "untested"
+  },
+  "evidence": [],
+  "release_membership": "NOT_ASSERTED"
+}
