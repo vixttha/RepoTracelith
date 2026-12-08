@@ -25,3 +25,18 @@ The five PLAN cases exercise the planning checkpoint only. Fifteen product cases
 | PORTABILITY-001 | Portability | P1 | Future per-host smoke; FEAT-000013 | Missing host capability is reported, not bypassed; same canonical state read across hosts. |
 | EVIDENCE-001 | Evidence | P0 | Future integration; FEAT-000014 | Unexecuted tests and missing implementation never appear as verified or released. |
 | STACK-001 | Technology | P1 | Future review; FEAT-000015 | Stack alternatives and official references are present; approval remains separate. |
+
+## v0.0.0.2 architecture checks
+
+Structural design checks only. All prior cases and their historical outcomes remain unchanged.
+
+| Case | Area | Priority | Suggested implementation | Expected outcome |
+| --- | --- | --- | --- | --- |
+| ARCH-001 | Architecture baseline | P0 | unittest test_baseline | Architecture candidate binds exact predecessor, three components and non-release state. |
+| ARCH-002 | Requirements traceability | P0 | unittest test_traceability | Every exact canonical criterion has one architecture mapping and an existing future product case. |
+| ARCH-003 | State ownership | P0 | unittest test_authority | Canonical record ownership, observation and owner decision authority are distinct; projections are read-only. |
+| ARCH-004 | Privacy and deployment | P0 | unittest test_privacy | Default dashboard is offline snapshot mode; public deployment cannot contain private inputs; observed repos read-only. |
+| ARCH-005 | Host and capability design | P0 | unittest test_hosts | Layers 1–3 and eight operating-contract responsibilities mapped; hosts unqualified; CLI and MCP optional. |
+| ARCH-006 | Decision discipline | P0 | unittest test_decisions | Design choices remain proposed, alternatives and unresolved decisions explicit; no approval or release asserted. |
+| ARCH-007 | Recovery | P0 | unittest test_refresh | Incomplete scan retains prior observations; expected revision and readback specified; no blind retry. |
+| ARCH-008 | Development sequencing | P1 | unittest test_work_packages | All 15 features allocated to future packages, dependencies acyclic and no implementation asserted. |
