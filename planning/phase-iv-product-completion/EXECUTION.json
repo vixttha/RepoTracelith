@@ -2,8 +2,8 @@
   "date": "2026-12-08",
   "plan_commit": "e95952685064b62cc9c33801bb0ce4385bf725b2",
   "baseline": "88ceb134947d5e2e83fe61ea1d55a078b25d99c8",
-  "candidate": "9899472e327bf8d1c06b9dc903b7b3aa2301dc50",
-  "verdict": "conditional_pre_adoption_only",
+  "candidate": "6db2643bae201edd46c4c39eb7450a5f87488e1b",
+  "verdict": "pre_adoption_pass_live_qualification_deferred",
   "release": false,
   "main_integration": false,
   "checkpoints": [
@@ -23,40 +23,40 @@
     },
     {
       "version": "v0.0.0.17",
-      "sha": "9899472e327bf8d1c06b9dc903b7b3aa2301dc50",
-      "run": 48187099727,
-      "node_pass": 192,
+      "sha": "6db2643bae201edd46c4c39eb7450a5f87488e1b",
+      "run": 48189503123,
+      "node_pass": 198,
       "node_fail": 0,
       "node_skipped": 0,
       "acceptance_test_functions_pass": 15,
-      "native_run": 48187099880
+      "native_run": 48189503035,
+      "closure_tests_pass": 6,
+      "all_jobs_pass": 3
     }
   ],
   "artifacts": [
     {
-      "id": 16230470201,
-      "sha256": "730b54a8bcc1c21599ea2b5077b180fee94b642360cfbef750284915b22a0deb"
+      "id": 16230616750,
+      "sha256": "90b3966bf44aa58c692334a107f0c5baf8fcc31ea8d2d55d6fe7f1fea1ed1d36"
     },
     {
-      "id": 16229328571,
-      "sha256": "d850275312b78b986b9c76e701b9b2ffc056382b038b73195b47e4a07a1bbc97"
+      "id": 16231920893,
+      "sha256": "a718a458bd0eaf6cb4db00cdc92679149cd0052f0460fac68966c0cf63b4c681",
+      "native_archive_sha256": "11622c68ac9c260d96829e7b4c3eaa403ab5d1841978bfbd55e2fe0d4c63dd2f"
     },
     {
-      "id": 16228509244,
-      "sha256": "b307b104bcac2d8132cd03cd0c0c1920567ab0e281fbb59d7f68800960edb8bd",
-      "native_archive_sha256": "67949bd42ed613381c0c438a9c89fc9c40e79a8a60422acd641c07b95b089319"
+      "id": 16230227342,
+      "sha256": "3169466100d52548505cfa610450790abde3f8c2d610b072bc83e822d6636449"
     }
   ],
   "limitations": [
-    "Phase IV capacity fixture scopes 2/25/100 repositories but fully scans one per fixture; not a full scale or baseline benchmark.",
-    "Legacy observations required for membership evidence; rich-only data is not automatically converted.",
-    "The .15 native Lydite catalog receipt and permanent native archive payload retention not completed.",
-    "No live adopters, named-host qualification, release, license or stack owner approval, or advanced qualification.",
-    "Package path collision corrected in .17, not rewritten in historical .16."
+    "Capacity fixture scopes 2/25/100 repositories but fully scans one per fixture; not full-scale or baseline benchmark. No claim of static type checking or arbitrary-secret detection.",
+    "Native Lydite catalog validation is structural; only mapped 15 product/6 closure cases and 198 Node regression tests are claimed executed, not all 191 catalog cases.",
+    "Actual named-host authentication, provider write adapter qualification and live adoption deferred by design. License, owner stack selection, main integration and publication are not authorized by this record.",
+    "No real GitHub adopter data or installation; all effects exercised with synthetic data and disposable Git. Historical .16 package collision remains in historical snapshot and was corrected in .17."
   ],
   "counts": {
-    "partial": 11,
-    "pass": 30,
+    "pass": 41,
     "deferred": 1
   },
   "criteria": [
@@ -66,8 +66,8 @@
       "criterion": "Public package contains no adopter data or credentials.",
       "case": "INSTALL-001",
       "verification_class": "ordinary_pre_adoption",
-      "disposition": "partial",
-      "evidence": "PACK-005 verifies allowlist and synthetic sentinel; no released package or arbitrary-secret proof."
+      "disposition": "pass",
+      "evidence": "PACK-005 + CLOSE-005 + actual downloaded ZIP receipt: exact artifact digest, 39 files, 36 manifest file hashes, synthetic sentinels and credential-pattern scan pass. Bounded pre-adoption candidate, not released distribution."
     },
     {
       "feature": "FEAT-000001",
@@ -148,7 +148,7 @@
       "case": "GROUP-001",
       "verification_class": "ordinary_pre_adoption",
       "disposition": "pass",
-      "evidence": "GROUP-001 two distinct repository IDs in one explicitly confirmed project."
+      "evidence": "GROUP-001 two distinct repository IDs in one explicitly confirmed project. CLOSE-006 additionally verifies fresh v2 genesis -> real disposable Git collection -> rich-evidence membership proposal -> explicit acceptance, tamper rejection, no duplicated compatibility receipt and lost-response recovery."
     },
     {
       "feature": "FEAT-000004",
@@ -157,7 +157,7 @@
       "case": "GROUP-001",
       "verification_class": "ordinary_pre_adoption",
       "disposition": "pass",
-      "evidence": "GROUP-001 typed endpoints and observed name references; GRAPH-002/005/006 evidence and endpoint checks."
+      "evidence": "GROUP-001 typed endpoints and observed name references; GRAPH-002/005/006 evidence and endpoint checks. CLOSE-006 additionally verifies fresh v2 genesis -> real disposable Git collection -> rich-evidence membership proposal -> explicit acceptance, tamper rejection, no duplicated compatibility receipt and lost-response recovery."
     },
     {
       "feature": "FEAT-000004",
@@ -166,7 +166,7 @@
       "case": "GROUP-001",
       "verification_class": "ordinary_pre_adoption",
       "disposition": "pass",
-      "evidence": "GROUP-001 proposal retained and separate owner confirmation; GRAPH-003/004 inference and acceptance."
+      "evidence": "GROUP-001 proposal retained and separate owner confirmation; GRAPH-003/004 inference and acceptance. CLOSE-006 additionally verifies fresh v2 genesis -> real disposable Git collection -> rich-evidence membership proposal -> explicit acceptance, tamper rejection, no duplicated compatibility receipt and lost-response recovery."
     },
     {
       "feature": "FEAT-000005",
@@ -183,8 +183,8 @@
       "criterion": "Unverified edges are distinguishable.",
       "case": "MAP-001",
       "verification_class": "ordinary_pre_adoption",
-      "disposition": "partial",
-      "evidence": "GRAPH-007 disputed membership, GROUP-001 proposed/confirmed distinction; all four graphical and text states not individually reconciled."
+      "disposition": "pass",
+      "evidence": "CLOSE-001 plus actual Chromium at 1280/780/390: all five edge states have distinct computed stroke styles, title/legend/list and source-linked details."
     },
     {
       "feature": "FEAT-000005",
@@ -210,8 +210,8 @@
       "criterion": "Freshness and source references are visible.",
       "case": "PROFILE-001",
       "verification_class": "ordinary_pre_adoption",
-      "disposition": "partial",
-      "evidence": "PROFILE-001 stale marker and source, TRACK-001 timestamps; complete visible latest-attempt/last-success locator reconciliation not established."
+      "disposition": "pass",
+      "evidence": "CLOSE-002 + Chromium: latest attempt and last complete timestamps and receipt IDs match agent/history/dashboard, stale marker remains visible despite rate-limit/incomplete coverage."
     },
     {
       "feature": "FEAT-000007",
@@ -228,8 +228,8 @@
       "criterion": "Each status has date and provenance.",
       "case": "TRACK-001",
       "verification_class": "ordinary_pre_adoption",
-      "disposition": "partial",
-      "evidence": "TRACK-001 checks date/source; full actor/supersession status-event crosswalk not established."
+      "disposition": "pass",
+      "evidence": "CLOSE-003 + Chromium: recorded proposed/released development events expose dates, actors, sources (explicit null for proposal) and supersession; canonical current state agrees."
     },
     {
       "feature": "FEAT-000008",
@@ -273,8 +273,8 @@
       "criterion": "Private memory is never exported to public source.",
       "case": "MEMORY-001",
       "verification_class": "ordinary_pre_adoption",
-      "disposition": "partial",
-      "evidence": "MEMORY-001 denies public export; PACK-005 excludes synthetic private sentinel. Full public artifact/log sentinel inspection not performed."
+      "disposition": "pass",
+      "evidence": "MEMORY-001/CLOSE-005 denies public export; actual candidate ZIP inventory and all three final job logs checked for synthetic private markers; no marker present. No live adopter data used."
     },
     {
       "feature": "FEAT-000010",
@@ -300,8 +300,8 @@
       "criterion": "Empty and incomplete views are explicit.",
       "case": "UI-001",
       "verification_class": "ordinary_pre_adoption",
-      "disposition": "partial",
-      "evidence": "UI-001 empty filter/invalid schema and browser smoke; not every empty/incomplete/stale visual state individually witnessed."
+      "disposition": "pass",
+      "evidence": "CLOSE-004 and actual browser smoke: empty installation, no results, incomplete and stale evidence, invalid snapshot clear, three exact viewport widths."
     },
     {
       "feature": "FEAT-000011",
@@ -345,8 +345,8 @@
       "criterion": "Credentials are excluded from Git records and logs.",
       "case": "PRIVACY-001",
       "verification_class": "ordinary_pre_adoption",
-      "disposition": "partial",
-      "evidence": "PRIVACY-001 rejects synthetic token; PACK-005 sentinel exclusion; full logs/artifact content scan not completed."
+      "disposition": "pass",
+      "evidence": "PRIVACY-001/CLOSE-005 rejects synthetic credential pattern in canonical records and collection; downloaded ZIP scan and all final job logs checked for exact synthetic token/private markers; bounded pattern/sentinel evidence, not arbitrary-secret guarantee."
     },
     {
       "feature": "FEAT-000012",
@@ -381,8 +381,8 @@
       "criterion": "A missing custom CLI or MCP is not a blocker for connector-only reading.",
       "case": "PORTABILITY-001",
       "verification_class": "ordinary_pre_adoption",
-      "disposition": "partial",
-      "evidence": "Read-only facade and connector-only guide; no actual named connector-only session demonstrated as adopter."
+      "disposition": "pass",
+      "evidence": "Actual GitHub connector read of exact candidate fictional canonical JSON without product runtime or custom product CLI/MCP. Readback fixture blob 6a45ad468c6bdb1e8c1e4b80251c64b84e1ef782; scoped identity, observed source/date, owner priority, receipt and read-only limits verified. No live adopter qualification asserted."
     },
     {
       "feature": "FEAT-000014",
@@ -399,8 +399,8 @@
       "criterion": "Only actual source and executed evidence are archived as proof.",
       "case": "EVIDENCE-001",
       "verification_class": "ordinary_pre_adoption",
-      "disposition": "partial",
-      "evidence": "Native Veraphify graph built, imported, verified and looked up; exact test logs and artifact digests recorded. Durable native payload retention and native Lydite catalog receipt not completed."
+      "disposition": "pass",
+      "evidence": "Exact native Code Stack, Veraphify and Lydite payloads retained in Provenistem with independently recomputed compressed SHA-256 and exact readback. Lydite native catalog validator 191 cases/30 topics; 15 product cases and six closure cases matched actual test output; package download digest independently matched."
     },
     {
       "feature": "FEAT-000014",
@@ -417,8 +417,8 @@
       "criterion": "Compare at least TypeScript and Python-led options.",
       "case": "STACK-001",
       "verification_class": "ordinary_pre_adoption",
-      "disposition": "partial",
-      "evidence": "STACK-001 compares TS and Python-led options; pinned native Code Stack job passed, 4 normalization pilot fixtures passed; full native report recommendation reconciliation not performed."
+      "disposition": "pass",
+      "evidence": "STACK-001, pinned native report reviewed row-by-row (21 recommendations), four Python/TypeScript normalization fixtures passed, runtime option comparison and no rewrite recommendation recorded in STACK-RECONCILIATION.json. No owner approval inferred."
     },
     {
       "feature": "FEAT-000015",
@@ -426,8 +426,8 @@
       "criterion": "Record official references and untested assumptions.",
       "case": "STACK-001",
       "verification_class": "ordinary_pre_adoption",
-      "disposition": "partial",
-      "evidence": "STACK.md official references and untested assumptions; native Code Stack report generated, not exhaustively reviewed."
+      "disposition": "pass",
+      "evidence": "Native report and STACK-RECONCILIATION.json bind exact source, relevant primary TypeScript/Node/MDN/Python/GitHub references checked 2026-12-08, explicitly separate untested runtime/platform/auth/performance assumptions and owner approval."
     },
     {
       "feature": "FEAT-000015",
@@ -438,5 +438,74 @@
       "disposition": "pass",
       "evidence": "PACK-008 and STACK-001 explicitly preserve owner selection unrecorded. No approval inferred."
     }
-  ]
+  ],
+  "previous_execution": {
+    "commit": "452769b6426065f55e011589e9fdf2a4f5bf3f2e",
+    "candidate": "9899472e327bf8d1c06b9dc903b7b3aa2301dc50",
+    "counts": {
+      "partial": 11,
+      "pass": 30,
+      "deferred": 1
+    }
+  },
+  "native_archives": [
+    {
+      "name": "stack",
+      "commit": "dc5cd910a0c464cf25cd0e48c42154398cff63c9",
+      "sha256": "257d016214273c75be36ffbfc990fe581193f9ebd52e3730104fe1dd309fc12e"
+    },
+    {
+      "name": "veraphify",
+      "commit": "43074c2bff38fc1c1e3b027ffb322d5c60680e35",
+      "sha256": "a30a9f161ed7ffbd6f8f6757dfeceb253a5b9cb91a34f9b993a9c93998472baa"
+    },
+    {
+      "name": "lydite",
+      "commit": "85edb76a55554a9dfcee4279805b745c0421f0c8",
+      "sha256": "c33562da49023c8ed05132336d26c2cbee4eb0e5750a8cb7175d5bed7258a50b"
+    }
+  ],
+  "stack_reconciliation_commit": "0dc435182c621ad9ba81bc013e5e6e369a9bdf08",
+  "closure_receipts": {
+    "package": {
+      "files": 39,
+      "manifest_files": 36,
+      "digest_verified": true,
+      "synthetic_sentinels_absent": true,
+      "known_credential_patterns_absent": true
+    },
+    "all_final_job_logs_sentinels_absent": true,
+    "browser_viewports": [
+      390,
+      780,
+      1280
+    ],
+    "lydite_catalog": {
+      "unique_cases": 191,
+      "topics": 30,
+      "actual_original_product_cases": 15,
+      "closure_cases": 6,
+      "log_sha256": "219e29c116fde7f2503d11d59a762b8aa8bf288262f01ef81d248cea7ec2078d"
+    },
+    "connector_fixture": {
+      "blob": "6a45ad468c6bdb1e8c1e4b80251c64b84e1ef782",
+      "read_only": true,
+      "fictional": true
+    },
+    "failed_intermediate_run": {
+      "id": 48189303755,
+      "reason": "Immediate artifact ZIP download HTTP 404 after successful upload; bounded retry added; final complete workflow passed."
+    }
+  },
+  "integrity": {
+    "main": "adb5c904426dcd8e5789c452c1d6babf1c77a9db",
+    "preserved_checkpoints": {
+      ".14": "88ceb134947d5e2e83fe61ea1d55a078b25d99c8",
+      ".15": "0170a40959412abf0b921a863d141f862f3f1e27",
+      ".16": "da1b7495a3baf50636114413ae5798476bb6af87"
+    },
+    "previous_candidate_ancestor": "9899472e327bf8d1c06b9dc903b7b3aa2301dc50",
+    "ahead": 22,
+    "behind": 0
+  }
 }
