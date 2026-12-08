@@ -1,0 +1,22 @@
+{
+  "activity": "Unknown",
+  "completion": "Unknown",
+  "disposition": "Unknown",
+  "first_seen": "2026-12-08T20:52:51.302914+00:00",
+  "historical_role": "Unknown",
+  "id": "br_be018f3d0ad142b4a590499e5523c5d0",
+  "identity_state": "observed",
+  "integration": "Unknown",
+  "last_observation": "obs_162c63dc095242a7b62972f02bc93ad8",
+  "last_seen": "2026-12-08T20:52:51.302914+00:00",
+  "name": "checkpoint/v0.0.0.4",
+  "possible_predecessors": [],
+  "presence": "present",
+  "previous_names": [],
+  "purpose": "Unknown",
+  "repository_id": "repo_f56c7272cdf54bb4bab90d131478bb5a",
+  "restrictions": "Unknown",
+  "schema_version": 1,
+  "system_branch": false,
+  "tip": "a4880c7bcf3debfef81de905d472bbf491fb545e"
+}
