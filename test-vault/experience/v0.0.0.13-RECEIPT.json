@@ -1,0 +1,40 @@
+{
+  "source": "cc60cedc8f20d8496a3ca769d1ee8701d0de6edc",
+  "run": 48179313378,
+  "job_id": 147877683486,
+  "outcome": "pass",
+  "catalog": {
+    "cases": 191,
+    "topics": 30
+  },
+  "executed_cases": [
+    "UX-001",
+    "UX-002",
+    "UX-003",
+    "UX-004",
+    "UX-005",
+    "UX-006",
+    "UX-007",
+    "UX-008",
+    "UX-009",
+    "UX-010",
+    "UX-011",
+    "UX-012"
+  ],
+  "new_passed": 12,
+  "node_passed": 143,
+  "planning_passed": 5,
+  "architecture_passed": 8,
+  "adapter_pilot_passed": 1,
+  "legacy_browser_passed": 4,
+  "rich_browser_passed": 2,
+  "rich_browser_actual_widths": [
+    1280,
+    780
+  ],
+  "total_executable_checks": 163,
+  "full_acceptance_cases_unexecuted": 15,
+  "future_phase_iii_cases_unexecuted": 12,
+  "prior_attempts": "First candidate passed.",
+  "limits": "Synthetic data and ordinary free public Ubuntu runner. Browser smoke only, no accessibility certification, live installation, real credential/host qualification, power-loss certification or full product acceptance."
+}

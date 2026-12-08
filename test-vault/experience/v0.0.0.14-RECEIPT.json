@@ -1,0 +1,41 @@
+{
+  "source": "88ceb134947d5e2e83fe61ea1d55a078b25d99c8",
+  "run": 48180406375,
+  "job_id": 147881524254,
+  "outcome": "pass",
+  "catalog": {
+    "cases": 191,
+    "topics": 30
+  },
+  "executed_cases": [
+    "SYNCV2-001",
+    "SYNCV2-002",
+    "SYNCV2-003",
+    "SYNCV2-004",
+    "SYNCV2-005",
+    "SYNCV2-006",
+    "SYNCV2-007",
+    "SYNCV2-008",
+    "SYNCV2-009",
+    "SYNCV2-010",
+    "SYNCV2-011",
+    "SYNCV2-012"
+  ],
+  "new_passed": 12,
+  "node_passed": 155,
+  "planning_passed": 5,
+  "architecture_passed": 8,
+  "adapter_pilot_passed": 1,
+  "legacy_browser_passed": 4,
+  "rich_browser_passed": 2,
+  "rich_browser_actual_widths": [
+    1280,
+    780,
+    390
+  ],
+  "total_executable_checks": 175,
+  "full_acceptance_cases_unexecuted": 15,
+  "future_phase_iii_cases_unexecuted": 0,
+  "prior_attempts": "48179805743 failed five recovery tests (legacy digest compared to full v2 digest); 48180040335 passed after correction; final hardened read scope, exact migration whitespace, unknown journal and 390px smoke passed.",
+  "limits": "Synthetic data and ordinary free public Ubuntu runner. Browser smoke only, no accessibility certification, live installation, real credential/host qualification, power-loss certification or full product acceptance."
+}
