@@ -1,6 +1,6 @@
 # Ideas — index (derived)
 
-> The records in `ideas/records/` are authoritative. Optional generator: `python tools/library.py build`.
+> Generated from canonical idea records. This index is a convenience view; the records in `ideas/records/` are authoritative. Optional generator: `python tools/library.py build`.
 
 | ID | Idea | Lifecycle | Implementation |
 | --- | --- | --- | --- |

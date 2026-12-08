@@ -1,6 +1,6 @@
 # Features — index (derived)
 
-> The records in `features/records/` are authoritative. Optional generator: `python tools/library.py build`.
+> Generated from canonical feature records. This index is a convenience view; the records in `features/records/` are authoritative. Optional generator: `python tools/library.py build`.
 
 | ID | Feature | Lifecycle | Implementation |
 | --- | --- | --- | --- |
