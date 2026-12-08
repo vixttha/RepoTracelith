@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "template_version": "v0.0.8",
+  "repository": "vixttha/RepoTracelith",
+  "source_commit": "d371087a172bb91f707e75cdd6241f6d558622d9",
+  "pull_request": null,
+  "scope": "feature-evidence",
+  "graphify_version": "0.9.109",
+  "graph_sha256": "58f56db7dfc944857ac6ba9bf257833a0b7d272352c37057ae1a2f1bfa670991",
+  "nodes": 14,
+  "edges": 18,
+  "feature_links": {
+    "feature:product-integration": {
+      "documented_in": 1,
+      "changed_in": 1,
+      "tested_by": 1,
+      "implemented_in": 2
+    }
+  },
+  "source_files": [
+    ".github/workflows/integration.yml",
+    "integration/README.md",
+    "integration/coverage.json",
+    "src/agent/core.ts",
+    "src/integration/core.ts",
+    "tests/integration-git-fixture.mjs",
+    "tests/integration.test.ts"
+  ],
+  "source_sha256": {
+    ".github/workflows/integration.yml": "568bb82964c0ae086c276211809066a57698b97e3cc491354ed62c253fdb7204",
+    "integration/README.md": "faaf6edc36fa2fec10fc7b6d839be4b068c99dd9b01eb573699e8e846ef03c9b",
+    "integration/coverage.json": "c3f4fa8c1da168619ff9eb911e993b683e0fe78143fedeb05b4266018343cdc6",
+    "src/agent/core.ts": "cd46d74f72d945da0c7eaf0877f64cdf54700b912f9ea5b6515a8148df76d7c3",
+    "src/integration/core.ts": "531af287b07dc977e365d43d90f7365208be0882fcbc764c2ad24153cfc4b632",
+    "tests/integration-git-fixture.mjs": "97afb0e942cc2fdf703331deaa70ce9a6121673b6a66f8b20ea70d0edb015936",
+    "tests/integration.test.ts": "d7a1c1a7a559269601be56509ab73fb8c15a7989aff5b5b66b7af61bb976cd09"
+  },
+  "mcp_verified": true
+}
