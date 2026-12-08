@@ -15,7 +15,7 @@ jobs:
           path: checkpoint
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: 0cdd1e578f8b1fd502d87b22f5bd72a1272ffa61
+          ref: 3d00973006755362bd4ea1e0d7362d91e1932479
           persist-credentials: false
           path: provenistem
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
