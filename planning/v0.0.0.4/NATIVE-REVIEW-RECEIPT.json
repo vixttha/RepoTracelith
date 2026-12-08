@@ -1,0 +1,21 @@
+{
+  "source": "a4880c7bcf3debfef81de905d472bbf491fb545e",
+  "run": "https://github.com/vixttha/RepoTracelith/actions/runs/48153502009",
+  "job_id": 147786570384,
+  "result": "pass",
+  "recommendations": 21,
+  "tracked_entries": 25,
+  "evidence_paths_bound": 7,
+  "runtime_validated": false,
+  "external_links_fetched": 0,
+  "artifact": {
+    "id": 16212107140,
+    "sha256": "73148956b2689ddc31f3f428317f660c1b3e59c911fa37384abdb01edf28a13b",
+    "git_blob": "30231ae484795b71c559fefe4d7cf94d8677636a"
+  },
+  "outputs_sha256": {
+    "REPORT.md": "88289da724d7ebe73fbca82ef76aed36c93c5ddf9f1c759b51a1508fe4be7ae4",
+    "code-stack.json": "d12a4431a84ee38dcbfeda62e68861f322de1a1d9d32b39038a2600bc3e5fc23"
+  },
+  "decision": "Keep TypeScript provisionally for shared memory and adapter; native role recommendation still nominates Python. Four-fixture normalization parity passed, not full adapter or performance equivalence. No final owner stack approval."
+}
