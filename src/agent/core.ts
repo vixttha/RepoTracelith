@@ -68,7 +68,12 @@ function reconcile(p:Pending,target:Target,r:Awaited<ReturnType<typeof read>>){
   const rows=p.kind==="refresh"?p.next.operations:p.next.decisions;
   const found=rows.find(x=>x.id===p.record_id);
   if(!found||(p.kind==="priority"&&(found.field!=="priority"||found.status!=="accepted"||found.actor!=="owner"))||(p.kind==="refresh"&&found.base_revision!==p.base_revision))return "conflict";
-  if(r.revision===p.base_revision)return digest(r.memory)===p.base_digest?"not_applied":"conflict";
+  if(r.revision===p.base_revision){
+    if(digest(r.memory)!==p.base_digest)return "conflict";
+    const prior=p.kind==="refresh"?r.memory.operations:r.memory.decisions;
+    if(prior.some(x=>x.id===p.record_id))return "conflict";
+    return "not_applied";
+  }
   return digest(r.memory)===p.next_digest?"matched_readback":"conflict";
 }
 export async function openSession(host:Host,target:Target,expectedRevision:string,pending?:Pending){
@@ -96,19 +101,21 @@ export async function openSession(host:Host,target:Target,expectedRevision:strin
     if(!capabilities(r.grant,host,r.memory.installation.lifecycle)[name].available)throw Error("capability unavailable: "+name);
   }
   return {
-    context:()=>execute("context",r=>({target:bound,capabilities:capabilities(r.grant,host,r.memory.installation.lifecycle),host_qualification:"unqualified",recovery,pending:unresolved??null,records:{repositories:r.memory.repositories.length,projects:r.memory.projects.length,observations:r.memory.observations.length,decisions:r.memory.decisions.length,operations:r.memory.operations.length}})),
+    context:()=>execute("context",r=>({target:bound,capabilities:capabilities(r.grant,host,r.memory.installation.lifecycle),host_qualification:"unqualified",recovery,pending:unresolved?(recovery==="conflict"?{status:"conflict",details_withheld:true}:{kind:unresolved.kind,record_id:unresolved.record_id,base_revision:unresolved.base_revision}):null,records:{repositories:r.memory.repositories.length,projects:r.memory.projects.length,observations:r.memory.observations.length,decisions:r.memory.decisions.length,operations:r.memory.operations.length}})),
     inspect:(at:string,age:number)=>execute("inspect",r=>project(r.memory,revision,at,age,"private")),
     map:(at:string,age:number)=>execute("map",r=>buildMap(r.memory,revision,at,age,"private")),
     suggest:(at:string,age:number)=>execute("suggest",r=>suggestMemberships(r.memory,revision,at,age,"private")),
     advise:(at:string,age:number)=>execute("advise",r=>{const v=project(r.memory,revision,at,age,"private"),g=buildMap(r.memory,revision,at,age,"private");return {owner_priorities:v.owner.filter((x:any)=>x.key.endsWith(":priority")),recommendations:recommendations(v,g),basis:"Private canonical records only; no independent provider verification."};}),
-    refresh:(scope:string[],at:string,maxPages=20)=>execute("refresh",async r=>{
+    refresh:(scope:string[],at:string,maxPages=20)=>{const requested=structuredClone(scope);return execute("refresh",async r=>{
       requireStage(r,"refresh");
-      if(!Array.isArray(scope)||scope.some(x=>!r.grant.scope.includes(x)))throw Error("source scope denied");
-      const s=await stageRefresh(r.memory,{installationId:bound.installationId,expectedRevision:revision,actualRevision:r.revision,scope:[...scope],at,maxPages},host.transport!);
+      if(!Array.isArray(requested)||requested.some(x=>!r.grant.scope.includes(x)))throw Error("source scope denied");
+      const s=await stageRefresh(r.memory,{installationId:bound.installationId,expectedRevision:revision,actualRevision:r.revision,scope:[...requested],at,maxPages},host.transport!);
+      const after=await read(host,bound);
+      if(after.revision!==revision||digest(after.memory)!==baseDigest||!capabilities(after.grant,host,after.memory.installation.lifecycle).refresh.available||s.scan.scope.some(x=>!after.grant.scope.includes(x))||!same(after.grant,r.grant))throw Error("refresh authority or revision changed; stage discarded");
       unresolved=envelope(bound,revision,r.memory,s.next,"refresh",s.operation_id);recovery="staged";
       return {pending:unresolved,scan:s.scan,status:"staged_not_persisted"};
-    }),
-    priority:(input:{subject:Endpoint;value:string;approvalReference:string;at:string;supersedes:string[];decisionId?:string})=>execute("priority",r=>{
+    });},
+    priority:(request:{subject:Endpoint;value:string;approvalReference:string;at:string;supersedes:string[];decisionId?:string})=>{const input=structuredClone(request);return execute("priority",r=>{
       requireStage(r,"priority");clock(input.at);
       if(typeof input.approvalReference!=="string"||!input.approvalReference.trim()||typeof input.value!=="string"||!input.value.trim())throw Error("explicit owner approval and priority required");
       const previous=r.memory.decisions.filter(d=>d.field==="priority"&&d.status==="accepted"&&key(d.subject)===key(input.subject));
@@ -119,7 +126,7 @@ export async function openSession(host:Host,target:Target,expectedRevision:strin
       const next=append(r.memory,{decisions:[d]},revision,r.revision);
       unresolved=envelope(bound,revision,r.memory,next,"priority",d.id);recovery="staged";
       return {pending:unresolved,status:"staged_not_persisted"};
-    }),
+    });},
     reconcile:async()=>{
       if(busy)throw Error("single lane busy");
       if(!unresolved)throw Error("no pending operation");
