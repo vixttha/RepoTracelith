@@ -1,7 +1,7 @@
 {
   "phase": "IV",
   "title": "Product Completion",
-  "revision": 1,
+  "revision": 2,
   "status": "design_proposed",
   "baseline": {
     "version": "v0.0.0.14",
@@ -83,8 +83,31 @@
         },
         {
           "id": "HARD-004",
-          "description": "Development/version and blocker evidence; reconcile issue #2 contradictory advice",
-          "status": "proposed_not_executed"
+          "description": "Development/version and blocker evidence; reconcile issue #2 contradictory advice; exercise shared recommendation path and dashboard, preserve uncertainty and pending recovery",
+          "status": "proposed_not_executed",
+          "issue": 2,
+          "scenarios": [
+            {
+              "state": "issue conflict only",
+              "result": "reconcile issue; keep eligible PR advice"
+            },
+            {
+              "state": "pull conflict only",
+              "result": "reconcile pull; keep eligible issue advice"
+            },
+            {
+              "state": "both conflict",
+              "result": "reconcile both; no review_open_work from either"
+            },
+            {
+              "state": "neither conflict",
+              "result": "normal open-work advice unchanged"
+            },
+            {
+              "state": "pending recovery",
+              "result": "recovery-only recommendation takes precedence"
+            }
+          ]
         },
         {
           "id": "HARD-005",
@@ -499,5 +522,65 @@
     "Original README unless README HQ reuse rights cleared",
     "Measure limits before changing; no destructive compaction",
     "Issue #2 independent fix branch read-only; review and reconcile in .15, no automatic merge"
+  ],
+  "issue_deliverables": [
+    {
+      "issue": 2,
+      "url": "https://github.com/vixttha/RepoTracelith/issues/2",
+      "title": "Suppress open-work advice when issue or PR evidence conflicts",
+      "target": "WP-15",
+      "version": "v0.0.0.15",
+      "status": "planned_waiting_for_owner_start",
+      "reference_pr": 3,
+      "reference_commit": "989113f4ec3ee1773efc4a0f12b65dc048153c7a",
+      "reference_merged": false,
+      "reference_only": true,
+      "verification_cases": [
+        "HARD-004",
+        "ADVICE-001",
+        "UI-001"
+      ],
+      "carry_forward": [
+        "v0.0.0.16",
+        "v0.0.0.17",
+        "v0.0.1"
+      ],
+      "no_dependency_on_pr_merge": true,
+      "expected": [
+        {
+          "state": "issue conflict only",
+          "result": "reconcile issue; keep eligible PR advice"
+        },
+        {
+          "state": "pull conflict only",
+          "result": "reconcile pull; keep eligible issue advice"
+        },
+        {
+          "state": "both conflict",
+          "result": "reconcile both; no review_open_work from either"
+        },
+        {
+          "state": "neither conflict",
+          "result": "normal open-work advice unchanged"
+        },
+        {
+          "state": "pending recovery",
+          "result": "recovery-only recommendation takes precedence"
+        }
+      ],
+      "preserve": [
+        "raw evidence and citations",
+        "unknown counts for conflicted collections",
+        "dashboard and snapshot formats",
+        "owner priorities"
+      ],
+      "surfaces": [
+        "Work",
+        "Resume",
+        "Advice",
+        "dashboard Overview and advice"
+      ],
+      "closeout": "Exact verified Phase IV candidate and regression evidence before issue closure; do not automatically merge PR #3 or modify the historical checkpoint."
+    }
   ]
 }
