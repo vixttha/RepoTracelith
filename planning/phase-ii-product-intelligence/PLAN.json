@@ -1,0 +1,177 @@
+{
+  "phase": "II",
+  "title": "Product Intelligence",
+  "status": "scope_approved_design_proposed",
+  "baseline": {
+    "version": "v0.0.0.9",
+    "commit": "c9e1f89b46ca36858eb8df9527261ec56996419c",
+    "requirements_commit": "75723743b70dc6181aac2f1a7dd2f5c4339965f5"
+  },
+  "owner_scope": "Design and plan Phase II; no adopter installation before v0.0.1 completion.",
+  "implementation_authorized_by_this_record": false,
+  "release_asserted": false,
+  "main_merge_authorized": false,
+  "owner_stack_approved": false,
+  "public_adopter_data": false,
+  "boundaries": {
+    "repository": "vixttha/RepoTracelith",
+    "tests": "synthetic portfolios and disposable Git on standard free public runners",
+    "no_adopter_installation": true,
+    "no_external_repository_mutation": true,
+    "no_live_account_qualification": true,
+    "no_meta_prompt": true,
+    "no_advanced_qualification": true,
+    "single_agent_lane": [
+      "Head",
+      "Worker",
+      "Validate",
+      "Internal Auditor",
+      "Head"
+    ],
+    "bnai_layers": [
+      1,
+      2,
+      3
+    ]
+  },
+  "packages": [
+    {
+      "id": "WP-10",
+      "version": "v0.0.0.10",
+      "title": "GitHub Intelligence Engine",
+      "depends_on": [
+        "WP-09"
+      ],
+      "features": [
+        "FEAT-000003",
+        "FEAT-000006",
+        "FEAT-000007",
+        "FEAT-000011",
+        "FEAT-000012",
+        "FEAT-000014"
+      ],
+      "outputs": [
+        "Bounded read-only collector and normalized evidence batch",
+        "Repository and branch inventory",
+        "Tag/release and issue/PR activity evidence",
+        "Pinned structure and manifest evidence",
+        "Per-resource coverage and safe failures"
+      ],
+      "checks": [
+        "INTEL-001",
+        "INTEL-002",
+        "INTEL-003",
+        "INTEL-004",
+        "INTEL-005",
+        "INTEL-006",
+        "INTEL-007",
+        "INTEL-008",
+        "INTEL-009",
+        "INTEL-010"
+      ],
+      "state": "planned"
+    },
+    {
+      "id": "WP-11",
+      "version": "v0.0.0.11",
+      "title": "Advanced Portfolio Memory",
+      "depends_on": [
+        "WP-10"
+      ],
+      "features": [
+        "FEAT-000004",
+        "FEAT-000005",
+        "FEAT-000006",
+        "FEAT-000007",
+        "FEAT-000009",
+        "FEAT-000011",
+        "FEAT-000012",
+        "FEAT-000014"
+      ],
+      "outputs": [
+        "Versioned canonical memory migration and compatible projections",
+        "Append-only evidence and decision histories",
+        "As-of timelines and current indexes",
+        "Evidence-linked project grouping and relationship proposals",
+        "Search and recovery queries"
+      ],
+      "checks": [
+        "HIST-001",
+        "HIST-002",
+        "HIST-003",
+        "HIST-004",
+        "HIST-005",
+        "HIST-006",
+        "HIST-007",
+        "HIST-008",
+        "HIST-009",
+        "HIST-010"
+      ],
+      "state": "planned"
+    },
+    {
+      "id": "WP-12",
+      "version": "v0.0.0.12",
+      "title": "Personal Agent Intelligence",
+      "depends_on": [
+        "WP-11"
+      ],
+      "features": [
+        "FEAT-000002",
+        "FEAT-000006",
+        "FEAT-000007",
+        "FEAT-000008",
+        "FEAT-000010",
+        "FEAT-000012",
+        "FEAT-000013",
+        "FEAT-000014"
+      ],
+      "outputs": [
+        "Structured portfolio queries and context packets",
+        "Evidence-based next-action and blocker advice",
+        "Portfolio comparisons and dependency awareness",
+        "Host-neutral capability contract and fixture harness",
+        "Dashboard-ready intelligence projections"
+      ],
+      "checks": [
+        "ADVIS-001",
+        "ADVIS-002",
+        "ADVIS-003",
+        "ADVIS-004",
+        "ADVIS-005",
+        "ADVIS-006",
+        "ADVIS-007",
+        "ADVIS-008",
+        "ADVIS-009",
+        "ADVIS-010"
+      ],
+      "state": "planned"
+    }
+  ],
+  "acceptance": {
+    "new_design_cases": 30,
+    "registered_in_lydite": false,
+    "executed": 0,
+    "prior_executable_checks": 121,
+    "full_product_cases_unexecuted": 15,
+    "criteria_policy": "Extend mechanisms of existing feature IDs; no new feature identities or status promotions; use existing architecture traceability and actual evidence",
+    "phase_exit": "Three checkpoints pass ordinary scoped checks; backward-compatible or explicitly migrated readers; exact source/evidence links; no installations or release; handoff to Phase III."
+  },
+  "choices": [
+    "Provisional TypeScript/Node shared modules; no new product dependency by default",
+    "Versioned normalized batch in .10, canonical migration in .11, structured query/advice in .12",
+    "Bounded metadata-first read-only collection; no whole-repository code ingestion",
+    "A.R.C.H lifecycle words may be used for owner-assigned branch disposition, not automatically accepted inference",
+    "No live adopter or actual host qualification; future adoption separately authorized"
+  ],
+  "deferred": [
+    "Production GitHub install/write adapter and real authorization",
+    "Live adopter installation and operational host qualification after v0.0.1",
+    "Dashboard UX .13",
+    "Incremental synchronization .14",
+    "Simplification and hardening .15",
+    "Licensing and packaging .16",
+    "Full pre-adoption acceptance .17",
+    "Owner approval for release and main integration"
+  ]
+}
