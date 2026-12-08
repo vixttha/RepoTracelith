@@ -1,0 +1,41 @@
+{
+  "source": "4f3a6216447fe88b0c2214ce7df0ddb1eba055e3",
+  "run": "https://github.com/vixttha/RepoTracelith/actions/runs/48142345612",
+  "attempt": 1,
+  "job_id": 147747107489,
+  "environment": "standard public GitHub-hosted Ubuntu, Python 3.12",
+  "outcome": "pass",
+  "catalog": {
+    "cases": 29,
+    "topics": 18,
+    "structure": "pass"
+  },
+  "executed_planning_cases": [
+    "PLAN-001",
+    "PLAN-002",
+    "PLAN-003",
+    "PLAN-004",
+    "PLAN-005"
+  ],
+  "executed_architecture_cases": [
+    "ARCH-001",
+    "ARCH-002",
+    "ARCH-003",
+    "ARCH-004",
+    "ARCH-005",
+    "ARCH-006",
+    "ARCH-007",
+    "ARCH-008"
+  ],
+  "planning_tests_passed": 5,
+  "architecture_tests_passed": 8,
+  "product_cases_unexecuted": 15,
+  "provenistem": {
+    "source": "75723743b70dc6181aac2f1a7dd2f5c4339965f5",
+    "ideas": 14,
+    "features": 15,
+    "criteria_mapped": 42,
+    "structure": "pass"
+  },
+  "limits": "Structural architecture and planning checks only. Feature behavior, real installation, dashboard privacy enforcement, live GitHub and host compatibility are untested."
+}
