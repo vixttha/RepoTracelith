@@ -1,0 +1,46 @@
+{
+  "version": "v0.0.0.3",
+  "predecessor": "4f3a6216447fe88b0c2214ce7df0ddb1eba055e3",
+  "status": "implementation_candidate",
+  "scope": "WP-03 pure canonical memory",
+  "release_asserted": false,
+  "owner_stack_approved": false,
+  "provenistem": "75723743b70dc6181aac2f1a7dd2f5c4339965f5",
+  "features": {
+    "FEAT-000004": [
+      "MEM-003",
+      "MEM-004"
+    ],
+    "FEAT-000006": [
+      "MEM-005",
+      "MEM-008"
+    ],
+    "FEAT-000007": [
+      "MEM-009",
+      "MEM-013"
+    ],
+    "FEAT-000009": [
+      "MEM-006",
+      "MEM-007",
+      "MEM-008",
+      "MEM-011"
+    ],
+    "FEAT-000012": [
+      "MEM-010",
+      "MEM-014"
+    ]
+  },
+  "limits": [
+    "No live Git persistence",
+    "No host authorization",
+    "No public export guarantee outside module",
+    "No application release",
+    "All full feature cases remain unexecuted"
+  ],
+  "tools": {
+    "Provenistem": "75723743b70dc6181aac2f1a7dd2f5c4339965f5",
+    "Lydite-Test-Vault": "1398ac699e61a47e18239aa517927f6a408f05c0",
+    "Code-Stack": "6e419788a975cc2ebcc4836c2957228d146ca246",
+    "Veraphify": "55cf3e9336d2d653c43f441ffdb5877cdb5c64cb"
+  }
+}
