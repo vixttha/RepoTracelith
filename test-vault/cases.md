@@ -197,3 +197,38 @@ Synthetic API responses and disposable Git repositories; no live adopter data or
 | PORT-014 | Installation | P0 | Node test | Actual Git initialization and refresh through portable port. |
 | PORT-015 | Installation | P0 | Node test | Lost response and reopen recovery. |
 | PORT-016 | Installation | P0 | Node test | Package inventory excludes adopter state. |
+
+## Phase II synthetic intelligence checks
+
+| Case | Area | Priority | Suggested implementation | Expected outcome |
+| --- | --- | --- | --- | --- |
+| INTEL-001 | Intelligence | P0 | Node test | Scope and identity. |
+| INTEL-002 | Intelligence | P0 | Node test | Pagination and duplicates. |
+| INTEL-003 | Intelligence | P0 | Node test | Branch head movement. |
+| INTEL-004 | Intelligence | P0 | Node test | Tag and release distinction. |
+| INTEL-005 | Intelligence | P0 | Node test | Issue and PR distinction. |
+| INTEL-006 | Intelligence | P0 | Node test | Pinned tree and truncation. |
+| INTEL-007 | Intelligence | P0 | Node test | Manifest evidence. |
+| INTEL-008 | Intelligence | P0 | Node test | Partial and rate-limited collection. |
+| INTEL-009 | Intelligence | P0 | Node test | Hostile data and endpoint safety. |
+| INTEL-010 | Intelligence | P0 | Node test | Bounded deterministic batch. |
+| HIST-001 | History | P0 | Node test | Deterministic migration. |
+| HIST-002 | History | P0 | Node test | Reader versions. |
+| HIST-003 | History | P0 | Node test | Batch provenance and scope. |
+| HIST-004 | History | P0 | Node test | Replay and append only. |
+| HIST-005 | History | P0 | Node test | Partial and conflict. |
+| HIST-006 | History | P0 | Node test | As-of chronology. |
+| HIST-007 | History | P0 | Node test | Version distinctions. |
+| HIST-008 | History | P0 | Node test | Membership and dependency evidence. |
+| HIST-009 | History | P0 | Node test | Search and freshness. |
+| HIST-010 | History | P0 | Node test | Legacy projection and limits. |
+| ADVIS-001 | Advice | P0 | Node test | Bounded overview. |
+| ADVIS-002 | Advice | P0 | Node test | Project context. |
+| ADVIS-003 | Advice | P0 | Node test | Development truth. |
+| ADVIS-004 | Advice | P0 | Node test | Evidence next actions. |
+| ADVIS-005 | Advice | P0 | Node test | Owner priorities. |
+| ADVIS-006 | Advice | P0 | Node test | Dependency uncertainty. |
+| ADVIS-007 | Advice | P0 | Node test | Comparison coverage. |
+| ADVIS-008 | Advice | P0 | Node test | Resume and pending. |
+| ADVIS-009 | Advice | P0 | Node test | Host denial and hostile text. |
+| ADVIS-010 | Advice | P0 | Node test | Deterministic shared projection. |
