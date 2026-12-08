@@ -112,6 +112,7 @@ export function validate(input: unknown): asserts input is Memory {
     if(d.field==="membership"&&(!projects.has(d.value)||d.subject.kind!=="repository"))fail("decision.value","invalid membership");
   }
   history(m.decisions,r=>key(r.subject)+":"+r.field,"at","decisions");
+  const relationshipIndex=index(m.relationships);
   for(const r of m.relationships){
     subject(r.source,"relationship.source");subject(r.target,"relationship.target");unique(r.evidence,"relationship.evidence");
     if(r.kind==="member_of"&&(r.source.kind!=="repository"||r.target.kind!=="project"))fail("relationship","membership direction");
@@ -120,6 +121,10 @@ export function validate(input: unknown): asserts input is Memory {
     if(r.status==="owner_confirmed"){
       const d=dec.get(r.decision);if(!d||d.status!=="accepted"||r.kind!=="member_of"||key(d.subject)!==key(r.source)||d.field!=="membership"||d.value!==r.target.id)fail("relationship","matching owner membership decision required");
     }else if(r.decision!==undefined)fail("relationship","unexpected decision");
+    if(r.proposal!==undefined){
+      const p=relationshipIndex.get(r.proposal);
+      if(r.status!=="owner_confirmed"||!p||p.status!=="proposed"||p.kind!==r.kind||key(p.source)!==key(r.source)||key(p.target)!==key(r.target)||!eq([...p.evidence].sort(order),[...r.evidence].sort(order)))fail("relationship","invalid proposal link");
+    }
   }
   for(const d of m.development){
     subject(d.subject,"development.subject");if(d.source)source(d.source,"development.source");if(d.ref)checkRef(d.ref,"development.ref");

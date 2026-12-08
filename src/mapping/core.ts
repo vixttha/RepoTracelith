@@ -43,11 +43,13 @@ export function suggestMemberships(base:unknown,revision:string,at:string,maxAge
     const n=normalize(p.title);if(n)byTitle.set(n,[...(byTitle.get(n)??[]),p.id]);
   }
   const existing=new Set(view.relationships.filter((e:any)=>e.kind==="member_of"&&(e.status!=="owner_confirmed"||e.confirmation_current)).map((e:any)=>e.source.id+"|"+e.target.id));
+  const inaccessible=new Map<string,boolean>();
+  for(const op of [...view.coverage].sort((a,b)=>cmp(a.at,b.at)||cmp(a.id,b.id)))for(const id of op.scope)inaccessible.set(id,op.coverage?op.coverage.unknown.includes(id):op.outcome!=="complete");
   const results=[];
   for(const g of view.observed){
     if(!g.key.startsWith("repository:")||!g.key.endsWith(":name")||g.conflict)continue;
     const usable=g.records.filter((o:any)=>!o.stale&&o.completeness==="complete"&&typeof o.value==="string");
-    if(!usable.length)continue;
+    if(!usable.length||inaccessible.get(usable[0].subject.id))continue;
     const n=normalize(usable[0].value.split("/").at(-1));
     for(const projectId of byTitle.get(n)??[]){
       const repositoryId=usable[0].subject.id;
@@ -71,7 +73,7 @@ export function acceptMembership(base:unknown,binding:Revision,input:Acceptance)
   const current=accepted.filter(d=>!replaced.has(d.id)).map(d=>d.id).sort(cmp);
   if(!Array.isArray(input.supersedes)||JSON.stringify([...input.supersedes].sort(cmp))!==JSON.stringify(current))throw Error("explicit current decision reconciliation required");
   const decision={id:input.decisionId,subject:p.source,field:"membership",value:p.target.id,actor:"owner",status:"accepted",at:input.at,approval_reference:input.approvalReference,rationale:"Explicit owner acceptance of proposal "+p.id,supersedes:current};
-  const edge={...p,id:input.relationshipId,status:"owner_confirmed",decision:decision.id,rationale:"Owner acceptance of proposal "+p.id};
+  const edge={...p,id:input.relationshipId,status:"owner_confirmed",decision:decision.id,proposal:p.id,rationale:"Owner acceptance of proposal "+p.id};
   return append(m,{decisions:[decision],relationships:[edge]},binding.expectedRevision,binding.actualRevision);
 }
 export const legend={
@@ -104,8 +106,16 @@ export function buildMap(base:unknown,revision:string,at:string,maxAgeMs:number,
     }).sort((a:any,b:any)=>cmp(a.id,b.id));
     const current=r.status==="owner_confirmed"&&r.confirmation_current;
     const status=r.status==="owner_confirmed"?(!current?"historical":conflicts.has(key(r.source)+":membership")?"disputed":"owner_confirmed"):r.status;
-    return {id:r.id,source:key(r.source),target:key(r.target),kind:r.kind,status,canonical_status:r.status,rationale:r.rationale,evidence,decision:r.decision?{id:r.decision,at:decisions.get(r.decision)?.at}:null,label:legend[status as keyof typeof legend]};
+    return {id:r.id,source:key(r.source),target:key(r.target),kind:r.kind,status,canonical_status:r.status,rationale:r.rationale,evidence,proposal_id:r.proposal??null,decision:r.decision?{id:r.decision,at:decisions.get(r.decision)?.at}:null,label:legend[status as keyof typeof legend]};
   }).sort((a:any,b:any)=>cmp(a.id,b.id));
+  const resolutions=new Map<string,string[]>();
+  for(const e of edges)if(e.proposal_id)resolutions.set(e.proposal_id,[...(resolutions.get(e.proposal_id)??[]),e.id]);
+  const edgeById=new Map(edges.map((e:any)=>[e.id,e]));
+  for(const e of edges){
+    const linked=(resolutions.get(e.id)??[]).sort(cmp);
+    e.acceptance_edges=linked;
+    e.proposal_resolution=e.status!=="proposed"?null:linked.some(id=>(edgeById.get(id) as any).status==="disputed")?"disputed":linked.some(id=>(edgeById.get(id) as any).status==="owner_confirmed")?"accepted":linked.length?"historical_acceptance":"unresolved";
+  }
   const adjacent=new Map(nodes.map(n=>[n.id,new Set<string>()]));
   for(const e of edges){if(!adjacent.has(e.source)||!adjacent.has(e.target))throw Error("unresolved edge");adjacent.get(e.source)!.add(e.target);adjacent.get(e.target)!.add(e.source);}
   // Iterative weak connected components; includes all nodes, no recursion.
@@ -116,6 +126,6 @@ export function buildMap(base:unknown,revision:string,at:string,maxAgeMs:number,
   }
   const layout=components.flat().map((id,i)=>({id,x:(i%10)*220,y:Math.floor(i/10)*100}));
   const nodeById=new Map(nodes.map(n=>[n.id,n]));
-  const list=edges.map((e:any)=>({id:e.id,source:e.source,target:e.target,source_label:nodeById.get(e.source)!.label,target_label:nodeById.get(e.target)!.label,kind:e.kind,status:e.status,label:e.label}));
+  const list=edges.map((e:any)=>({id:e.id,source:e.source,target:e.target,source_label:nodeById.get(e.source)!.label,target_label:nodeById.get(e.target)!.label,kind:e.kind,status:e.status,label:e.label,proposal_resolution:e.proposal_resolution}));
   return structuredClone({schema_version:1,classification:"private",installation_id:view.installation_id,source_revision:revision,generated_at:at,legend,nodes,edges,components,layout,accessible:{nodes:nodes.map(n=>({id:n.id,label:n.label,kind:n.kind})),relationships:list}});
 }
