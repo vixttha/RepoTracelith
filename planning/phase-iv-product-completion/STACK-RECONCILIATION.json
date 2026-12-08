@@ -1,0 +1,275 @@
+{
+  "source_commit": "6db2643bae201edd46c4c39eb7450a5f87488e1b",
+  "run": 48189503035,
+  "job": 147913304562,
+  "receipt": {
+    "evidence_paths_bound": 23,
+    "external_links_fetched": 0,
+    "outputs_sha256": {
+      "REPORT.md": "fb51682c5c3daa8597c4328101a085e7cbb21f1486268d381a94f3330c04f869",
+      "code-stack.json": "e8ee64b30a6715ec5b4c01eb9ec7534c8c4ff06f6ba8d56b210c1b0e56af7e7c"
+    },
+    "receipt_version": 1,
+    "recommendations": 21,
+    "result": "pass",
+    "runtime_validated": false,
+    "source_commit": "6db2643bae201edd46c4c39eb7450a5f87488e1b",
+    "source_ref": "HEAD",
+    "source_repository": "vixttha/RepoTracelith",
+    "template_commit": "b367030d6a693190f34826c1ab394ec8606a4931",
+    "template_version": "v0.0.3",
+    "tracked_entries": 101
+  },
+  "reviewed": [
+    {
+      "component": ".",
+      "role": "javascript",
+      "language": "JavaScript",
+      "verdict": "keep",
+      "reason": "Present in this component and a fit for the detected or stated role. An alternative should solve a specific constraint.",
+      "primary_sources": [
+        "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Introduction"
+      ],
+      "engineering_disposition": "retain existing role"
+    },
+    {
+      "component": ".",
+      "role": "javascript",
+      "language": "TypeScript",
+      "verdict": "keep",
+      "reason": "Present in this component and a fit for the detected or stated role. An alternative should solve a specific constraint.",
+      "primary_sources": [
+        "https://www.typescriptlang.org/docs/handbook/intro.html"
+      ],
+      "engineering_disposition": "retain existing role"
+    },
+    {
+      "component": ".",
+      "role": "python",
+      "language": "Python",
+      "verdict": "keep",
+      "reason": "Present in this component and a fit for the detected or stated role. An alternative should solve a specific constraint.",
+      "primary_sources": [
+        "https://docs.python.org/3/tutorial/"
+      ],
+      "engineering_disposition": "retain existing role"
+    },
+    {
+      "component": "core",
+      "role": "javascript",
+      "language": "TypeScript",
+      "verdict": "adopt",
+      "reason": "Candidate for the stated requirement. Confirm runtime, deployment and compatibility in a small pilot.",
+      "primary_sources": [
+        "https://www.typescriptlang.org/docs/handbook/intro.html"
+      ],
+      "engineering_disposition": "retain implemented TypeScript core; native planned role is covered by src"
+    },
+    {
+      "component": "core",
+      "role": "javascript",
+      "language": "JavaScript",
+      "verdict": "defer",
+      "reason": "Consider if a stated requirement gives this runtime a concrete advantage over the baseline.",
+      "primary_sources": [
+        "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Introduction"
+      ],
+      "engineering_disposition": "no new runtime or rewrite in Phase IV"
+    },
+    {
+      "component": "dashboard",
+      "role": "browser",
+      "language": "JavaScript",
+      "verdict": "keep",
+      "reason": "Present in this component and a fit for the detected or stated role. An alternative should solve a specific constraint.",
+      "primary_sources": [
+        "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Introduction"
+      ],
+      "engineering_disposition": "retain existing role"
+    },
+    {
+      "component": "dashboard",
+      "role": "browser",
+      "language": "TypeScript",
+      "verdict": "defer",
+      "reason": "Consider if a stated requirement gives this runtime a concrete advantage over the baseline.",
+      "primary_sources": [
+        "https://www.typescriptlang.org/docs/handbook/intro.html"
+      ],
+      "engineering_disposition": "no new runtime or rewrite in Phase IV"
+    },
+    {
+      "component": "github",
+      "role": "service",
+      "language": "Python",
+      "verdict": "adopt",
+      "reason": "Candidate for the stated requirement. Confirm runtime, deployment and compatibility in a small pilot.",
+      "primary_sources": [
+        "https://docs.python.org/3/tutorial/"
+      ],
+      "engineering_disposition": "defer migration; existing TypeScript GitHub adapter retained, Python normalization pilot not full adapter equivalence"
+    },
+    {
+      "component": "github",
+      "role": "service",
+      "language": "C#",
+      "verdict": "defer",
+      "reason": "Consider if a stated requirement gives this runtime a concrete advantage over the baseline.",
+      "primary_sources": [
+        "https://learn.microsoft.com/en-us/dotnet/csharp/tour-of-csharp/"
+      ],
+      "engineering_disposition": "no new runtime or rewrite in Phase IV"
+    },
+    {
+      "component": "github",
+      "role": "service",
+      "language": "Go",
+      "verdict": "defer",
+      "reason": "Consider if a stated requirement gives this runtime a concrete advantage over the baseline.",
+      "primary_sources": [
+        "https://go.dev/ref/mod"
+      ],
+      "engineering_disposition": "no new runtime or rewrite in Phase IV"
+    },
+    {
+      "component": "github",
+      "role": "service",
+      "language": "Java",
+      "verdict": "defer",
+      "reason": "Consider if a stated requirement gives this runtime a concrete advantage over the baseline.",
+      "primary_sources": [
+        "https://docs.oracle.com/javase/specs/"
+      ],
+      "engineering_disposition": "no new runtime or rewrite in Phase IV"
+    },
+    {
+      "component": "github",
+      "role": "service",
+      "language": "JavaScript",
+      "verdict": "defer",
+      "reason": "Consider if a stated requirement gives this runtime a concrete advantage over the baseline.",
+      "primary_sources": [
+        "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Introduction"
+      ],
+      "engineering_disposition": "no new runtime or rewrite in Phase IV"
+    },
+    {
+      "component": "github",
+      "role": "service",
+      "language": "Kotlin",
+      "verdict": "defer",
+      "reason": "Consider if a stated requirement gives this runtime a concrete advantage over the baseline.",
+      "primary_sources": [
+        "https://kotlinlang.org/docs/java-interop.html"
+      ],
+      "engineering_disposition": "no new runtime or rewrite in Phase IV"
+    },
+    {
+      "component": "github",
+      "role": "service",
+      "language": "PHP",
+      "verdict": "defer",
+      "reason": "Consider if a stated requirement gives this runtime a concrete advantage over the baseline.",
+      "primary_sources": [
+        "https://www.php.net/manual/en/intro-whatis.php"
+      ],
+      "engineering_disposition": "no new runtime or rewrite in Phase IV"
+    },
+    {
+      "component": "github",
+      "role": "service",
+      "language": "Ruby",
+      "verdict": "defer",
+      "reason": "Consider if a stated requirement gives this runtime a concrete advantage over the baseline.",
+      "primary_sources": [
+        "https://www.ruby-lang.org/en/documentation/"
+      ],
+      "engineering_disposition": "no new runtime or rewrite in Phase IV"
+    },
+    {
+      "component": "github",
+      "role": "service",
+      "language": "TypeScript",
+      "verdict": "defer",
+      "reason": "Consider if a stated requirement gives this runtime a concrete advantage over the baseline.",
+      "primary_sources": [
+        "https://www.typescriptlang.org/docs/handbook/intro.html"
+      ],
+      "engineering_disposition": "no new runtime or rewrite in Phase IV"
+    },
+    {
+      "component": "tools",
+      "role": "cli",
+      "language": "JavaScript",
+      "verdict": "keep",
+      "reason": "Present in this component and a fit for the detected or stated role. An alternative should solve a specific constraint.",
+      "primary_sources": [
+        "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Introduction"
+      ],
+      "engineering_disposition": "retain existing role"
+    },
+    {
+      "component": "tools",
+      "role": "cli",
+      "language": "Python",
+      "verdict": "keep",
+      "reason": "Present in this component and a fit for the detected or stated role. An alternative should solve a specific constraint.",
+      "primary_sources": [
+        "https://docs.python.org/3/tutorial/"
+      ],
+      "engineering_disposition": "retain existing role"
+    },
+    {
+      "component": "tools",
+      "role": "cli",
+      "language": "Go",
+      "verdict": "defer",
+      "reason": "Consider if a stated requirement gives this runtime a concrete advantage over the baseline.",
+      "primary_sources": [
+        "https://go.dev/ref/mod"
+      ],
+      "engineering_disposition": "no new runtime or rewrite in Phase IV"
+    },
+    {
+      "component": "tools",
+      "role": "cli",
+      "language": "Rust",
+      "verdict": "defer",
+      "reason": "Consider if a stated requirement gives this runtime a concrete advantage over the baseline.",
+      "primary_sources": [
+        "https://doc.rust-lang.org/cargo/reference/manifest.html"
+      ],
+      "engineering_disposition": "no new runtime or rewrite in Phase IV"
+    },
+    {
+      "component": "tools",
+      "role": "cli",
+      "language": "TypeScript",
+      "verdict": "defer",
+      "reason": "Consider if a stated requirement gives this runtime a concrete advantage over the baseline.",
+      "primary_sources": [
+        "https://www.typescriptlang.org/docs/handbook/intro.html"
+      ],
+      "engineering_disposition": "no new runtime or rewrite in Phase IV"
+    }
+  ],
+  "decision": "Retain TypeScript/Node 24 for product runtime, plain JavaScript browser, Python engineering/pilot only; engineering recommendation, not owner license or stack approval.",
+  "references_verified_on": "2026-12-08",
+  "verified_references": [
+    "https://www.typescriptlang.org/docs/handbook/intro.html",
+    "https://nodejs.org/download/release/latest-v24.x/docs/api/typescript.html",
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Introduction",
+    "https://docs.python.org/3/tutorial/",
+    "https://docs.python.org/3.12/library/json.html",
+    "https://docs.github.com/en/rest/git/refs",
+    "https://docs.github.com/en/graphql/reference/commits"
+  ],
+  "limitations": [
+    "Native report does not fetch links or execute product code; relevant sources reviewed separately.",
+    "Four normalization fixtures are not full Python adapter equivalence or performance proof.",
+    "Node type stripping does not check TypeScript types.",
+    "No actual named-host qualification, production GitHub write adapter or broad platform certification.",
+    "Other screened alternatives are not selected and their catalog links were not individually reverified."
+  ],
+  "owner_approval": "not recorded"
+}
