@@ -22,7 +22,7 @@ function summarize(p:any){
   const res=(kind:string)=>p.resources.find((r:any)=>r.kind===kind);
   const release=res("release"),tag=res("tag"),branch=res("branch"),issues=res("issue"),pull=res("pull");
   const observed=(r:any)=>{const distinct=new Map<string,any>();for(const e of r.current){const k=digest([e.key,e.data,e.event_at]);const prior=distinct.get(k);if(prior)prior.corroboration.push(e.evidence);else distinct.set(k,{key:e.key,data:e.data,evidence:e.evidence,corroboration:[],stale:e.stale});}return [...distinct.values()];};
-  const coverage=p.resources.map((r:any)=>({kind:r.kind,coverage:r.coverage,last_complete:r.last_complete,stale:r.stale,conflict:r.conflict}));
+  const coverage=p.resources.map((r:any)=>({kind:r.kind,coverage:r.coverage,last_complete:r.last_complete,last_complete_receipts:r.last_complete_receipts,latest_attempt:r.latest_attempt,stale:r.stale,conflict:r.conflict}));
   const reliable=(r:any)=>r.last_complete!==null&&!r.stale&&!r.conflict&&r.coverage.every((c:any)=>c.status==="complete");
   return {id:p.repository,label:p.label,registered:p.registered,owner_priority:ownerPriority(p.owner),owner_lifecycle:p.owner.find((g:any)=>g.key.endsWith(":lifecycle"))??null,coverage,
     purpose:observed(res("indicator")).filter((e:any)=>e.key==="README.md"),
