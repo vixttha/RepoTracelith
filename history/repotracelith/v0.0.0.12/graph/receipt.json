@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "template_version": "v0.0.8",
+  "repository": "vixttha/RepoTracelith",
+  "source_commit": "fadfff3f27271dfc45a5bfa1ddb723c0f8884523",
+  "pull_request": null,
+  "scope": "feature-evidence",
+  "graphify_version": "0.9.109",
+  "graph_sha256": "d1bc44910ce246416cf60cae69a5df29079d04b4d3cb33680246615111c82876",
+  "nodes": 11,
+  "edges": 15,
+  "feature_links": {
+    "feature:personal-intelligence": {
+      "documented_in": 1,
+      "changed_in": 1,
+      "tested_by": 1,
+      "implemented_in": 2
+    }
+  },
+  "source_files": [
+    ".github/workflows/advice.yml",
+    "intelligence/AGENT.md",
+    "src/agent/intelligence.ts",
+    "tests/advice.test.ts"
+  ],
+  "source_sha256": {
+    ".github/workflows/advice.yml": "bf627fffe24555942561f2d56de0d1c4d57d1a6d82ff99edee89f88822d9dd0b",
+    "intelligence/AGENT.md": "c54d53de1d095c056ab77f0b59707570d8d422a1c0562078e77bfe9637b284d4",
+    "src/agent/intelligence.ts": "c622e3eb5168d489fa9f9b7c2af757e83a128f1af99df4bd339f87ae77ca9ac9",
+    "tests/advice.test.ts": "84974d76ad952ca71ebfc65cec131f4f35048e8479998a9d6fa3abf425194ac9"
+  },
+  "mcp_verified": true
+}

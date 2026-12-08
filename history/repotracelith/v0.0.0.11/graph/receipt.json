@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "template_version": "v0.0.8",
+  "repository": "vixttha/RepoTracelith",
+  "source_commit": "3778245f7013b025c9f22a654253e46c69fec7b5",
+  "pull_request": null,
+  "scope": "feature-evidence",
+  "graphify_version": "0.9.109",
+  "graph_sha256": "fbbcac49590bbdce96af52ba737f786b575b672144ef859b2c1fdfad05f20dd7",
+  "nodes": 11,
+  "edges": 15,
+  "feature_links": {
+    "feature:advanced-memory": {
+      "documented_in": 1,
+      "changed_in": 1,
+      "tested_by": 1,
+      "implemented_in": 2
+    }
+  },
+  "source_files": [
+    ".github/workflows/history.yml",
+    "history/README.md",
+    "src/memory/history.ts",
+    "tests/history.test.ts"
+  ],
+  "source_sha256": {
+    ".github/workflows/history.yml": "88fa543e89038f8639052ba658f1a5ed621909f4e41fae2a28b21e3b9eb399e6",
+    "history/README.md": "7b29110d87505f4f4d357a57a74ca2a2e9468ceaaddb3463eb12d2d8976eb4df",
+    "src/memory/history.ts": "6142040a59d302186453845fbead87f7922ab355d752964c5b7d70591a5a39f5",
+    "tests/history.test.ts": "3dae4d9e8d18225f1d6860e2cb2054e9e1cee1dfd6b85ddcaeddfedfdd60959d"
+  },
+  "mcp_verified": true
+}

@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "template_version": "v0.0.8",
+  "repository": "vixttha/RepoTracelith",
+  "source_commit": "5df17f7083743fbe2eefdc5a4832610057407919",
+  "pull_request": null,
+  "scope": "feature-evidence",
+  "graphify_version": "0.9.109",
+  "graph_sha256": "335ba11ebc07756a9c4cda7550b8ba9b7e98e82e7a2b06b606ca19145f7ea495",
+  "nodes": 11,
+  "edges": 14,
+  "feature_links": {
+    "feature:github-intelligence": {
+      "documented_in": 1,
+      "changed_in": 1,
+      "tested_by": 1,
+      "implemented_in": 1
+    }
+  },
+  "source_files": [
+    ".github/workflows/intelligence.yml",
+    "intelligence/README.md",
+    "src/intelligence/collector.ts",
+    "tests/intelligence-fixture.mjs",
+    "tests/intelligence.test.ts"
+  ],
+  "source_sha256": {
+    ".github/workflows/intelligence.yml": "814f510e123fc32514b91c2d9e26a1ae681c57ee3a954167ec4094240a9d8e54",
+    "intelligence/README.md": "2f8695a4120147c5c43892f8f6c348e0c56ac14a8b8b104017861625f5464408",
+    "src/intelligence/collector.ts": "d4205664a2a9d3c9a451d7aa389354c022d0b13bcb2c7328d88113dc40716260",
+    "tests/intelligence-fixture.mjs": "793fd3e1a19ee780db2dea95249be9f334379e98d72558fa095693f52298350b",
+    "tests/intelligence.test.ts": "c69ed8bf885d708b6eb98c8ec1ff7cb00574a42edb957bb42ecc20efd22356ca"
+  },
+  "mcp_verified": true
+}
