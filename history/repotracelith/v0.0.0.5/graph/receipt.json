@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "template_version": "v0.0.8",
+  "repository": "vixttha/RepoTracelith",
+  "source_commit": "c6f03ea78236d61c5a3be5a4fa28983212960479",
+  "pull_request": null,
+  "scope": "feature-evidence",
+  "graphify_version": "0.9.109",
+  "graph_sha256": "a009bd79cc5e59ca9a1852b45aeed126dc8961efcce646649cf2ae8853365df3",
+  "nodes": 12,
+  "edges": 16,
+  "feature_links": {
+    "feature:project-mapping": {
+      "documented_in": 1,
+      "changed_in": 1,
+      "tested_by": 1,
+      "implemented_in": 2
+    }
+  },
+  "source_files": [
+    ".github/workflows/mapping.yml",
+    "mapping/README.md",
+    "mapping/coverage.json",
+    "src/mapping/core.ts",
+    "tests/mapping.test.ts"
+  ],
+  "source_sha256": {
+    ".github/workflows/mapping.yml": "a5edf14a73299d23bed143c8b55bd56ba23780185e571b89af314399b80bff35",
+    "mapping/README.md": "e98b6dc72d7dfec0d27d0984fb2423724fe6998af0cebe723c6d48a5fdaeb389",
+    "mapping/coverage.json": "5153f83b712a8302b202467271b0cf010aed5feaecf61dfef93d5e7e28f004bf",
+    "src/mapping/core.ts": "90446f3e17eb7ac7eda75d3b809d184770ae317fbf9a545e236aca6e74e566e9",
+    "tests/mapping.test.ts": "26092666bc402ada891c97c7d9ee1a311c2c7196fcb35d5343c88d5c53983722"
+  },
+  "mcp_verified": true
+}
