@@ -1,12 +1,12 @@
 const $=id=>document.getElementById(id);
-let snapshot=null,selected=null,epoch=0;
+let snapshot=null,selected=null,epoch=0,graphRendered=false;
 const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=String(text);if(cls)n.className=cls;return n;};
 function clear(message="No snapshot loaded. Choose an authorized private JSON file."){
-  epoch++;snapshot=null;selected=null;$("portfolio").hidden=true;$("snapshot").value="";$("notice").textContent=message;
+  epoch++;snapshot=null;selected=null;graphRendered=false;$("portfolio").hidden=true;$("snapshot").value="";$("notice").textContent=message;
   for(const k of ["summary","rows","detail","legend","diagram","edges","scope","receipts","revision","coverage","results"])$(k).replaceChildren();
   $("query").value="";$("kind").value="all";switchView("directory");
 }
-function switchView(name){for(const [v,t] of [["directory","directoryTab"],["relationships","graphTab"],["coverageView","coverageTab"]]){$(v).hidden=v!==name;$(t).setAttribute("aria-pressed",String(v===name));}}
+function switchView(name){if(name==="relationships"&&snapshot&&!graphRendered){renderGraph();graphRendered=true;}for(const [v,t] of [["directory","directoryTab"],["relationships","graphTab"],["coverageView","coverageTab"]]){$(v).hidden=v!==name;$(t).setAttribute("aria-pressed",String(v===name));}}
 const pretty=v=>JSON.stringify(v,null,2);
 function section(parent,title,value){parent.append(el("h3",title),el("pre",value===null?"No recorded evidence":pretty(value)));}
 function detail(row){selected=row.id;const p=$("detail");p.replaceChildren(el("h2",row.label),el("p",row.kind+" · "+row.record_id+" · coverage: "+row.coverage));
@@ -20,7 +20,7 @@ function renderRows(){if(!snapshot)return;const rows=Dashboard.filterRows(snapsh
   if(selected&&!rows.some(x=>x.id===selected)){selected=null;$("detail").replaceChildren(el("h2","Record details"),el("p","Select a matching record."));}
 }
 function renderGraph(){const g=snapshot.graph;$("legend").replaceChildren(...Object.values(g.legend).map(x=>el("span",x)));
-  $("edges").replaceChildren();for(const e of g.accessible.relationships){const box=el("div",undefined,"entry");box.append(el("strong",e.source_label+" → "+e.target_label),el("p",e.kind+" · "+e.label),el("pre",pretty(g.edges.find(x=>x.id===e.id))));$("edges").append(box);}
+  $("edges").replaceChildren();const edgeById=new Map(g.edges.map(e=>[e.id,e]));for(const e of g.accessible.relationships){const box=el("div",undefined,"entry");box.append(el("strong",e.source_label+" → "+e.target_label),el("p",e.kind+" · "+e.label),el("pre",pretty(edgeById.get(e.id))));$("edges").append(box);}
   if(!g.edges.length)$("edges").append(el("p","No recorded relationships."));
   const ns="http://www.w3.org/2000/svg",make=(tag,attrs)=>{const n=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,String(v));return n;};
   $("diagram").replaceChildren();
@@ -41,13 +41,13 @@ function render(){const s=snapshot;$("portfolio").hidden=false;$("revision").tex
   $("receipts").replaceChildren(...s.coverage.map(x=>el("pre",pretty(x),"entry")));
   if(!s.coverage.length)$("receipts").append(el("p","No scan receipts recorded."));
   $("detail").replaceChildren(el("h2","Record details"),el("p","Select a repository or project."));
-  renderRows();renderGraph();switchView("directory");
+  renderRows();switchView("directory");
 }
-async function loadFile(file){const seq=++epoch;snapshot=null;selected=null;$("portfolio").hidden=true;
+async function loadFile(file){const seq=++epoch;snapshot=null;selected=null;graphRendered=false;$("portfolio").hidden=true;
   for(const k of ["summary","rows","detail","legend","diagram","edges","scope","receipts","revision","coverage","results"])$(k).replaceChildren();
   $("query").value="";$("kind").value="all";
   $("notice").textContent="Reading selected snapshot…";
-  try{if(!file||file.size>Dashboard.MAX_BYTES)throw Error("invalid file");const next=Dashboard.parseSnapshot(await file.text());if(seq!==epoch)return;snapshot=next;render();$("notice").textContent="Private snapshot loaded in memory. No live access or persistence.";}
+  try{if(!file||file.size>Dashboard.MAX_BYTES)throw Error("invalid file");const text=await file.text();if(seq!==epoch)return;const next=Dashboard.parseSnapshot(text);snapshot=next;render();$("notice").textContent="Private snapshot loaded in memory. No live access or persistence.";}
   catch{if(seq===epoch)clear("Invalid or unsupported snapshot. Previous data cleared.");}
 }
 $("snapshot").addEventListener("change",()=>{const file=$("snapshot").files[0];if(file)void loadFile(file);});
