@@ -24,6 +24,10 @@ jobs:
       - name: Execute native Code Stack review
         run: |
           python stack/tools/stack.py --repo "$PWD/checkpoint" --ref HEAD --context "$PWD/stack/planning/v0.0.0.1/goals.json" --template-commit b367030d6a693190f34826c1ab394ec8606a4931 --out "$PWD/stack-report"
+      - name: Emit exact native report and recommendation rows
+        run: |
+          python checkpoint/tools/phase-iv-evidence.py emit stack stack-report
+          python -c 'import json; r=json.load(open("stack-report/code-stack.json")); print("RT_STACK_ROWS "+json.dumps([{"component":x["component"],"role":x["role"],"language":x["language"],"verdict":x["verdict"],"reason":x["reason"],"primary_sources":x["primary_sources"]} for x in r["recommendations"]],separators=(",",":")))'
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: native-code-stack-report
@@ -87,6 +91,8 @@ jobs:
           digest="$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["archive_sha256"])' "$out/pins.json")"
           node "$cli" verify --archive "$out/archive" --project vixttha/RepoTracelith --version v0.0.0.17 --source "$source_sha" --archive-sha256 "$digest"
           node "$cli" lookup --archive "$out/archive" --project vixttha/RepoTracelith --version v0.0.0.17 --source "$source_sha" --archive-sha256 "$digest" --feature feature:phase-iv-completion > "$out/lookup.json"
+      - name: Emit exact verified native archive payload
+        run: python checkpoint/tools/phase-iv-evidence.py emit veraphify phase-iv-evidence
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: veraphify-phase-iv-archive
