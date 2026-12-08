@@ -1,0 +1,35 @@
+{
+  "version": "v0.0.0.1",
+  "scope": "planning foundation only",
+  "source": "ccfabc110a56d8ff94e514c9a53d2ee4ca26394a",
+  "run": "https://github.com/vixttha/RepoTracelith/actions/runs/48128960853",
+  "job_id": 147699593286,
+  "conclusion": "success",
+  "graph_nodes": 9,
+  "graph_edges": 12,
+  "pins": {
+    "graph_sha256": "abd9f7f6ca7001566163a0f24421acdbec190f8720bb5fc69ee63f66ab4c4bd7",
+    "receipt_sha256": "719bb58e088c8d614fe1733dc523c4249ee630d90f202f2217b521c2ea467b29",
+    "archive_sha256": "9a0339656a5baa0dee22471234bfc972f11ee9455f6761fc9abe2ba1d89b4cf7"
+  },
+  "lookup": {
+    "feature": "feature:planning-baseline",
+    "citations": [
+      {
+        "path": ".github/workflows/planning.yml",
+        "line": 34
+      }
+    ]
+  },
+  "artifact": {
+    "id": 16197499150,
+    "sha256": "ec190e09e01ef02445bc407b6fa767d3389c3a9906920e75e4a7114900f206f9",
+    "expires": "2027-03-08T18:20:14Z",
+    "retention": "CI artifact plus verified downloaded ZIP; raw archive not committed to Git"
+  },
+  "historical_runs": [
+    48128547650,
+    48128783919
+  ],
+  "release_asserted": false
+}
