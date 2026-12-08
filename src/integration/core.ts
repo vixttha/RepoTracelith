@@ -10,10 +10,12 @@ import type { RefreshRequest } from "../synchronization/core.ts";
 import { queryIntelligence } from "../agent/intelligence.ts";
 import type { Query } from "../agent/intelligence.ts";
 import { exportRich } from "../dashboard/export.ts";
+import { stageMetadata } from "./metadata.ts";
+import type { MetadataRequest } from "./metadata.ts";
 type Target=Parameters<typeof openSession>[1];
 type Session=Awaited<ReturnType<typeof openSession>>;
 type LegacyPending=Awaited<ReturnType<Session["priority"]>>["result"]["pending"];
-type Pending=LegacyPending|{target:Target;base_revision:string;base_digest:string;next_digest:string;kind:"history_sync"|"history_priority";record_id:string;next:any;base_raw_sha:string};
+type Pending=LegacyPending|{target:Target;base_revision:string;base_digest:string;next_digest:string;kind:"history_sync"|"history_priority"|"history_metadata";record_id:string;next:any;base_raw_sha:string;request?:MetadataRequest};
 type Journal={pending:Pending;candidate:string|null};
 type Commit={sha:string;parents:string[];memory:unknown;memory_json?:string;changed_paths:string[]};
 export type WritePort={
@@ -36,7 +38,7 @@ const sha=/^[0-9a-f]{40}$/;
 const canon=(v:any):any=>Array.isArray(v)?v.map(canon):v&&typeof v==="object"?Object.fromEntries(Object.keys(v).sort().map(k=>[k,canon(v[k])])):v;
 const digest=(v:unknown)=>createHash("sha256").update(JSON.stringify(canon(v))).digest("hex");
 const same=(a:unknown,b:unknown)=>digest(a)===digest(b);
-const richKind=(p:Pending)=>p.kind==="history_sync"||p.kind==="history_priority";
+const richKind=(p:Pending)=>p.kind==="history_sync"||p.kind==="history_priority"||p.kind==="history_metadata";
 const hashRaw=(s:string)=>createHash("sha256").update(s).digest("hex");
 const legacyOf=(m:any)=>m?.schema_version===2?m.legacy:m;
 function exactHistory(m:any,raw?:string){if(typeof raw!=="string"||!same(JSON.parse(raw),m))throw Error("exact canonical bytes required");return readHistory(raw);}
@@ -50,6 +52,11 @@ function checkDelta(base:any,p:Pending,target:Target,rev:string,raw?:string){
     if(rich.kind==="history_sync"){
       const item=rich.next.batches.at(-1);if(!item||item.batch.id!==rich.record_id||h.batches.some(x=>x.batch.id===rich.record_id))throw Error("invalid batch effect");
       next=appendBatch(h,item.batch,rev,rev,item.ingested_at);
+    }else if(rich.kind==="history_metadata"){
+      if(!rich.request)throw Error("missing metadata request");
+      const staged=stageMetadata(h,rev,rich.request);
+      if(staged.recordId!==rich.record_id)throw Error("metadata record mismatch");
+      next=staged.next;
     }else{
       if(base?.schema_version!==2)throw Error("history priority requires v2");
       const d=rich.next.legacy.decisions.at(-1);
@@ -73,7 +80,7 @@ function checkDelta(base:any,p:Pending,target:Target,rev:string,raw?:string){
   }else throw Error("unknown pending effect");
 }
 function validJournal(j:Journal,target:Target){
-  if(!j||!j.pending||!same(j.pending.target,target)||!sha.test(j.pending.base_revision)||!["refresh","priority","history_sync","history_priority"].includes(j.pending.kind)||!/^[0-9a-f]{64}$/.test(j.pending.base_digest)||!/^([0-9a-f]{64})$/.test(j.pending.next_digest)||!(j.candidate===null||sha.test(j.candidate)))return false;
+  if(!j||!j.pending||!same(j.pending.target,target)||!sha.test(j.pending.base_revision)||!["refresh","priority","history_sync","history_priority","history_metadata"].includes(j.pending.kind)||!/^[0-9a-f]{64}$/.test(j.pending.base_digest)||!/^([0-9a-f]{64})$/.test(j.pending.next_digest)||!(j.candidate===null||sha.test(j.candidate)))return false;
   try{if(richKind(j.pending)){validateHistory(j.pending.next);if(!/^[0-9a-f]{64}$/.test((j.pending as any).base_raw_sha))return false;}else validate(j.pending.next);const m=legacyOf(j.pending.next);return m.installation.id===target.installationId&&m.installation.repository===target.repository&&m.installation.ref===target.ref&&digest(j.pending.next)===j.pending.next_digest;}catch{return false;}
 }
 export async function openPortfolio(host:IntegrationHost,target:Target){
@@ -182,6 +189,11 @@ export async function openPortfolio(host:IntegrationHost,target:Target){
       const p=(await (await openSession(legacyHost,bound,r.revision)).priority(request)).result.pending;
       if(r.memory.schema_version!==2)return p;
       const h=history(r),d=p.next.decisions.at(-1);return pendingFor(r,appendLegacy(h,{decisions:[d]},r.revision,r.revision),"history_priority",p.record_id);
+    }));},
+    metadata:(expected:string,approval:string,input:MetadataRequest)=>{const request=structuredClone(input);return lane(()=>apply(expected,approval,async r=>{
+      if("approvalReference" in request&&request.approvalReference!==approval)throw Error("metadata approval mismatch");
+      const staged=stageMetadata(history(r),r.revision,request);
+      return {target:bound,base_revision:r.revision,base_digest:digest(r.memory),next_digest:digest(staged.next),kind:"history_metadata",record_id:staged.recordId,next:staged.next,base_raw_sha:hashRaw(r.memory_json!),request};
     }));},
     recover:()=>lane(recover),
     discardUnapplied:(approval:string)=>lane(async()=>{
