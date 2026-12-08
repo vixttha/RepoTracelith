@@ -17,18 +17,18 @@ function check(ok:unknown,msg:string):asserts ok{if(!ok)throw Error(msg);}
 function bounded<T>(rows:T[],limit:number){return {total:rows.length,items:rows.slice(0,limit),truncated:rows.length>limit};}
 function references(group:any){return (group?.records??[]).map((r:any)=>({id:r.id,kind:"owner_decision",at:r.at,stale:r.stale}));}
 function ownerPriority(groups:any[]){const g=groups.find(x=>x.key.endsWith(":priority"));return g?{conflict:g.conflict,records:g.records.map((r:any)=>({id:r.id,value:r.value,at:r.at,stale:r.stale})),classification:"owner_decision"}:null;}
-const priorityRank=(p:any)=>p&&!p.conflict&&p.records.length&&p.records.every((r:any)=>r.value===p.records[0].value)?({high:0,medium:1,low:2} as any)[p.records[0].value]??3:3;
+const priorityRank=(p:any)=>{const rank=new Map([["high",0],["medium",1],["low",2]]);return p&&!p.conflict&&p.records.length&&p.records.every((r:any)=>r.value===p.records[0].value)?rank.get(p.records[0].value)??3:3;};
 function summarize(p:any){
   const res=(kind:string)=>p.resources.find((r:any)=>r.kind===kind);
   const release=res("release"),tag=res("tag"),branch=res("branch"),issues=res("issue"),pull=res("pull");
-  const observed=(r:any)=>r.current.map((e:any)=>({key:e.key,data:e.data,evidence:e.evidence,stale:e.stale}));
+  const observed=(r:any)=>{const distinct=new Map<string,any>();for(const e of r.current){const k=digest([e.key,e.data,e.event_at]);const prior=distinct.get(k);if(prior)prior.corroboration.push(e.evidence);else distinct.set(k,{key:e.key,data:e.data,evidence:e.evidence,corroboration:[],stale:e.stale});}return [...distinct.values()];};
   const coverage=p.resources.map((r:any)=>({kind:r.kind,coverage:r.coverage,last_complete:r.last_complete,stale:r.stale,conflict:r.conflict}));
   const reliable=(r:any)=>r.last_complete!==null&&!r.stale&&!r.conflict&&r.coverage.every((c:any)=>c.status==="complete");
   return {id:p.repository,label:p.label,registered:p.registered,owner_priority:ownerPriority(p.owner),owner_lifecycle:p.owner.find((g:any)=>g.key.endsWith(":lifecycle"))??null,coverage,
     purpose:observed(res("indicator")).filter((e:any)=>e.key==="README.md"),
     technologies:observed(res("indicator")).filter((e:any)=>e.key!=="README.md"&&e.key!=="VERSION"),
     version_evidence:{branches:observed(branch),tags:observed(tag),releases:observed(release).map((e:any)=>({...e,interpretation:e.data.draft?"draft":e.data.prerelease?"prerelease":"published_release"})),version_files:observed(res("indicator")).filter((e:any)=>e.key==="VERSION"),recorded_development:p.development,assertion:"No inferred current production version."},
-    work:{issues:observed(issues),pulls:observed(pull),open_issues:reliable(issues)?issues.current.filter((e:any)=>e.data.state==="open").length:null,open_pulls:reliable(pull)?pull.current.filter((e:any)=>e.data.state==="open").length:null,explicit_blockers:[],blocker_limit:"No structured blocker declaration in the source contract; open work is not a confirmed blocker."},
+    work:{issues:observed(issues),pulls:observed(pull),open_issues:reliable(issues)?new Set(issues.current.filter((e:any)=>e.data.state==="open").map((e:any)=>e.key)).size:null,open_pulls:reliable(pull)?new Set(pull.current.filter((e:any)=>e.data.state==="open").map((e:any)=>e.key)).size:null,explicit_blockers:[],blocker_limit:"No structured blocker declaration in the source contract; open work is not a confirmed blocker."},
     partial_evidence:p.resources.flatMap((r:any)=>r.partial)};
 }
 function suggestions(view:ReturnType<typeof historyView>,profiles:any[],pending:Pending){
@@ -42,7 +42,7 @@ function suggestions(view:ReturnType<typeof historyView>,profiles:any[],pending:
       if(c.conflict)out.push({kind:"reconcile_evidence",subject:p.id,resource:c.kind,reason:"Conflicting resource evidence",evidence:receipts,uncertainty:"No single current value asserted.",status:"suggestion",priority:2});
       else if(c.stale||c.coverage.some((x:any)=>x.status!=="complete"))out.push({kind:"refresh_evidence",subject:p.id,resource:c.kind,reason:c.stale?"Last complete scan is stale":"Resource coverage incomplete or unknown",evidence:receipts,uncertainty:receipts.length?"Current source state not established.":"Speculative until a collection receipt exists.",status:"suggestion",priority:4});
     }
-    for(const e of [...p.work.issues,...p.work.pulls].filter((e:any)=>e.data.state==="open"))out.push({kind:"review_open_work",subject:p.id,reason:"Review recorded open work item "+e.data.number,evidence:[e.evidence],uncertainty:e.stale?"Record is stale; verify current work.":"Open status does not establish blocker or owner assignment.",status:"suggestion",priority:3});
+    for(const e of [...p.work.issues,...p.work.pulls].filter((e:any)=>e.data.state==="open"))out.push({kind:"review_open_work",subject:p.id,reason:"Review recorded open work item "+e.data.number,evidence:[e.evidence,...e.corroboration],uncertainty:e.stale?"Record is stale; verify current work.":"Open status does not establish blocker or owner assignment.",status:"suggestion",priority:3});
   }
   for(const d of view.dependencies.filter(x=>profiles.some(p=>p.id===x.source)))out.push({kind:"review_dependency",subject:d.source,target:d.target,reason:d.reason,evidence:d.evidence,uncertainty:"Proposed dependency; not a confirmed prerequisite or blocker.",status:"suggestion",priority:3});
   const rank=new Map(profiles.map(p=>[p.id,priorityRank(p.owner_priority)]));
