@@ -74,7 +74,7 @@ function checkDelta(base:any,p:Pending,target:Target,rev:string,raw?:string){
 }
 function validJournal(j:Journal,target:Target){
   if(!j||!j.pending||!same(j.pending.target,target)||!sha.test(j.pending.base_revision)||!["refresh","priority","history_sync","history_priority"].includes(j.pending.kind)||!/^[0-9a-f]{64}$/.test(j.pending.base_digest)||!/^([0-9a-f]{64})$/.test(j.pending.next_digest)||!(j.candidate===null||sha.test(j.candidate)))return false;
-  try{if(richKind(j.pending)){validateHistory(j.pending.next);if(!/^[0-9a-f]{64}$/.test((j.pending as any).base_raw_sha))return false;}else validate(j.pending.next);const m=legacyOf(j.pending.next);return m.installation.id===target.installationId&&m.installation.repository===target.repository&&m.installation.ref===target.ref&&digest(m)===j.pending.next_digest;}catch{return false;}
+  try{if(richKind(j.pending)){validateHistory(j.pending.next);if(!/^[0-9a-f]{64}$/.test((j.pending as any).base_raw_sha))return false;}else validate(j.pending.next);const m=legacyOf(j.pending.next);return m.installation.id===target.installationId&&m.installation.repository===target.repository&&m.installation.ref===target.ref&&digest(j.pending.next)===j.pending.next_digest;}catch{return false;}
 }
 export async function openPortfolio(host:IntegrationHost,target:Target){
   const bound=structuredClone(target);
