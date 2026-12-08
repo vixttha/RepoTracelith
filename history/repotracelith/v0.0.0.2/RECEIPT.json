@@ -1,0 +1,40 @@
+{
+  "version": "v0.0.0.2",
+  "scope": "architecture design and validation workflow only",
+  "source": "4f3a6216447fe88b0c2214ce7df0ddb1eba055e3",
+  "run": "https://github.com/vixttha/RepoTracelith/actions/runs/48142345612",
+  "attempt": 1,
+  "job_id": 147747107772,
+  "conclusion": "success",
+  "graph_nodes": 10,
+  "graph_edges": 13,
+  "release_asserted": false,
+  "artifact": {
+    "id": 16207490548,
+    "sha256": "ada83abbd839f474e2c684982cbb1bfc07375c598361eccddbf6e12ce1f2fb14",
+    "expires": "2027-03-08T19:27:56Z",
+    "retention": "Six exact original native files retained under this directory; all Git blob identities compared to original downloaded artifact before publication. No dependence on ZIP retention."
+  },
+  "native_pins": {
+    "graph_sha256": "4d24bdd7fc25cb16acfb9d3ce924d6ff2efb4e8428b2e046cbc2615fa85c33e7",
+    "receipt_sha256": "66ef4899ba761b854fe5a062356be713363e588eb82ac3a107b9f0045a2a49d0",
+    "archive_sha256": "f47fc0412968ff7b44e6e640aa6e4882d117f38b5421d62dc918b7c35c764e7b"
+  },
+  "lookup": {
+    "feature": "feature:architecture-baseline",
+    "citations": [
+      {
+        "path": ".github/workflows/architecture.yml",
+        "line": 34
+      }
+    ]
+  },
+  "retained_files": {
+    "archive/cf94f9451ab4a3e048a89951ea910525d7e653364d6474ad4ed5a7f4288b1394.json": "d330c07da5a46d6f7aad0c5a95ec403c8cfb655a",
+    "graph/graph.json": "cec56b119e49abd18fdacad705db418a52bd72e4",
+    "graph/receipt.json": "dfe3f07e3ef39d2ed0a7346f59746be727438bd4",
+    "lookup.json": "68365b9b104ace97ed0c0cf31b836a6c973877e6",
+    "manifest.json": "b81bc29721971fa6fbdc8c072ab64c52e61017bc",
+    "pins.json": "a403d5ef5b0cd707c2dddb3ff5ace731331856a2"
+  }
+}
