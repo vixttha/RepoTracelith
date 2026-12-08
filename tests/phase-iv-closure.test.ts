@@ -50,3 +50,35 @@ test("CLOSE-005 synthetic credential and private sentinel stay out of exported p
  const tr=mock();const batch=await collectIntelligence(request(),async url=>{const x=await tr.transport(url);if(new URL(url).pathname==="/repositories/101")x.body={...x.body,description:token};return x;});
  assert.ok(!JSON.stringify(batch).includes(token));
 });
+
+test("CLOSE-006 fresh v2 collection to membership and recovery without legacy scan",async()=>{
+ const {initialMemory}=await import("../src/installation/core.ts");
+ const {createFixture,target}=await import("./integration-git-fixture.mjs");
+ const {openPortfolio}=await import("../src/integration/core.ts");
+ const {validateHistory}=await import("../src/memory/history.ts");
+ const plan=initialMemory({repository:target.repository,sourceRepository:"github.com:888",sourceCommit:revision,scope:[r,"github.com:102"],approvalReference:"synthetic",installationId:target.installationId,schemaVersion:2});
+ const f=createFixture(plan.memory);
+ try{
+  f.host.intelligenceTransport=mock().transport;
+  const a=await openPortfolio(f.host,target);
+  assert.equal((await a.sync(f.root,"synthetic",{scope:[r],at,maxAgeMs:0})).status,"committed");
+  const before=f.readMemory(f.head());assert.equal(before.legacy.observations.length,0);assert.equal(before.batches.length,1);
+  const q=await a.query({kind:"overview",at:later,maxAgeMs:0});
+  const evidence=q.result.repositories.items.find(x=>x.id===r).identity_evidence[0];
+  assert.equal(evidence.batch_id,before.batches[0].batch.id);
+  const change=async x=>assert.equal((await a.metadata(f.head(),"synthetic",x)).status,"committed");
+  await change({kind:"register_repository",repository:r});
+  await change({kind:"create_project",id:id(70),title:"Fresh v2 grouping"});
+  const proposal={kind:"propose_membership",id:id(71),repository:r,project:id(70),evidence:[evidence.id],rationale:"Actual recorded identity evidence",at:later};
+  const old=f.head();await assert.rejects(a.metadata(old,"synthetic",{...proposal,evidence:["f".repeat(64)]}));await assert.rejects(a.metadata(old,"synthetic",{...proposal,at:"2026-01-01T00:00:00.000Z"}));assert.equal(f.head(),old);
+  f.flags.advance="after";await change(proposal);
+  const after=f.readMemory(f.head());assert.equal(after.legacy.observations.length,1);assert.equal(after.legacy.operations.length,1);assert.deepEqual(after.batches,before.batches);assert.equal(after.origin.v1_json,before.origin.v1_json);
+  const obs=after.legacy.observations[0];assert.equal(obs.source.reference,"rt-v2:"+evidence.batch_id+":"+evidence.id);assert.equal(after.legacy.relationships[0].evidence[0],obs.id);
+  const tampered=structuredClone(after);tampered.legacy.observations[0].value="fictional/forged";assert.throws(()=>validateHistory(tampered));
+  f.flags.advance="normal";await change({...proposal,id:id(72)});
+  assert.equal(f.readMemory(f.head()).legacy.observations.length,1);
+  await change({kind:"accept_membership",proposalId:id(71),decisionId:id(73),relationshipId:id(74),approvalReference:"synthetic",at:later,supersedes:[]});
+  const reopened=await openPortfolio(f.host,target),result=await reopened.query({kind:"project",subjects:[id(70)],at:later,maxAgeMs:0});assert.deepEqual(result.result.project.confirmed_members,[r]);
+  assert.equal((await reopened.recover()).status,"none");
+ }finally{f.cleanup();}
+});
