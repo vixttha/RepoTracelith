@@ -1,0 +1,12 @@
+{
+  "source_commit": "6db2643bae201edd46c4c39eb7450a5f87488e1b",
+  "workflow_run": 48189503123,
+  "job_id": 147913304506,
+  "name": "lydite",
+  "encoding": "gzip+base64",
+  "sha256": "c33562da49023c8ed05132336d26c2cbee4eb0e5750a8cb7175d5bed7258a50b",
+  "raw_sha256": "90028dbddb8f7d74b4341c6da7c716124ecb513f9bc2ad70b1281522122efa12",
+  "chunks": 1,
+  "files": 1,
+  "payload": "H4sIAAAAAAACA21T23KbMBT8F547HRCXlszkAXMLNBIBS8Ko0wdzsUHgxFNnClYm/1750mnG5PXsnj27R0dvyqYbmoNy9/NNKdeHxjKUO6UZX7aRG4tSp8cCkC7pnA7tsg7yQoUgbhmORpjTnnkpKETGoRiGglcqwosW5YWBRGokIZmKLjq4nbONdqitw+BQgnpTgbaFnICIyxm80iAfOPOcI/K2AObkiHJfJCHrIGYDwhBAjlrmVSrEZGI72jI+tMijHOFeQBFwtIsEk32Sc0SypxBO9+ic/atshdQVmP4wzRbr0Jd4cc4CuW/KDGYh/AntWM9wvZOeRgjSCeapluS+jnjcJWHQJmEssa0hsx8ZdyYm80mO9NtyJnksh0foVQZz51kLEAi2gnLmojxjrtMtiYmpH0DsqiP0/KtXifXBQ0ZM8oidES6vWpKf+QNOVTvPaMxmmBY/Ueq8Qs+Zom78cdZxY5TOaynp7XBJpuBWgwbxIlUPt/xFFrA4VclMOyPaExn62zpdLm/yDIjhHn7iY8hTgmZZiG8v5V5c6TGmwUw/oP3gy/142XwOkXqPVz3JX9TX9+dlaIt6FQ8rgNoKUHG6uXz8t28EsYZm+0jV6Ylcch8/zPewb+PLbPjhzf5rIPdTDe1zjaI7cVfLM9bVIRX1w+lOnCnB24vO86KtdDTIu7IizzcT98Jlu2BfhrQ/ZYHO3na39/fKF2W/fm3lz/3dVE23f/3KDy/Psnpo18C0ZN0wSx3U67oCuq5vTK2xdLUxgVWBWq/1RtcavbJtw6o3YA2+A+ubsbEBMDd1Wep2o1nK+6/3vyYuzi4rBAAA"
+}
