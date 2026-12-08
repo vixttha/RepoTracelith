@@ -1,0 +1,28 @@
+{
+  "canonical_digest": "9ceee92d1dd9cdb108aecd148936c4af6cf404284c59d3750097a9822eeb5767",
+  "counts": {
+    "not_participating": 0,
+    "participating": 0,
+    "unresolved": 0
+  },
+  "coverage": "unavailable",
+  "dependency_coverage": "recorded_scope_relationships_only",
+  "freshness": "unavailable",
+  "generated_at": "2026-12-08T20:50:35.613202+00:00",
+  "last_observed_at": null,
+  "limitations": [
+    "no observation recorded"
+  ],
+  "not_participating": [],
+  "observation_id": null,
+  "observation_path": null,
+  "observation_source": null,
+  "participating": [],
+  "repository": "vixttha/RepoTracelith",
+  "repository_id": "repo_f56c7272cdf54bb4bab90d131478bb5a",
+  "source_head": "3048879af05dcbbf56fe90d01fd5399abdd4bce4",
+  "stale_after_seconds": 604800,
+  "unresolved": [],
+  "view_version": 1,
+  "workspace_id": "ws_7f0ac5b3aa884583a051c4f0509e29c9"
+}

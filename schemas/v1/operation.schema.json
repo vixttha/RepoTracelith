@@ -1,0 +1,385 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "A.R.C.H operation v1 proposed contract",
+  "description": "Design-only contract; runtime explicitly rejects this record category until its separately scoped workflow and authority are implemented. Shape validity is not operation authorization.",
+  "anyOf": [
+    {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "repository_id": {
+          "type": "string",
+          "pattern": "^repo_[0-9a-f]{32}$"
+        },
+        "branch_id": {
+          "type": "string",
+          "pattern": "^br_[0-9a-f]{32}$"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^op_[0-9a-f]{32}$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "expected_tip": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "expected_tree": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "kind": {
+          "enum": [
+            "rename",
+            "retire",
+            "reinstate",
+            "record_lifecycle",
+            "record_membership"
+          ]
+        },
+        "destination": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "minLength": 1
+            }
+          ]
+        },
+        "dependency_review": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "reference": {
+                "type": "string",
+                "minLength": 1
+              },
+              "revision": {
+                "anyOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{40}$"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "reference",
+              "revision"
+            ],
+            "additionalProperties": false
+          },
+          "uniqueItems": true
+        },
+        "coverage": {
+          "enum": [
+            "complete",
+            "partial",
+            "unavailable"
+          ]
+        },
+        "preservation_plan": {
+          "type": "string",
+          "minLength": 1
+        },
+        "expected_side_effects": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "authorization": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "minLength": 1
+            }
+          ]
+        },
+        "recorded_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "record_type": {
+          "const": "request"
+        },
+        "preflight": {
+          "enum": [
+            "pending",
+            "passed",
+            "blocked"
+          ]
+        }
+      },
+      "required": [
+        "schema_version",
+        "repository_id",
+        "branch_id",
+        "id",
+        "name",
+        "expected_tip",
+        "expected_tree",
+        "kind",
+        "destination",
+        "dependency_review",
+        "coverage",
+        "preservation_plan",
+        "expected_side_effects",
+        "authorization",
+        "recorded_at",
+        "record_type",
+        "preflight"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "repository_id": {
+          "type": "string",
+          "pattern": "^repo_[0-9a-f]{32}$"
+        },
+        "branch_id": {
+          "type": "string",
+          "pattern": "^br_[0-9a-f]{32}$"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^op_[0-9a-f]{32}$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "expected_tip": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "expected_tree": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "kind": {
+          "enum": [
+            "rename",
+            "retire",
+            "reinstate",
+            "record_lifecycle",
+            "record_membership"
+          ]
+        },
+        "destination": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "minLength": 1
+            }
+          ]
+        },
+        "dependency_review": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "reference": {
+                "type": "string",
+                "minLength": 1
+              },
+              "revision": {
+                "anyOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{40}$"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "reference",
+              "revision"
+            ],
+            "additionalProperties": false
+          },
+          "uniqueItems": true
+        },
+        "coverage": {
+          "enum": [
+            "complete",
+            "partial",
+            "unavailable"
+          ]
+        },
+        "preservation_plan": {
+          "type": "string",
+          "minLength": 1
+        },
+        "expected_side_effects": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "authorization": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "minLength": 1
+            }
+          ]
+        },
+        "recorded_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "record_type": {
+          "const": "receipt"
+        },
+        "request_id": {
+          "type": "string",
+          "pattern": "^op_[0-9a-f]{32}$"
+        },
+        "preflight": {
+          "enum": [
+            "passed",
+            "blocked"
+          ]
+        },
+        "outcome": {
+          "enum": [
+            "verified",
+            "failed",
+            "unresolved"
+          ]
+        },
+        "old_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "new_ref": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "minLength": 1
+            }
+          ]
+        },
+        "old_tip": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "new_tip": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{40}$"
+            }
+          ]
+        },
+        "new_tree": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{40}$"
+            }
+          ]
+        },
+        "readback": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "reference": {
+                "type": "string",
+                "minLength": 1
+              },
+              "revision": {
+                "anyOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{40}$"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "reference",
+              "revision"
+            ],
+            "additionalProperties": false
+          },
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "schema_version",
+        "repository_id",
+        "branch_id",
+        "id",
+        "name",
+        "expected_tip",
+        "expected_tree",
+        "kind",
+        "destination",
+        "dependency_review",
+        "coverage",
+        "preservation_plan",
+        "expected_side_effects",
+        "authorization",
+        "recorded_at",
+        "record_type",
+        "request_id",
+        "preflight",
+        "outcome",
+        "old_ref",
+        "new_ref",
+        "old_tip",
+        "new_tip",
+        "new_tree",
+        "readback"
+      ],
+      "additionalProperties": false
+    }
+  ]
+}
