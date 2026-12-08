@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "template_version": "v0.0.8",
+  "repository": "vixttha/RepoTracelith",
+  "source_commit": "cc60cedc8f20d8496a3ca769d1ee8701d0de6edc",
+  "pull_request": null,
+  "scope": "feature-evidence",
+  "graphify_version": "0.9.109",
+  "graph_sha256": "48b9b05410b33ae9c39aa03f47d8ee8fdd91004172d895ae7a5aabfea4112a5a",
+  "nodes": 19,
+  "edges": 23,
+  "feature_links": {
+    "feature:dashboard-experience": {
+      "documented_in": 1,
+      "changed_in": 1,
+      "tested_by": 1,
+      "implemented_in": 2
+    }
+  },
+  "source_files": [
+    ".github/workflows/experience.yml",
+    "dashboard/EXPERIENCE.md",
+    "dashboard/rich-view.js",
+    "dashboard/viewer.css",
+    "dashboard/viewer.html",
+    "dashboard/viewer.js",
+    "src/dashboard/export.ts",
+    "src/dashboard/rich-model.js",
+    "tests/experience-browser.mjs",
+    "tests/experience-fixture.mjs",
+    "tests/experience.test.ts",
+    "tools/build-dashboard.mjs"
+  ],
+  "source_sha256": {
+    ".github/workflows/experience.yml": "fcc5ec3c17650fa445d652ec4f1d3426b1cc5f7a4d91dd0385b851ac710214d3",
+    "dashboard/EXPERIENCE.md": "c7a4c769faaa655ba55c47ee52699a91cffe88b13a670d55e96f0b193093d293",
+    "dashboard/rich-view.js": "1813fe9b1ef82797c7cd8e8810c4650b728949538c900914b98d6ded9e5929ac",
+    "dashboard/viewer.css": "d0c8e0ddc95897babc077466e8b031199e115c5e4abd5d8b6171ba08695632db",
+    "dashboard/viewer.html": "ba342ef7a088f5a99a5e7ac777df930b3e52f089a7398d2854207ec45659c4a1",
+    "dashboard/viewer.js": "b1bd122608aa87bded3a60ad2af044a6b8115906150d21a1a7c356375df3bf7c",
+    "src/dashboard/export.ts": "237c7d0e68b91625b73184329b969e1a5b4a0b54964f8eab93b1a4d0b4478fef",
+    "src/dashboard/rich-model.js": "a0f83f96ea94dbe2808459a22902d63b89db20afdff7cef76cba257786357e20",
+    "tests/experience-browser.mjs": "24680293abc63d4ff7a2602e3dca0335bcc14cedaa70e09ac1fbd5d9d7abe69f",
+    "tests/experience-fixture.mjs": "c1eda4df84bc94e20af171905f3a8b776213c035a5dc92988d1b6e95194df8c6",
+    "tests/experience.test.ts": "7172509768ce4220307f92a98fea15c08efccb5cdf0b9f78de8c2794d421c81b",
+    "tools/build-dashboard.mjs": "cd335143b2f9bdbcf84c4db6efdd01574b9735ff9a70e3742f4a43756fde226d"
+  },
+  "mcp_verified": true
+}
