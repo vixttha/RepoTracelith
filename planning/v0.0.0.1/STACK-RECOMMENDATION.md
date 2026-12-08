@@ -1,6 +1,6 @@
 # RepoTracelith stack recommendation — v0.0.0.1
 
-Status: advisory, owner approval pending. Code Stack v0.0.3 role-guided review; mechanical inventory not yet executed. Target main 3048879af05dcbbf56fe90d01fd5399abdd4bce4 contains only README.md. No observed application language or dependency.
+Status: advisory, owner approval pending. Code Stack v0.0.3 role-guided review; mechanical inventory executed successfully in public run 48128960853. Target main 3048879af05dcbbf56fe90d01fd5399abdd4bce4 contains only README.md. No observed application language or dependency.
 
 ## Component comparison
 | Component | Recommend | Alternative | Rationale |
@@ -24,4 +24,4 @@ GitHub REST pagination, permissions, rate limits and incomplete scans must be ex
 - https://docs.github.com/en/enterprise-cloud@latest/pages/getting-started-with-github-pages/about-privately-published-github-pages-sites — access control is plan-dependent.
 - https://docs.python.org/3/library/sqlite3.html — optional local cache, not canonical memory.
 
-See goals.json for native Code Stack goal input. A real native run should retain REPORT.md, code-stack.json and receipt.json; this file is an agent-authored recommendation, not that receipt.
+See goals.json for native Code Stack goal input. The exact original native ZIP containing REPORT.md, code-stack.json and receipt.json is retained in [native-code-stack-report.zip](native-code-stack-report.zip), with its hashes in [NATIVE-REVIEW-RECEIPT.json](NATIVE-REVIEW-RECEIPT.json). This file remains an agent-authored recommendation, not the native report. The native review recommends Python for the GitHub adapter; our TypeScript alternative requires owner review and a pilot. No stack approval is inferred.

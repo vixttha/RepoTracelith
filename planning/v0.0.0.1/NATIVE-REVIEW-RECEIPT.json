@@ -19,11 +19,14 @@
     "github": "Python",
     "tools": "Python"
   },
-  "agent_recommendation": "Use TypeScript for core and GitHub adapter to share contracts and minimize primary product runtimes, React/Vite UI; Python optional engineering tools. Native review differs on GitHub adapter and optional tools; compare pilot before owner decision.",
+  "agent_recommendation": "Use TypeScript for core and GitHub adapter to share contracts and minimize primary product runtimes, React/Vite UI; Python optional engineering tools. Native review differs on GitHub adapter; compare a pilot before owner decision.",
   "owner_approved": false,
   "artifact": {
     "id": 16198616828,
     "sha256": "8b7bf7b6c7f27b38c02524e99620b5977c609699c713e1d7a4fe2ce765a611c1",
-    "expires": "2027-03-08T18:20:14Z"
+    "expires": "2027-03-08T18:20:14Z",
+    "git_path": "planning/v0.0.0.1/native-code-stack-report.zip",
+    "git_blob": "b51f3b55a64929c830dc8d1405e0d06d44945f01",
+    "retention": "Exact original ZIP preserved in Git; ZIP SHA-256 and internal output digests verified."
   }
 }
