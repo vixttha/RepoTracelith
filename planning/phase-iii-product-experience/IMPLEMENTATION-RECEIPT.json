@@ -1,0 +1,55 @@
+{
+  "phase": "III",
+  "baseline": "fadfff3f27271dfc45a5bfa1ddb723c0f8884523",
+  "plan": "b606ca392ce94f094eb1e9e24535fa20772e5424",
+  "implementation": "scoped_pass",
+  "release_asserted": false,
+  "installations": 0,
+  "checkpoints": [
+    {
+      "version": "v0.0.0.13",
+      "commit": "cc60cedc8f20d8496a3ca769d1ee8701d0de6edc",
+      "run": 48179313378,
+      "checks": 163,
+      "prefix": "UX",
+      "scope": "Rich format-2 private presentation export, eight offline views, evidence inspection, filters, pagination, map/list and legacy format-1 compatibility.",
+      "limitations": "Derived projection not independent proof or authentication. Detail text is display-only, not a validated canonical record. Original .13 actual viewport widths 1280/780; .14 adds actual 390px smoke. Export has bounded rows/detail and 8 MiB fail-closed limit; no live browser access.",
+      "status": "verified_scoped",
+      "new_cases_passed": 12
+    },
+    {
+      "version": "v0.0.0.14",
+      "commit": "88ceb134947d5e2e83fe61ea1d55a078b25d99c8",
+      "run": 48180406375,
+      "checks": 175,
+      "prefix": "SYNCV2",
+      "scope": "Scoped refresh planning, bounded collection, immutable evidence reuse, change detection, exact v1 origin migration, v2 persistence through existing journal/CAS contract, rich read adapter and shared revision-bound query/export.",
+      "limitations": "Only authorized scope collected; newly observed scoped repositories can appear as unregistered profiles, not automatically registered in legacy graph. Legacy inspect/advice/map and format-1 snapshot remain legacy-only; use query/richSnapshot for v2 intelligence. No scheduler, production write adapter, real host authorization, actual adopter installation, power-loss or distributed-filesystem qualification.",
+      "status": "verified_scoped",
+      "new_cases_passed": 12
+    }
+  ],
+  "full_acceptance_cases_unexecuted": 15,
+  "evidence": {
+    "code_stack": "6a58d9173c73210f7e759aec9baba48edf2aad60",
+    "lydite": "88b119741369aed1e8059819f3c89c7fa4479600",
+    "veraphify": "cd073480f4ce0bc491ea5f1cdb70490215b86d03",
+    "native_archive_files_exact": 12,
+    "archived_source_entries_verified": 21,
+    "original_code_stack_zips_committed": false,
+    "final_dashboard": {
+      "artifact": 16226681014,
+      "zip_sha256": "8bd327cdc2bfc981536b2d5fea68524aa03ebae43149a1d6f2369fd0b48996d7",
+      "html_sha256": "dbb8af3d96cfdb82e1d8f5e44a00e664f7ee60718a25d5bbeaf88e7caa6c152a",
+      "demo_sha256": "4361db7b3a89020526bd24e256bb4bf39938ddd2194c20515b55615825d863a1",
+      "actual_viewport_widths": [
+        1280,
+        780,
+        390
+      ]
+    }
+  },
+  "next": "v0.0.0.15 Product Simplification & Hardening",
+  "no_adoption_before_v0_0_1": true,
+  "owner_stack_approved": false
+}
