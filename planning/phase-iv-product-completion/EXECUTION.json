@@ -1,0 +1,442 @@
+{
+  "date": "2026-12-08",
+  "plan_commit": "e95952685064b62cc9c33801bb0ce4385bf725b2",
+  "baseline": "88ceb134947d5e2e83fe61ea1d55a078b25d99c8",
+  "candidate": "9899472e327bf8d1c06b9dc903b7b3aa2301dc50",
+  "verdict": "conditional_pre_adoption_only",
+  "release": false,
+  "main_integration": false,
+  "checkpoints": [
+    {
+      "version": "v0.0.0.15",
+      "sha": "0170a40959412abf0b921a863d141f862f3f1e27",
+      "run": 48186077456,
+      "node_pass": 169
+    },
+    {
+      "version": "v0.0.0.16",
+      "sha": "da1b7495a3baf50636114413ae5798476bb6af87",
+      "run": 48186454093,
+      "node_pass": 177,
+      "failed_repeat_run": 48186555202,
+      "limitation": "artifact filename case collision corrected in .17"
+    },
+    {
+      "version": "v0.0.0.17",
+      "sha": "9899472e327bf8d1c06b9dc903b7b3aa2301dc50",
+      "run": 48187099727,
+      "node_pass": 192,
+      "node_fail": 0,
+      "node_skipped": 0,
+      "acceptance_test_functions_pass": 15,
+      "native_run": 48187099880
+    }
+  ],
+  "artifacts": [
+    {
+      "id": 16230470201,
+      "sha256": "730b54a8bcc1c21599ea2b5077b180fee94b642360cfbef750284915b22a0deb"
+    },
+    {
+      "id": 16229328571,
+      "sha256": "d850275312b78b986b9c76e701b9b2ffc056382b038b73195b47e4a07a1bbc97"
+    },
+    {
+      "id": 16228509244,
+      "sha256": "b307b104bcac2d8132cd03cd0c0c1920567ab0e281fbb59d7f68800960edb8bd",
+      "native_archive_sha256": "67949bd42ed613381c0c438a9c89fc9c40e79a8a60422acd641c07b95b089319"
+    }
+  ],
+  "limitations": [
+    "Phase IV capacity fixture scopes 2/25/100 repositories but fully scans one per fixture; not a full scale or baseline benchmark.",
+    "Legacy observations required for membership evidence; rich-only data is not automatically converted.",
+    "The .15 native Lydite catalog receipt and permanent native archive payload retention not completed.",
+    "No live adopters, named-host qualification, release, license or stack owner approval, or advanced qualification.",
+    "Package path collision corrected in .17, not rewritten in historical .16."
+  ],
+  "counts": {
+    "partial": 11,
+    "pass": 30,
+    "deferred": 1
+  },
+  "criteria": [
+    {
+      "feature": "FEAT-000001",
+      "criterion_number": 1,
+      "criterion": "Public package contains no adopter data or credentials.",
+      "case": "INSTALL-001",
+      "verification_class": "ordinary_pre_adoption",
+      "disposition": "partial",
+      "evidence": "PACK-005 verifies allowlist and synthetic sentinel; no released package or arbitrary-secret proof."
+    },
+    {
+      "feature": "FEAT-000001",
+      "criterion_number": 2,
+      "criterion": "Private installation identity and upstream version are distinct.",
+      "case": "INSTALL-001",
+      "verification_class": "ordinary_pre_adoption",
+      "disposition": "pass",
+      "evidence": "INSTALL-001 verifies two isolated bare Git roots, different IDs and pins, exact readback."
+    },
+    {
+      "feature": "FEAT-000001",
+      "criterion_number": 3,
+      "criterion": "No automatic writeback upstream.",
+      "case": "INSTALL-001",
+      "verification_class": "ordinary_pre_adoption",
+      "disposition": "pass",
+      "evidence": "INSTALL-001 default refs unchanged/reinitialization denied; PORT-011 no source writes and INT-015 cross-installation."
+    },
+    {
+      "feature": "FEAT-000002",
+      "criterion_number": 1,
+      "criterion": "Fresh session reads authoritative installation and scoped records.",
+      "case": "AGENT-001",
+      "verification_class": "ordinary_pre_adoption",
+      "disposition": "pass",
+      "evidence": "AGENT-001 fresh reopen, identical query, pending journal; INT-001 revision and SYNCV2-009 authority."
+    },
+    {
+      "feature": "FEAT-000002",
+      "criterion_number": 2,
+      "criterion": "Unsupported capabilities are disclosed.",
+      "case": "AGENT-001",
+      "verification_class": "ordinary_pre_adoption",
+      "disposition": "pass",
+      "evidence": "PORTABILITY-001 read-only facade explicitly unqualified, unavailable journal, unauthorized metadata rejected; product guide fallback."
+    },
+    {
+      "feature": "FEAT-000002",
+      "criterion_number": 3,
+      "criterion": "Only one sequential agent lane operates.",
+      "case": "AGENT-001",
+      "verification_class": "ordinary_pre_adoption",
+      "disposition": "pass",
+      "evidence": "AGENT-001 overlapping same-session query rejected, interruption/reopen; INT-014 single lane, PORT-013 exclusive lock."
+    },
+    {
+      "feature": "FEAT-000003",
+      "criterion_number": 1,
+      "criterion": "Pagination and scope are recorded.",
+      "case": "DISCOVERY-001",
+      "verification_class": "ordinary_pre_adoption",
+      "disposition": "pass",
+      "evidence": "DISCOVERY-001 two pages and duplicate ID; INTEL-002 pagination and INTEL-010 budget."
+    },
+    {
+      "feature": "FEAT-000003",
+      "criterion_number": 2,
+      "criterion": "Stable repository identity survives rename.",
+      "case": "DISCOVERY-001",
+      "verification_class": "ordinary_pre_adoption",
+      "disposition": "pass",
+      "evidence": "DISCOVERY-001 alias preserved and stable repository count."
+    },
+    {
+      "feature": "FEAT-000003",
+      "criterion_number": 3,
+      "criterion": "Incomplete access is marked unknown rather than deleted.",
+      "case": "DISCOVERY-001",
+      "verification_class": "ordinary_pre_adoption",
+      "disposition": "pass",
+      "evidence": "DISCOVERY-001 403 gives unknown and preserves both records; SYNCV2-005 partial retention."
+    },
+    {
+      "feature": "FEAT-000004",
+      "criterion_number": 1,
+      "criterion": "Repository and project IDs remain distinct.",
+      "case": "GROUP-001",
+      "verification_class": "ordinary_pre_adoption",
+      "disposition": "pass",
+      "evidence": "GROUP-001 two distinct repository IDs in one explicitly confirmed project."
+    },
+    {
+      "feature": "FEAT-000004",
+      "criterion_number": 2,
+      "criterion": "Relationships cite evidence and direction.",
+      "case": "GROUP-001",
+      "verification_class": "ordinary_pre_adoption",
+      "disposition": "pass",
+      "evidence": "GROUP-001 typed endpoints and observed name references; GRAPH-002/005/006 evidence and endpoint checks."
+    },
+    {
+      "feature": "FEAT-000004",
+      "criterion_number": 3,
+      "criterion": "Uncertain matches remain proposed.",
+      "case": "GROUP-001",
+      "verification_class": "ordinary_pre_adoption",
+      "disposition": "pass",
+      "evidence": "GROUP-001 proposal retained and separate owner confirmation; GRAPH-003/004 inference and acceptance."
+    },
+    {
+      "feature": "FEAT-000005",
+      "criterion_number": 1,
+      "criterion": "Map nodes and edges resolve to canonical records.",
+      "case": "MAP-001",
+      "verification_class": "ordinary_pre_adoption",
+      "disposition": "pass",
+      "evidence": "MAP-001 endpoint resolution and rejection; GRAPH-006/015 malformed graph."
+    },
+    {
+      "feature": "FEAT-000005",
+      "criterion_number": 2,
+      "criterion": "Unverified edges are distinguishable.",
+      "case": "MAP-001",
+      "verification_class": "ordinary_pre_adoption",
+      "disposition": "partial",
+      "evidence": "GRAPH-007 disputed membership, GROUP-001 proposed/confirmed distinction; all four graphical and text states not individually reconciled."
+    },
+    {
+      "feature": "FEAT-000005",
+      "criterion_number": 3,
+      "criterion": "Cycles and isolated projects render without data loss.",
+      "case": "MAP-001",
+      "verification_class": "ordinary_pre_adoption",
+      "disposition": "pass",
+      "evidence": "MAP-001 cycle and isolated project, accessible relationships; GRAPH-009/010/011 traversal/list."
+    },
+    {
+      "feature": "FEAT-000006",
+      "criterion_number": 1,
+      "criterion": "Profiles distinguish observed and owner-assigned status.",
+      "case": "PROFILE-001",
+      "verification_class": "ordinary_pre_adoption",
+      "disposition": "pass",
+      "evidence": "PROFILE-001 archived observation alongside active owner decision."
+    },
+    {
+      "feature": "FEAT-000006",
+      "criterion_number": 2,
+      "criterion": "Freshness and source references are visible.",
+      "case": "PROFILE-001",
+      "verification_class": "ordinary_pre_adoption",
+      "disposition": "partial",
+      "evidence": "PROFILE-001 stale marker and source, TRACK-001 timestamps; complete visible latest-attempt/last-success locator reconciliation not established."
+    },
+    {
+      "feature": "FEAT-000007",
+      "criterion_number": 1,
+      "criterion": "No fabricated completion or version state.",
+      "case": "TRACK-001",
+      "verification_class": "ordinary_pre_adoption",
+      "disposition": "pass",
+      "evidence": "TRACK-001 branch/tag/draft evidence, no inferred production version, explicit unknown blockers. No structured blocker declaration."
+    },
+    {
+      "feature": "FEAT-000007",
+      "criterion_number": 2,
+      "criterion": "Each status has date and provenance.",
+      "case": "TRACK-001",
+      "verification_class": "ordinary_pre_adoption",
+      "disposition": "partial",
+      "evidence": "TRACK-001 checks date/source; full actor/supersession status-event crosswalk not established."
+    },
+    {
+      "feature": "FEAT-000008",
+      "criterion_number": 1,
+      "criterion": "Recommendations cite relevant evidence.",
+      "case": "ADVICE-001",
+      "verification_class": "ordinary_pre_adoption",
+      "disposition": "pass",
+      "evidence": "ADVICE-001 citations/uncertainty; HARD-004 five issue/PR conflict/recovery scenarios."
+    },
+    {
+      "feature": "FEAT-000008",
+      "criterion_number": 2,
+      "criterion": "Owner priorities remain distinct from suggestions.",
+      "case": "ADVICE-001",
+      "verification_class": "ordinary_pre_adoption",
+      "disposition": "pass",
+      "evidence": "ADVICE-001 prior owner priority unchanged after advice; INT-004 priority commit."
+    },
+    {
+      "feature": "FEAT-000009",
+      "criterion_number": 1,
+      "criterion": "History is preserved when a current view changes.",
+      "case": "MEMORY-001",
+      "verification_class": "ordinary_pre_adoption",
+      "disposition": "pass",
+      "evidence": "MEMORY-001 exact origin bytes and append/reopen; MEM-006 history, SYNCV2-008 Git persistence."
+    },
+    {
+      "feature": "FEAT-000009",
+      "criterion_number": 2,
+      "criterion": "Conflicts and stale facts are visible.",
+      "case": "MEMORY-001",
+      "verification_class": "ordinary_pre_adoption",
+      "disposition": "pass",
+      "evidence": "MEM-007/008 conflict/freshness; PROFILE-001 stale; HARD-004 conflict reconciliation."
+    },
+    {
+      "feature": "FEAT-000009",
+      "criterion_number": 3,
+      "criterion": "Private memory is never exported to public source.",
+      "case": "MEMORY-001",
+      "verification_class": "ordinary_pre_adoption",
+      "disposition": "partial",
+      "evidence": "MEMORY-001 denies public export; PACK-005 excludes synthetic private sentinel. Full public artifact/log sentinel inspection not performed."
+    },
+    {
+      "feature": "FEAT-000010",
+      "criterion_number": 1,
+      "criterion": "Dashboard consumes shared records, not separate canonical truth.",
+      "case": "UI-001",
+      "verification_class": "ordinary_pre_adoption",
+      "disposition": "pass",
+      "evidence": "UI-001 matching installation/revision/repository count from query and snapshot; INT-001."
+    },
+    {
+      "feature": "FEAT-000010",
+      "criterion_number": 2,
+      "criterion": "Private access is enforced before displaying private records.",
+      "case": "UI-001",
+      "verification_class": "ordinary_pre_adoption",
+      "disposition": "pass",
+      "evidence": "UI-001 denied authorized acquisition and invalid envelope; local-only viewer contract and ordinary browser checks, not browser authentication."
+    },
+    {
+      "feature": "FEAT-000010",
+      "criterion_number": 3,
+      "criterion": "Empty and incomplete views are explicit.",
+      "case": "UI-001",
+      "verification_class": "ordinary_pre_adoption",
+      "disposition": "partial",
+      "evidence": "UI-001 empty filter/invalid schema and browser smoke; not every empty/incomplete/stale visual state individually witnessed."
+    },
+    {
+      "feature": "FEAT-000011",
+      "criterion_number": 1,
+      "criterion": "Failed or partial scans preserve last known good observations.",
+      "case": "SYNC-001",
+      "verification_class": "ordinary_pre_adoption",
+      "disposition": "pass",
+      "evidence": "SYNC-001 complete then rate limited partial retains current branch records."
+    },
+    {
+      "feature": "FEAT-000011",
+      "criterion_number": 2,
+      "criterion": "Rate-limit errors and missing scopes are explicit.",
+      "case": "SYNC-001",
+      "verification_class": "ordinary_pre_adoption",
+      "disposition": "pass",
+      "evidence": "SYNC-001 rate-limit coverage; INTEL-008 and SYNCV2-002/005 budget/rate/partial."
+    },
+    {
+      "feature": "FEAT-000011",
+      "criterion_number": 3,
+      "criterion": "Write conflicts are detected and reconciled.",
+      "case": "SYNC-001",
+      "verification_class": "ordinary_pre_adoption",
+      "disposition": "pass",
+      "evidence": "SYNC-001 stale expected head and lost response; INT-009/010/011/012 disposable Git reconciliation."
+    },
+    {
+      "feature": "FEAT-000012",
+      "criterion_number": 1,
+      "criterion": "No target-repository mutations by default.",
+      "case": "PRIVACY-001",
+      "verification_class": "ordinary_pre_adoption",
+      "disposition": "pass",
+      "evidence": "PRIVACY-001 denied out-of-scope registration/public export and unchanged head; PORT-011/INT-015."
+    },
+    {
+      "feature": "FEAT-000012",
+      "criterion_number": 2,
+      "criterion": "Credentials are excluded from Git records and logs.",
+      "case": "PRIVACY-001",
+      "verification_class": "ordinary_pre_adoption",
+      "disposition": "partial",
+      "evidence": "PRIVACY-001 rejects synthetic token; PACK-005 sentinel exclusion; full logs/artifact content scan not completed."
+    },
+    {
+      "feature": "FEAT-000012",
+      "criterion_number": 3,
+      "criterion": "Untrusted repository text never grants authority.",
+      "case": "PRIVACY-001",
+      "verification_class": "ordinary_pre_adoption",
+      "disposition": "pass",
+      "evidence": "PRIVACY-001 hostile description remains data, head unchanged."
+    },
+    {
+      "feature": "FEAT-000013",
+      "criterion_number": 1,
+      "criterion": "Shared canonical instructions and state.",
+      "case": "PORTABILITY-001",
+      "verification_class": "ordinary_pre_adoption",
+      "disposition": "pass",
+      "evidence": "PORTABILITY-001 two facades same revision/result; docs state contract."
+    },
+    {
+      "feature": "FEAT-000013",
+      "criterion_number": 2,
+      "criterion": "Per-host capabilities and limitations are verified independently.",
+      "case": "PORTABILITY-001",
+      "verification_class": "synthetic_contract_plus_deferred_live_qualification",
+      "disposition": "deferred",
+      "evidence": "PORTABILITY-001 synthetic contract passes only; actual named-host read/write/authentication/denial/recovery deferred after v0.0.1."
+    },
+    {
+      "feature": "FEAT-000013",
+      "criterion_number": 3,
+      "criterion": "A missing custom CLI or MCP is not a blocker for connector-only reading.",
+      "case": "PORTABILITY-001",
+      "verification_class": "ordinary_pre_adoption",
+      "disposition": "partial",
+      "evidence": "Read-only facade and connector-only guide; no actual named connector-only session demonstrated as adopter."
+    },
+    {
+      "feature": "FEAT-000014",
+      "criterion_number": 1,
+      "criterion": "Checkpoint status distinguishes planned, implemented and verified.",
+      "case": "EVIDENCE-001",
+      "verification_class": "ordinary_pre_adoption",
+      "disposition": "pass",
+      "evidence": "EVIDENCE-001 candidate boundary and source/hash inventory; this record separates execution/acceptance/release."
+    },
+    {
+      "feature": "FEAT-000014",
+      "criterion_number": 2,
+      "criterion": "Only actual source and executed evidence are archived as proof.",
+      "case": "EVIDENCE-001",
+      "verification_class": "ordinary_pre_adoption",
+      "disposition": "partial",
+      "evidence": "Native Veraphify graph built, imported, verified and looked up; exact test logs and artifact digests recorded. Durable native payload retention and native Lydite catalog receipt not completed."
+    },
+    {
+      "feature": "FEAT-000014",
+      "criterion_number": 3,
+      "criterion": "No release or merge without owner authorization.",
+      "case": "EVIDENCE-001",
+      "verification_class": "ordinary_pre_adoption",
+      "disposition": "pass",
+      "evidence": "Only checkpoint and evidence record writes performed; main observed adb5c904426dcd8e5789c452c1d6babf1c77a9db; no merge/tag/release by this execution."
+    },
+    {
+      "feature": "FEAT-000015",
+      "criterion_number": 1,
+      "criterion": "Compare at least TypeScript and Python-led options.",
+      "case": "STACK-001",
+      "verification_class": "ordinary_pre_adoption",
+      "disposition": "partial",
+      "evidence": "STACK-001 compares TS and Python-led options; pinned native Code Stack job passed, 4 normalization pilot fixtures passed; full native report recommendation reconciliation not performed."
+    },
+    {
+      "feature": "FEAT-000015",
+      "criterion_number": 2,
+      "criterion": "Record official references and untested assumptions.",
+      "case": "STACK-001",
+      "verification_class": "ordinary_pre_adoption",
+      "disposition": "partial",
+      "evidence": "STACK.md official references and untested assumptions; native Code Stack report generated, not exhaustively reviewed."
+    },
+    {
+      "feature": "FEAT-000015",
+      "criterion_number": 3,
+      "criterion": "Owner approval is separate from recommendation.",
+      "case": "STACK-001",
+      "verification_class": "ordinary_pre_adoption",
+      "disposition": "pass",
+      "evidence": "PACK-008 and STACK-001 explicitly preserve owner selection unrecorded. No approval inferred."
+    }
+  ]
+}
