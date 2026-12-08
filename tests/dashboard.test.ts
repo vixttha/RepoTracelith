@@ -1,0 +1,17 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readSnapshot,parseSnapshot,filterRows,MAX_BYTES } from "../src/dashboard/model.ts";
+import { fixture,rev,id,r,r2 } from "./dashboard-fixture.mjs";
+import { buildViewer } from "../tools/build-dashboard.mjs";
+test("DASH-001 canonical projection",()=>{const s=readSnapshot(fixture());assert.equal(s.revision,rev);assert.equal(s.summary.repositories,1);assert.equal(s.summary.projects,1);});
+test("DASH-002 private envelope",()=>{assert.throws(()=>readSnapshot({...fixture(),classification:"public"}));assert.throws(()=>readSnapshot({...fixture(),extra:true}));assert.throws(()=>readSnapshot({...fixture(),source_revision:"bad"}));});
+test("DASH-003 invalid records",()=>{const f=fixture();f.memory.relationships[0].target.id=id(999);assert.throws(()=>readSnapshot(f));});
+test("DASH-004 empty installation",()=>{const f=fixture();for(const k of ["repositories","projects","relationships","observations","decisions","operations"])f.memory[k]=[];f.memory.scope.repositories=[];assert.equal(readSnapshot(f).rows.length,0);});
+test("DASH-005 incomplete scope",()=>{const s=readSnapshot(fixture());assert.equal(s.summary.unknown,1);assert.equal(s.scope.find(x=>x.id===r2).registered,false);assert.equal(s.scope.find(x=>x.id===r2).coverage,"unknown");});
+test("DASH-006 stale conflict",()=>{const f=fixture();f.memory.observations.push({...f.memory.observations[0],id:id(12),value:"demo/conflicting"});const s=readSnapshot(f);assert.equal(s.summary.stale,1);assert.equal(s.summary.conflicts,1);});
+test("DASH-007 filters",()=>{const s=readSnapshot(fixture());assert.equal(filterRows(s.rows,"ALPHA","all").length,2);assert.equal(filterRows(s.rows,r,"repository").length,1);assert.equal(filterRows(s.rows,"none","all").length,0);});
+test("DASH-008 graph identity",()=>{const s=readSnapshot(fixture());assert.equal(s.graph.edges[0].source,"repository:"+r);assert.equal(s.graph.edges[0].status,"proposed");assert.equal(s.graph.accessible.relationships.length,1);});
+test("DASH-009 owner separation",()=>{const n=readSnapshot(fixture()).rows.find(x=>x.record_id===r);assert.equal(n.decisions.find(x=>x.field==="priority").group.records[0].value,"high");assert.equal(n.metadata.find(x=>x.field==="name").group.records[0].value,"demo/alpha");});
+test("DASH-010 detached data",()=>{const f=fixture(),s=readSnapshot(f);s.rows.find(x=>x.record_id===r).metadata[0].group.records[0].value="changed";assert.equal(f.memory.observations[0].value,"demo/alpha");});
+test("DASH-011 size and syntax",()=>{assert.throws(()=>parseSnapshot(" ".repeat(MAX_BYTES+1)));assert.throws(()=>parseSnapshot("{"));assert.equal(parseSnapshot(JSON.stringify(fixture())).revision,rev);});
+test("DASH-012 offline build",()=>{const h=buildViewer();assert.ok(h.includes("connect-src 'none'"));assert.ok(h.includes("script-src 'sha256-"));assert.ok(!h.includes("__SCRIPT__"));assert.ok(!h.includes("demo/alpha"));assert.ok(!/<script[^>]+src=/.test(h));});

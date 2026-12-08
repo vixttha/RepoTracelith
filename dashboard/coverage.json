@@ -1,0 +1,38 @@
+{
+  "version": "v0.0.0.7",
+  "predecessor": "07fbd79c14d5074d6d102eccc735c63eaead1c9e",
+  "status": "implementation_candidate",
+  "scope": "WP-07 offline private snapshot dashboard",
+  "release_asserted": false,
+  "features": {
+    "FEAT-000010": [
+      "DASH-001",
+      "DASH-002",
+      "DASH-003",
+      "DASH-004",
+      "DASH-005",
+      "DASH-006",
+      "DASH-007",
+      "DASH-008",
+      "DASH-009",
+      "DASH-010",
+      "DASH-011",
+      "DASH-012",
+      "DASH-013",
+      "DASH-014",
+      "DASH-015",
+      "DASH-016"
+    ]
+  },
+  "limits": [
+    "No live hosted authentication",
+    "No persistence",
+    "No full acceptance"
+  ],
+  "tools": {
+    "Provenistem": "75723743b70dc6181aac2f1a7dd2f5c4339965f5",
+    "Lydite-Test-Vault": "03617b25b9f5069da7da78ebfbac14db02c789b8",
+    "Code-Stack": "7bff665c45942ae16df3d816ab5cbbd38e5a9b8f",
+    "Veraphify": "68a2324c0947b15633f1bc6a2db604b92af363c5"
+  }
+}
