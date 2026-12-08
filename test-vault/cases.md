@@ -83,3 +83,25 @@ Synthetic transport and pure staging only; live auth and persistence are deferre
 | DISC-013 | Discovery | P0 | Node or Python fixture | Empty scope and unsupported lifecycle. |
 | DISC-014 | Discovery | P0 | Node or Python fixture | Malformed response and unsafe numeric identity. |
 | DISC-015 | Discovery | P0 | Node or Python fixture | Python/TypeScript fixture parity. |
+
+## v0.0.0.5 mapping checks
+
+Synthetic graph and grouping behavior, not browser rendering or live account qualification.
+
+| Case | Area | Priority | Suggested implementation | Expected outcome |
+| --- | --- | --- | --- | --- |
+| GRAPH-001 | Mapping | P0 | Node unit test | Distinct repository and project identities. |
+| GRAPH-002 | Mapping | P0 | Node unit test | Evidence-bound directed proposal. |
+| GRAPH-003 | Mapping | P0 | Node unit test | Uncertain inference remains proposed. |
+| GRAPH-004 | Mapping | P0 | Node unit test | Explicit owner acceptance and supersession. |
+| GRAPH-005 | Mapping | P0 | Node unit test | Reject unrelated or future evidence. |
+| GRAPH-006 | Mapping | P0 | Node unit test | Reject stale revision and invalid endpoints. |
+| GRAPH-007 | Mapping | P0 | Node unit test | Preserve contradictory owner membership. |
+| GRAPH-008 | Mapping | P0 | Node unit test | Deterministic private map and legend. |
+| GRAPH-009 | Mapping | P0 | Node unit test | Cycles and isolated nodes. |
+| GRAPH-010 | Mapping | P0 | Node unit test | Bounded layout and traversal. |
+| GRAPH-011 | Mapping | P0 | Node unit test | Accessible list includes all edges. |
+| GRAPH-012 | Mapping | P0 | Node unit test | Partial scan and stale evidence visibility. |
+| GRAPH-013 | Mapping | P0 | Node unit test | Detached output and privacy boundary. |
+| GRAPH-014 | Mapping | P0 | Node unit test | Historical confirmation not current. |
+| GRAPH-015 | Mapping | P0 | Node unit test | Malformed input and duplicate identities. |
