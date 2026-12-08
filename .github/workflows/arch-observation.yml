@@ -1,0 +1,143 @@
+name: A.R.C.H hourly observation
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/arch-observation.yml']
+permissions:
+  contents: write
+concurrency:
+  group: arch-canonical-publication
+  cancel-in-progress: false
+jobs:
+  observe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Verify, collect and publish canonical observation
+        env:
+          ARCH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'PY'
+          import base64,json,os,subprocess,sys,tempfile,urllib.request
+          from pathlib import Path
+          TARGET="vixttha/RepoTracelith"
+          PROVIDER_ID=1488738581
+          SOURCE="9f16a06ec4b844f97b8b95fde442df78db03c632"
+          BLOBS={"AGENTS.md":"cc72fd7534087b6e8749bd2ee9df9905fd2ead65","LICENSE":"90abd0e6c64a135f42451762337a397bf27f4862","README.md":"162df9fb59ebb0609598d69f7a4eb9ff8e407ff6","schemas/v1/branch-record.schema.json":"956b392b3c42a06e3a904ae800a2da5938bcb6d5","schemas/v1/event.schema.json":"8798bd0a32a3c3c3ff6e6e17bfaf3727a312c72f","schemas/v1/observation.schema.json":"28c290c6d85c6c337ca86d24b2f1e3a834fa6d0f","schemas/v1/operation.schema.json":"2ea0db62d5d16743922b11c1a621f9d98ee52429","schemas/v1/policy.schema.json":"8112baf8a6212bd4d98bb998b1aa1916a63bec83","schemas/v1/report.schema.json":"1fd4665f459398931804f3e13c856441f1d3f510","schemas/v1/repository.schema.json":"4ef3c228ad7dd6c085f4f7a75c659561b62306c4","schemas/v1/work-scope.schema.json":"e067985b687a4a2965e23787d08d5e248feb35d3","schemas/v1/workspace-membership.schema.json":"304d0fbc9802fc98eaea81f1582ab712857706f7","tools/README.md":"d9994321df97d2ec6755ec281ca24758db01ca24","tools/arch_core.py":"7f3184670ab5136a9ecebd70ffc1051aec07d135","tools/arch_storage.py":"00f1a8514f0ea216b215fbec446eaab1920669f1"}
+          AUTH="Owner-approved hourly A.R.C.H observation; repository-local workflow delegation; no lifecycle or source authority"
+          ACTOR="github-actions:arch-observation"
+          URL="https://github.com/"+TARGET+".git"
+          def require(value,reason):
+              if not value: raise ValueError(reason)
+          def git(*args,env=None):
+              clean={k:v for k,v in os.environ.items() if not k.startswith("GIT_")}
+              clean.update(GIT_TERMINAL_PROMPT="0",GIT_CONFIG_NOSYSTEM="1",GIT_CONFIG_GLOBAL=os.devnull)
+              if env: clean.update(env)
+              return subprocess.check_output(["git",*args],env=clean,stderr=subprocess.PIPE)
+          def api(path):
+              req=urllib.request.Request("https://api.github.com"+path,headers={"Authorization":"Bearer "+os.environ["ARCH_TOKEN"],"Accept":"application/vnd.github+json","User-Agent":"ARCH-scheduled-observation","X-GitHub-Api-Version":"2022-11-28"})
+              with urllib.request.urlopen(req,timeout=20) as res:
+                  return json.load(res)
+          def inventory():
+              refs={}
+              default=None
+              for line in git("ls-remote","--symref",URL,"HEAD","refs/heads/*").decode().splitlines():
+                  value,name=line.split("\t")
+                  if name=="HEAD":
+                      if value.startswith("ref: refs/heads/"): default=value[len("ref: refs/heads/"):]
+                      continue
+                  require(name.startswith("refs/heads/"),"unexpected ref")
+                  refs[name[len("refs/heads/"):]]=value
+              require(default=="main" and default in refs and "A.R.C.H" in refs,"default/canonical unavailable")
+              return {"default_branch":default,"refs":refs}
+          def check_host():
+              repo=api("/repos/"+TARGET)
+              require(repo["id"]==PROVIDER_ID and repo["full_name"]==TARGET and repo["default_branch"]=="main" and not repo["private"],"repository mismatch")
+              require(str(repo["owner"]["id"])==os.environ["GITHUB_ACTOR_ID"],"workflow initiating/schedule actor is not repository owner")
+              require(os.environ["GITHUB_REPOSITORY"]==TARGET and os.environ["GITHUB_REPOSITORY_ID"]==str(PROVIDER_ID) and os.environ["GITHUB_REF"]=="refs/heads/main" and os.environ["GITHUB_EVENT_NAME"] in ("push","schedule","workflow_dispatch"),"workflow context mismatch")
+              require(os.environ["GITHUB_WORKFLOW_REF"]==TARGET+"/.github/workflows/arch-observation.yml@refs/heads/main","workflow identity mismatch")
+          def main():
+              check_host()
+              before=inventory()
+              require(before["refs"]["main"]==os.environ["GITHUB_SHA"],"default revision drift")
+              with tempfile.TemporaryDirectory() as d:
+                  root=Path(d)
+                  dest=str(root/"consumer.git")
+                  git("clone","--bare","--no-tags","--quiet",URL,dest)
+                  head=before["refs"]["A.R.C.H"]
+                  package={}
+                  for p,blob in BLOBS.items():
+                      actual=git("--git-dir="+dest,"rev-parse",head+":"+p).decode().strip()
+                      require(actual==blob,"unapproved installed package revision")
+                      raw=git("--git-dir="+dest,"show",head+":"+p)
+                      package[p]=raw.decode("utf-8")
+                      local=root/"package"/p
+                      local.parent.mkdir(parents=True,exist_ok=True)
+                      local.write_bytes(raw)
+                  sys.path.insert(0,str(root/"package/tools"))
+                  import arch_core as core
+                  import arch_storage as storage
+                  store=storage.BareGitStore(dest)
+                  require(storage.inventory_heads(store)==before and store.head()==head,"clone drift")
+                  state=storage.load_tree(store.tree(head))
+                  require(state["manifest.json"]["source_revision"]==SOURCE,"source revision changed; explicitly update shim")
+                  storage.verify_distribution(package,BLOBS,SOURCE)
+                  # Narrow delegation: authenticated Actions context plus explicit owner
+                  # approved shim and exact request fields. No reporter/lifecycle roles.
+                  def verifier(q):
+                      op=q["operation"]
+                      role={"configure_observation":"Approver","automatic_observation":"Operator"}.get(op)
+                      allowed=(role is not None and q["required_role"]==role and q["repository"]==TARGET and
+                          q["provider_id"]==PROVIDER_ID and q["actor"]==ACTOR and q["authorization"]==AUTH and
+                          q["expected_head"]==store.head())
+                      return {"request":q,"allowed":allowed,"reference":"owner-approved exact workflow context; run "+os.environ["GITHUB_RUN_ID"]}
+                  if state["config/policy.json"]["observation_mode"]=="manual":
+                      require(os.environ["GITHUB_EVENT_NAME"] in ("push","workflow_dispatch"),"schedule cannot enable itself")
+                      result=storage.publish_observation_policy(store,provider_id=PROVIDER_ID,repository=TARGET,
+                          expected_head=head,mode="interval",interval_seconds=3600,
+                          expected_policy_digest=core.library_digest(state["config/policy.json"]),actor=ACTOR,
+                          authorization=AUTH,recorded_at=core.now(),verifier=verifier)
+                      head=result["candidate"]
+                  state=storage.load_tree(store.tree(head))
+                  conf=state["config/policy.json"]["configuration"]
+                  require(state["config/policy.json"]["observation_mode"]=="interval" and conf["interval_seconds"]==3600 and conf["authorization"]==AUTH and conf["actor"]==ACTOR,"configuration not authorized by this shim")
+                  if os.environ["GITHUB_EVENT_NAME"]=="schedule":
+                      result=storage.refresh_configured_observation(store,provider_id=PROVIDER_ID,repository=TARGET,
+                          expected_head=head,actor=ACTOR,authorization=AUTH,verifier=verifier)
+                      if result["status"]=="not_due":
+                          print("ARCH_OBSERVATION_NOT_DUE")
+                          return
+                      head=result["candidate"]
+                  else:
+                      snapshot=storage.collect_bare_observation(store,provider_id=PROVIDER_ID,repository=TARGET,expected_head=head)
+                      result=storage.refresh_observation(store,expected_head=head,provider_id=PROVIDER_ID,repository=TARGET,
+                          snapshot=snapshot,recorded_at=core.now(),authorization=AUTH+"; initial/manual workflow run "+os.environ["GITHUB_RUN_ID"])
+                      head=result["candidate"]
+                  require(head and head!=before["refs"]["A.R.C.H"],"no candidate")
+                  final=storage.verify_consumer(store,provider_id=PROVIDER_ID,repository=TARGET,expected_head=head,
+                      expected_inventory=storage.inventory_heads(store),source_revision=SOURCE,package=package,blobs=BLOBS,as_of=core.now())
+                  require(final["status"]=="verified","candidate view verification failed")
+                  require(inventory()==before,"host inventory drift; no publication")
+                  check_host()
+                  # Fast-forward only; the candidate ancestry starts at the exact old
+                  # canonical head. No force-with-lease, no updates to any other ref.
+                  header=base64.b64encode(("x-access-token:"+os.environ["ARCH_TOKEN"]).encode()).decode()
+                  git("--git-dir="+dest,"push","--porcelain",URL,head+":refs/heads/A.R.C.H",
+                      env={"GIT_CONFIG_COUNT":"1","GIT_CONFIG_KEY_0":"http.https://github.com/.extraheader","GIT_CONFIG_VALUE_0":"AUTHORIZATION: basic "+header})
+                  after=inventory()
+                  require(after=={"default_branch":"main","refs":{**before["refs"],"A.R.C.H":head}},"publication outcome requires reconciliation")
+                  print("ARCH_OBSERVATION_PUBLICATION "+json.dumps({"head":head,"previous_head":before["refs"]["A.R.C.H"],
+                      "source_revision":SOURCE,"event":os.environ["GITHUB_EVENT_NAME"],"unrelated_refs_preserved":len(before["refs"])-1,
+                      "coverage":final["library"]["coverage"],"freshness":final["library"]["freshness"],
+                      "library_integrity":final["library"]["integrity"],"workspace_integrity":final["workspace"]["integrity"]},sort_keys=True))
+          try:
+              main()
+          except Exception as error:
+              # Do not print credential-bearing HTTP/command exception objects.
+              print("ARCH_OBSERVATION_BLOCKED "+type(error).__name__+"; inspect exact refs and run evidence; no automatic retry")
+              if isinstance(error,ValueError): print("Reason: "+str(error))
+              sys.exit(1)
+          PY
