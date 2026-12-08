@@ -40,3 +40,24 @@ Structural design checks only. All prior cases and their historical outcomes rem
 | ARCH-006 | Decision discipline | P0 | unittest test_decisions | Design choices remain proposed, alternatives and unresolved decisions explicit; no approval or release asserted. |
 | ARCH-007 | Recovery | P0 | unittest test_refresh | Incomplete scan retains prior observations; expected revision and readback specified; no blind retry. |
 | ARCH-008 | Development sequencing | P1 | unittest test_work_packages | All 15 features allocated to future packages, dependencies acyclic and no implementation asserted. |
+
+## v0.0.0.3 canonical memory tests
+
+These exercise the pure memory module on synthetic input; no live GitHub, installation, hosting or external mutation qualification.
+
+| Case | Area | Priority | Suggested implementation | Expected outcome |
+| --- | --- | --- | --- | --- |
+| MEM-001 | Memory | P0 | node test: empty valid | Empty private installation validates; no implicit repo records. |
+| MEM-002 | Memory | P0 | node test: shape | Closed record shapes, invalid versions, timestamps, duplicate IDs and type mismatches rejected. |
+| MEM-003 | Memory | P0 | node test: identities | Repository and project identities distinct; stable repo ID retains rename history. |
+| MEM-004 | Memory | P0 | node test: evidence | Relationship endpoints and observation evidence resolve; proposals remain proposals. |
+| MEM-005 | Memory | P0 | node test: authority | Observed status and owner lifecycle separate; unapproved decision not treated as owner truth. |
+| MEM-006 | Memory | P0 | node test: history | Append preserves prior events; reject mutation, duplicate IDs and stale base. |
+| MEM-007 | Memory | P0 | node test: conflict | Simultaneous contradictory observations shown separately; supersession constrained to same subject/field. |
+| MEM-008 | Memory | P0 | node test: freshness | Stale values explicitly marked; partial scan does not supersede complete evidence. |
+| MEM-009 | Memory | P0 | node test: development | Released/delivered observation requires commit and source evidence; proposals not promoted. |
+| MEM-010 | Memory | P0 | node test: privacy | Unknown credential fields and common token patterns rejected; private output only, no IO. |
+| MEM-011 | Memory | P1 | node test: deterministic | Same records and explicit clock/revision produce same sorted projection; no mutation. |
+| MEM-012 | Memory | P0 | node test: receipt | Operation receipt scope and outcome checked; observation must reference scan and subject in scope. |
+| MEM-013 | Memory | P0 | node test: chronology | Superseding record must be later; no cycles; conflicting owner decisions remain explicit. |
+| MEM-014 | Memory | P0 | node test: hostile input | Reject prototype keys, oversized records, unsupported values, and malformed refs. |
