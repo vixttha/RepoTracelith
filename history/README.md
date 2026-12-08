@@ -1,0 +1,7 @@
+# Advanced portfolio memory — WP-11
+
+## Versioned history
+A v2 outer envelope stores the original v1 JSON bytes and digest as immutable migration provenance, the current validated v1-compatible record collection, and append-only normalized evidence batches with ingestion clocks. The legacy collection is still the authoritative owner decision record; migration never fabricates legacy creation times. Batch identities and every typed record/coverage are validated; digest is integrity, not authentication. Append APIs check supplied revision; no Git write. No second database.
+
+## Queries and compatibility
+As-of views filter by observed and ingested time, retain last complete scans through partial/unknown coverage, retain same-time alternatives, expose freshness and per-resource uncertainty, separate tags/releases/PRs, reconstruct timelines and retain owner decisions and existing graph. Repository alias match against declared package dependency is explicitly a proposal, not confirmed dependency. Search currently covers repository aliases/IDs; timeline returns evidence and legacy records, not source-code search. Explicit legacySnapshot projection omits rich evidence and removes its limitations field before passing to v1 viewer; direct v2 input is not supported by existing installer, read host or viewer. 8 MiB envelope limit and old 1 MiB read-host limit remain; rich state persistence and full UI integration deferred. Synthetic tests only; no installation.
