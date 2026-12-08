@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "template_version": "v0.0.8",
+  "repository": "vixttha/RepoTracelith",
+  "source_commit": "a4880c7bcf3debfef81de905d472bbf491fb545e",
+  "pull_request": null,
+  "scope": "feature-evidence",
+  "graphify_version": "0.9.109",
+  "graph_sha256": "c46b009c9fdbb7d0905a9d1c9827c16b7b7aad26d4e765e2442086c11868ce95",
+  "nodes": 18,
+  "edges": 22,
+  "feature_links": {
+    "feature:github-discovery": {
+      "documented_in": 1,
+      "changed_in": 1,
+      "tested_by": 1,
+      "implemented_in": 2
+    }
+  },
+  "source_files": [
+    ".github/workflows/discovery.yml",
+    "discovery/README.md",
+    "discovery/coverage.json",
+    "src/discovery/github.ts",
+    "src/discovery/refresh.ts",
+    "src/memory/core.ts",
+    "src/memory/schema.json",
+    "tests/adapter-fixtures.json",
+    "tests/adapter-pilot.ts",
+    "tests/adapter_parity.py",
+    "tests/discovery.test.ts"
+  ],
+  "source_sha256": {
+    ".github/workflows/discovery.yml": "ec870c9085e37a076a550045374084b56083439f6cf9206ee723dd870bfc1dce",
+    "discovery/README.md": "9037ffc647770d913cdc6f8eaf61ce29dae97c9a0009d39c2d2a9922a963111a",
+    "discovery/coverage.json": "e2e0b2aa0312cbc4419ccb92f27962c0f9e938f7283c995fd5e021da0bf13cf5",
+    "src/discovery/github.ts": "c95cab25beebfc03fdf8e78945a50fca7cab85b4caee7d024053d8a8951d5599",
+    "src/discovery/refresh.ts": "ddae4aa697767da27a0514a3243a04a560178c85e25551402eb484fe45007ee5",
+    "src/memory/core.ts": "cc12253033944a0e6c07d2fa4976f260be264d50b4dad59fc2ae8fced5709b14",
+    "src/memory/schema.json": "fd5c247864189a76c9ef89c4e3401499c3268a7a42ad62e7882e362f5b959e07",
+    "tests/adapter-fixtures.json": "a1e00a96d0ccadbbe1b251fc601a92e495b1288b033ede710319924765ef8da2",
+    "tests/adapter-pilot.ts": "0b14e1252f5df4ee9c6dfb427a01888753516aa6e240acce8f3aef0039ccecd3",
+    "tests/adapter_parity.py": "ec63f5bd656fe37ba6667af76960b1065079fdf3955b8245c39ee721f49bb642",
+    "tests/discovery.test.ts": "47d96a229b004bced51f16c01fc242b4d9b7ce78bf89b66ba676fb4c80f73397"
+  },
+  "mcp_verified": true
+}
