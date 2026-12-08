@@ -68,7 +68,7 @@ def inspect_zip(path, expected, source):
 
 def lydite(log, catalog, source, output):
     expected = "INSTALL AGENT DISCOVERY GROUP MAP PROFILE TRACK ADVICE MEMORY UI SYNC PRIVACY PORTABILITY EVIDENCE STACK".split()
-    ids = [x+"-001" for x in expected]+["CLOSE-%03d"%i for i in range(1,6)]
+    ids = [x+"-001" for x in expected]+["CLOSE-%03d"%i for i in range(1,7)]
     catalog_text = catalog.read_text()
     tests = log.read_text()
     for case in ids[:15]:
