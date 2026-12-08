@@ -8,10 +8,12 @@ type Target=Parameters<typeof openSession>[1];
 type Session=Awaited<ReturnType<typeof openSession>>;
 type Pending=Awaited<ReturnType<Session["priority"]>>["result"]["pending"];
 type Journal={pending:Pending;candidate:string|null};
-type Commit={sha:string;parents:string[];memory:unknown};
+type Commit={sha:string;parents:string[];memory:unknown;changed_paths:string[]};
 export type WritePort={
+  // Exclusive per-installation lock, held until callback settles. No unsafe lease expiry.
+  exclusive:<T>(target:Target,work:()=>Promise<T>)=>Promise<T>;
   authorize:(target:Target,revision:string,approval:string)=>Promise<boolean>;
-  // Must create an immutable single-parent commit changing only the canonical memory file.
+  // Must create an immutable single-parent commit changing only state/memory.json.
   prepare:(target:Target,parent:string,memory:unknown)=>Promise<string>;
   inspectCommit:(target:Target,sha:string)=>Promise<Commit>;
   // Atomic expected-head check, non-force, only this ref.
@@ -53,7 +55,7 @@ export async function openPortfolio(host:IntegrationHost,target:Target){
   await openSession(host,bound,initial.revision);
   const port=host.writes;
   let busy=false;
-  async function lane<T>(fn:()=>Promise<T>){if(busy)throw Error("integration lane busy");busy=true;try{return await fn();}finally{busy=false;}}
+  async function lane<T>(fn:()=>Promise<T>){if(busy)throw Error("integration lane busy");busy=true;try{return await (port?port.exclusive(structuredClone(bound),fn):fn());}finally{busy=false;}}
   async function load(){return port?await port.load(structuredClone(bound)):null;}
   async function capture(expected?:string){
     const r=await readBoundInstallation(host,bound);
@@ -72,7 +74,9 @@ export async function openPortfolio(host:IntegrationHost,target:Target){
     }
     if(j.candidate&&r.revision===j.candidate&&digest(r.memory)===p.next_digest){
       const c=await port!.inspectCommit(bound,j.candidate);
-      if(c.sha===j.candidate&&same(c.parents,[p.base_revision])&&same(c.memory,p.next)){
+      if(c.sha===j.candidate&&same(c.parents,[p.base_revision])&&same(c.changed_paths,["state/memory.json"])&&same(c.memory,p.next)){
+        const parent=await port!.inspectCommit(bound,p.base_revision);
+        try{if(parent.sha!==p.base_revision)throw Error("parent mismatch");checkDelta(parent.memory,p,bound,p.base_revision);}catch{return {status:"conflict",revision:r.revision};}
         if(await port!.clear(bound,j))return {status:"committed",revision:r.revision,record_id:p.record_id};
       }
     }
@@ -96,7 +100,7 @@ export async function openPortfolio(host:IntegrationHost,target:Target){
       const candidate=await port.prepare(bound,expected,structuredClone(p.next));
       if(!sha.test(candidate)||candidate===expected)throw Error("invalid candidate");
       const c=await port.inspectCommit(bound,candidate);
-      if(c.sha!==candidate||!same(c.parents,[expected])||!same(c.memory,p.next))throw Error("prepared commit mismatch");
+      if(c.sha!==candidate||!same(c.parents,[expected])||!same(c.changed_paths,["state/memory.json"])||!same(c.memory,p.next))throw Error("prepared commit mismatch");
       const next={pending:j.pending,candidate};
       if(!await port.replace(bound,j,next))throw Error("journal changed");
       j=next;

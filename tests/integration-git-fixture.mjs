@@ -21,7 +21,7 @@ export function createFixture(){
   const writes={
     authorize:async()=>flags.authorize,
     prepare:async(_,parent,memory)=>prepare(flags.prepareMismatch?null:parent,memory),
-    inspectCommit:async(_,sha)=>({sha,parents:git(["show","-s","--format=%P",sha]).split(" ").filter(Boolean),memory:readMemory(sha)}),
+    inspectCommit:async(_,sha)=>({sha,parents:git(["show","-s","--format=%P",sha]).split(" ").filter(Boolean),memory:readMemory(sha),changed_paths:git(["diff-tree","--root","--no-commit-id","--name-only","-r",sha]).split("\n").filter(Boolean)}),
     advance:async(_,expected,candidate)=>{advanceCalls++;if(flags.advance==="before")throw Error("synthetic transport");if(flags.advance==="race"){const diverged=prepare(expected,readMemory(expected)); // force distinct commit even if same second
       const distinct=git(["commit-tree",git(["show","-s","--format=%T",diverged]),"-p",expected,"-m","Competing synthetic commit"]);git(["update-ref",target.ref,distinct,expected]);}
       git(["merge-base","--is-ancestor",expected,candidate]);git(["update-ref",target.ref,candidate,expected]);if(flags.advance==="after")throw Error("lost response");},
