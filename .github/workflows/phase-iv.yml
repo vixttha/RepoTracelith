@@ -60,5 +60,12 @@ jobs:
           ARTIFACT_ID: ${{ steps.upload.outputs.artifact-id }}
           ARTIFACT_DIGEST: ${{ steps.upload.outputs.artifact-digest }}
         run: |
-          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$ARTIFACT_ID/zip" > "$RUNNER_TEMP/candidate.zip"
+          for attempt in 1 2 3 4 5; do
+            if gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$ARTIFACT_ID/zip" > "$RUNNER_TEMP/candidate.zip.part"; then
+              mv "$RUNNER_TEMP/candidate.zip.part" "$RUNNER_TEMP/candidate.zip"
+              break
+            fi
+            if [ "$attempt" = 5 ]; then exit 1; fi
+            sleep "$((attempt * 2))"
+          done
           python tools/phase-iv-evidence.py zip "$RUNNER_TEMP/candidate.zip" "$ARTIFACT_DIGEST" "$(git rev-parse HEAD)"
