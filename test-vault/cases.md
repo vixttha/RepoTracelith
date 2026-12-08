@@ -232,3 +232,32 @@ Synthetic API responses and disposable Git repositories; no live adopter data or
 | ADVIS-008 | Advice | P0 | Node test | Resume and pending. |
 | ADVIS-009 | Advice | P0 | Node test | Host denial and hostile text. |
 | ADVIS-010 | Advice | P0 | Node test | Deterministic shared projection. |
+
+## Phase III experience
+
+| Case | Area | Priority | Suggested implementation | Expected outcome |
+| --- | --- | --- | --- | --- |
+| UX-001 | Experience | P0 | Node/browser synthetic check | Rich private snapshot contract and revision binding. |
+| UX-002 | Experience | P0 | Node/browser synthetic check | Legacy snapshot compatibility and unsupported formats. |
+| UX-003 | Experience | P0 | Node/browser synthetic check | Overview counts and honest empty/unknown states. |
+| UX-004 | Experience | P0 | Node/browser synthetic check | Repository library filters and resource detail. |
+| UX-005 | Experience | P0 | Node/browser synthetic check | Project membership and unresolved proposals. |
+| UX-006 | Experience | P0 | Node/browser synthetic check | Branch/tag/release and development evidence. |
+| UX-007 | Experience | P0 | Node/browser synthetic check | Timeline and historical inspection. |
+| UX-008 | Experience | P0 | Node/browser synthetic check | Relationship map and equivalent accessible list. |
+| UX-009 | Experience | P0 | Node/browser synthetic check | Priority and evidence-backed advice. |
+| UX-010 | Experience | P0 | Node/browser synthetic check | Hostile input, blocked network and no browser persistence. |
+| UX-011 | Experience | P0 | Node/browser synthetic check | Responsive keyboard and actual viewport checks. |
+| UX-012 | Experience | P0 | Node/browser synthetic check | Shared projection parity and bounded large synthetic portfolio. |
+| SYNCV2-001 | Synchronization | P0 | Node/browser synthetic check | Deterministic scoped refresh selection. |
+| SYNCV2-002 | Synchronization | P0 | Node/browser synthetic check | No scope expansion or source writes. |
+| SYNCV2-003 | Synchronization | P0 | Node/browser synthetic check | Immutable commit indicator reuse and changed-head recollection. |
+| SYNCV2-004 | Synchronization | P0 | Node/browser synthetic check | Complete scan change/absence semantics. |
+| SYNCV2-005 | Synchronization | P0 | Node/browser synthetic check | Partial/denied/rate-limit retention and retry hints. |
+| SYNCV2-006 | Synchronization | P0 | Node/browser synthetic check | Replay and overlapping evidence idempotency. |
+| SYNCV2-007 | Synchronization | P0 | Node/browser synthetic check | V1-to-v2 migration and compatible host readback. |
+| SYNCV2-008 | Synchronization | P0 | Node/browser synthetic check | Canonical-only revision-bound persistence with actual disposable Git. |
+| SYNCV2-009 | Synchronization | P0 | Node/browser synthetic check | Expected-head conflict and stale authority rejection. |
+| SYNCV2-010 | Synchronization | P0 | Node/browser synthetic check | Journal interruption and ambiguous write reconciliation. |
+| SYNCV2-011 | Synchronization | P0 | Node/browser synthetic check | Cross-session exclusion and safe unresolved state. |
+| SYNCV2-012 | Synchronization | P0 | Node/browser synthetic check | End-to-end sync, agent, rich dashboard and previous regression compatibility. |
