@@ -1,0 +1,43 @@
+{
+  "version": "v0.0.0.6",
+  "predecessor": "c6f03ea78236d61c5a3be5a4fa28983212960479",
+  "status": "implementation_candidate",
+  "scope": "WP-06 pure personal agent capability service",
+  "features": {
+    "FEAT-000002": [
+      "CAP-001",
+      "CAP-002",
+      "CAP-003",
+      "CAP-004",
+      "CAP-005",
+      "CAP-006",
+      "CAP-007",
+      "CAP-012",
+      "CAP-016"
+    ],
+    "FEAT-000008": [
+      "CAP-009",
+      "CAP-010",
+      "CAP-011"
+    ],
+    "FEAT-000013": [
+      "CAP-003",
+      "CAP-008",
+      "CAP-013",
+      "CAP-014",
+      "CAP-015"
+    ]
+  },
+  "release_asserted": false,
+  "limits": [
+    "No real host qualification",
+    "No persistence",
+    "No actual LLM integration"
+  ],
+  "tools": {
+    "Provenistem": "75723743b70dc6181aac2f1a7dd2f5c4339965f5",
+    "Lydite-Test-Vault": "5fed15ea52f430058d2b6f84d5ac94777c707b12",
+    "Code-Stack": "00eec16c8965e041efb149178aa290c4d575d6d0",
+    "Veraphify": "f9deb6814843a1fb547bd30cd8a733554ae68e21"
+  }
+}

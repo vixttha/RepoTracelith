@@ -1,0 +1,45 @@
+{
+  "version": "v0.0.0.6",
+  "bnai_reference": "6a8be841910a2b957907dd969f6ff5c6420dafd1",
+  "layers": [
+    1,
+    2,
+    3
+  ],
+  "responsibilities": {
+    "orientation": "openSession reads bound private installation",
+    "identity": "installation ID, repository ID, ref, revision",
+    "authority": "host grant is declared, rechecked per operation",
+    "procedure": "single sequential lane",
+    "lifecycle": "staging only initialized or active",
+    "gates": "validation and pending reconciliation",
+    "binding": "host read and optional source transport",
+    "context": "canonical records and caller-supplied pending receipt"
+  },
+  "hosts": [
+    {
+      "name": "ChatGPT.com",
+      "status": "unqualified",
+      "binding": "host-native authorized reads; optional transport"
+    },
+    {
+      "name": "Codex",
+      "status": "unqualified",
+      "binding": "host-native authorized reads; optional transport"
+    },
+    {
+      "name": "Claude Code",
+      "status": "unqualified",
+      "binding": "host-native authorized reads; optional transport"
+    },
+    {
+      "name": "other",
+      "status": "unqualified",
+      "binding": "host-native authorized reads; optional transport"
+    }
+  ],
+  "mandatory_cli": false,
+  "mandatory_mcp": false,
+  "external_writes": false,
+  "persistence": false
+}
