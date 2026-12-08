@@ -30,6 +30,7 @@ export async function readBoundInstallation(host:Host,target:Target){
   if(!binding(target,r.memory))throw Error("installation mismatch");
   const g=r.grant;
   if(!g||!same(g.target,target)||g.read!==true||typeof g.stage!=="boolean"||typeof g.sourceRead!=="boolean"||typeof g.reference!=="string"||!g.reference.trim()||!Array.isArray(g.scope)||new Set(g.scope).size!==g.scope.length||g.scope.some(x=>!r.memory.scope.repositories.includes(x)))throw Error("host grant denied");
+  if(!same([...g.scope].sort(),[...r.memory.scope.repositories].sort()))throw Error("full private read scope required");
   return {memory:structuredClone(r.memory),revision:r.revision,grant:structuredClone(g)};
 }
 function capabilities(g:Grant,host:Host,lifecycle:string){
