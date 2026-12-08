@@ -1,0 +1,38 @@
+{
+  "version": "v0.0.0.9",
+  "predecessor": "d371087a172bb91f707e75cdd6241f6d558622d9",
+  "status": "implementation_candidate",
+  "scope": "WP-09 private installation plan, host installer, read binding and portable package",
+  "release_asserted": false,
+  "features": {
+    "FEAT-000001": [
+      "PORT-001",
+      "PORT-002",
+      "PORT-003",
+      "PORT-004",
+      "PORT-005",
+      "PORT-006",
+      "PORT-007",
+      "PORT-008",
+      "PORT-009",
+      "PORT-010",
+      "PORT-011",
+      "PORT-012",
+      "PORT-013",
+      "PORT-014",
+      "PORT-015",
+      "PORT-016"
+    ]
+  },
+  "limits": [
+    "No live GitHub installer port or exact CAS write adapter",
+    "No live adopter qualification",
+    "No release license approval"
+  ],
+  "tools": {
+    "Provenistem": "75723743b70dc6181aac2f1a7dd2f5c4339965f5",
+    "Lydite-Test-Vault": "f1f946746da38f43fcc61679b483ddd442c8ce1b",
+    "Code-Stack": "4da516454b69a3938b08a5d480b599c4ba1d174b",
+    "Veraphify": "0e0309b7bcea824cafdca7b6d88731dc5ab22349"
+  }
+}
