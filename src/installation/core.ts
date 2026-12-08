@@ -1,7 +1,9 @@
 import { randomUUID } from "node:crypto";
+import { readFileSync } from "node:fs";
 import { validate } from "../memory/core.ts";
 export const INSTALL_REF="refs/heads/RepoTracelith";
-export const VERSION="v0.0.0.9";
+export const VERSION=readFileSync(new URL("../../VERSION",import.meta.url),"utf8").trim();
+if(!/^v0\.0\.0\.[1-9][0-9]*$/.test(VERSION)&&VERSION!=="v0.0.1")throw Error("invalid product VERSION");
 const rid=/^github\.com:[1-9][0-9]{0,19}$/;
 const sha=/^[0-9a-f]{40}$/;
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
