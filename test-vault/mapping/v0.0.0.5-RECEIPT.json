@@ -1,0 +1,37 @@
+{
+  "source": "c6f03ea78236d61c5a3be5a4fa28983212960479",
+  "run": "https://github.com/vixttha/RepoTracelith/actions/runs/48156082191",
+  "job_id": 147795676014,
+  "outcome": "pass",
+  "catalog": {
+    "cases": 73,
+    "topics": 21
+  },
+  "executed_mapping_cases": [
+    "GRAPH-001",
+    "GRAPH-002",
+    "GRAPH-003",
+    "GRAPH-004",
+    "GRAPH-005",
+    "GRAPH-006",
+    "GRAPH-007",
+    "GRAPH-008",
+    "GRAPH-009",
+    "GRAPH-010",
+    "GRAPH-011",
+    "GRAPH-012",
+    "GRAPH-013",
+    "GRAPH-014",
+    "GRAPH-015"
+  ],
+  "mapping_passed": 15,
+  "discovery_node_passed": 14,
+  "adapter_pilot_passed": 1,
+  "pilot_fixtures": 4,
+  "memory_passed": 14,
+  "planning_passed": 5,
+  "architecture_passed": 8,
+  "product_integration_cases_unexecuted": 15,
+  "environment": "standard public GitHub-hosted Ubuntu / Node 24 / Python 3.12",
+  "limits": "Synthetic pure graph projection and grouping; no actual owner authentication, live account, persisted Git writes, browser rendering, static compiler or complete product acceptance."
+}
