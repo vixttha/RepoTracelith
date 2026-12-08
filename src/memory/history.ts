@@ -46,6 +46,13 @@ export function validateHistory(h:unknown):asserts h is History{
   assert(eq(original.installation,m.legacy.installation)&&eq(original.scope,m.legacy.scope),"legacy authority changed");
   for(const k of keys)assert(eq(original[k],m.legacy[k].slice(0,original[k].length)),"legacy history removed");
   const ids=new Set<string>();let last="";for(const item of m.batches){assert(exact(item,["batch","ingested_at"])&&time(item.ingested_at)&&item.ingested_at>=item.batch.observed_at&&item.ingested_at>=last&&!ids.has(item.batch.id),"invalid history chronology");validateBatch(item.batch,m.legacy.scope.repositories);ids.add(item.batch.id);last=item.ingested_at;}
+  const batches=new Map(m.batches.map(x=>[x.batch.id,x.batch]));
+  for(const o of m.legacy.observations.slice(original.observations.length).filter(o=>o.source.reference.startsWith(bridgePrefix))){
+    const [,batchId,evidenceId]=o.source.reference.split(":");
+    const batch=batches.get(batchId),e=batch?.records.find(x=>x.kind==="repository"&&x.repository===o.subject.id&&locator(batch,x).id===evidenceId);
+    assert(batch&&e,"missing repository bridge evidence");const expected=repositoryBridge(batch,e);
+    assert(eq(o,expected.observation)&&eq(m.legacy.operations.find(x=>x.id===expected.operation.id),expected.operation),"invalid repository evidence bridge");
+  }
 }
 export function readHistory(json:string):History{assert(typeof json==="string"&&Buffer.byteLength(json)<=MAX,"history size limit");const parsed=JSON.parse(json);if(parsed?.schema_version===2){validateHistory(parsed);return structuredClone(parsed);}if(parsed?.installation?.schema_version===1&&parsed.schema_version===undefined)return migrateV1(json);throw Error("unsupported memory schema");}
 export function appendBatch(h:History,b:Batch,expected:string,actual:string,ingested_at:string):History{
@@ -57,6 +64,37 @@ export function appendBatch(h:History,b:Batch,expected:string,actual:string,inge
 export function appendLegacy(h:History,additions:Parameters<typeof append>[1],expected:string,actual:string):History{validateHistory(h);const next={...h,legacy:append(h.legacy,additions,expected,actual)};validateHistory(next);return structuredClone(next);}
 export function legacySnapshot(h:History,revision:string,at:string,age:number){validateHistory(h);project(h.legacy,revision,at,age,"private");return {format:1,classification:"private",source_revision:revision,generated_at:at,max_age_ms:age,memory:structuredClone(h.legacy),limitations:"legacy-only compatibility snapshot; rich evidence omitted"};}
 const locator=(b:Batch,e:Evidence)=>({id:digest([b.id,evidenceKey(e)]),batch_id:b.id,observed_at:b.observed_at,source:e.source,event_at:e.event_at,repository:e.repository});
+const bridgeUUID=(parts:unknown[])=>{const h=digest(parts);return h.slice(0,8)+"-"+h.slice(8,12)+"-5"+h.slice(13,16)+"-8"+h.slice(17,20)+"-"+h.slice(20,32);};
+const bridgePrefix="rt-v2:";
+function repositoryBridge(batch:Batch,e:Evidence){
+  assert(e.kind==="repository"&&batch.coverage.some(c=>c.repository===e.repository&&c.kind==="repository"&&c.status==="complete"),"complete repository evidence required");
+  const loc=locator(batch,e),operation={id:bridgeUUID(["repository-evidence-receipt",batch.id,e.repository]),scope:[e.repository],base_revision:batch.base_revision,at:batch.observed_at,outcome:"complete",errors:[]};
+  const observation={id:bridgeUUID(["repository-evidence-observation",loc.id]),subject:{kind:"repository",id:e.repository},field:"name",value:e.data.name,source:{repository:e.repository,kind:"repository",reference:bridgePrefix+batch.id+":"+loc.id},observed_at:batch.observed_at,scan:operation.id,completeness:"complete",supersedes:[]};
+  return {operation,observation};
+}
+// Only an explicit membership proposal can materialize a compatibility observation.
+// No new provider request, invented scan, or changed original v2 evidence.
+export function resolveMembershipEvidence(h:History,revision:string,repository:string,ids:string[],at:string){
+  validateHistory(h);assert(time(at)&&Array.isArray(ids)&&ids.length>0&&new Set(ids).size===ids.length,"invalid proposal evidence");
+  let next=h;const resolved:string[]=[];
+  for(const id of ids){
+    if(next.legacy.observations.some(o=>o.id===id)){resolved.push(id);continue;}
+    assert(hex64.test(id),"unknown evidence");
+    let found:{batch:Batch;e:Evidence}|undefined;
+    for(const item of h.batches){
+      if(item.ingested_at>at||item.batch.observed_at>at)continue;
+      const e=item.batch.records.find(e=>e.repository===repository&&e.kind==="repository"&&locator(item.batch,e).id===id);
+      if(e){found={batch:item.batch,e};break;}
+    }
+    assert(found,"unrelated or future repository evidence");
+    const {operation,observation}=repositoryBridge(found.batch,found.e),oldOp=next.legacy.operations.find(o=>o.id===operation.id),oldObs=next.legacy.observations.find(o=>o.id===observation.id);
+    assert((!oldOp||eq(oldOp,operation))&&(!oldObs||eq(oldObs,observation)),"repository evidence bridge mismatch");
+    if(!oldObs)next=appendLegacy(next,{operations:oldOp?[]:[operation],observations:[observation]},revision,revision);
+    resolved.push(observation.id);
+  }
+  return {history:next,evidence:resolved};
+}
+
 export function historyView(h:History,revision:string,at:string,age:number,destination:"private"){
   validateHistory(h);assert(destination==="private"&&sha.test(revision)&&time(at)&&Number.isSafeInteger(age)&&age>=0,"invalid private history projection");
   const legacy=project(h.legacy,revision,at,age,"private"),graph=buildMap(h.legacy,revision,at,age,"private");
