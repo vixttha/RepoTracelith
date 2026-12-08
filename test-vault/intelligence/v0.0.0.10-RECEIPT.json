@@ -1,0 +1,33 @@
+{
+  "source": "5df17f7083743fbe2eefdc5a4832610057407919",
+  "run": 48175367673,
+  "job_id": 147863842429,
+  "outcome": "pass",
+  "catalog": {
+    "cases": 167,
+    "topics": 28
+  },
+  "executed_cases": [
+    "INTEL-001",
+    "INTEL-002",
+    "INTEL-003",
+    "INTEL-004",
+    "INTEL-005",
+    "INTEL-006",
+    "INTEL-007",
+    "INTEL-008",
+    "INTEL-009",
+    "INTEL-010"
+  ],
+  "new_passed": 10,
+  "node_passed": 113,
+  "planning_passed": 5,
+  "architecture_passed": 8,
+  "adapter_pilot_passed": 1,
+  "browser_passed": 4,
+  "total_executable_checks": 131,
+  "full_acceptance_cases_unexecuted": 15,
+  "future_phase_ii_cases_unexecuted": 20,
+  "prior_attempts": "Initial pagination fixture failed; corrected and reran.",
+  "limits": "Synthetic fixtures and standard free public Ubuntu runner; no live installation, host qualification or full product acceptance."
+}

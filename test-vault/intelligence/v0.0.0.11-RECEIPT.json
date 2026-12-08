@@ -1,0 +1,33 @@
+{
+  "source": "3778245f7013b025c9f22a654253e46c69fec7b5",
+  "run": 48175619559,
+  "job_id": 147864725794,
+  "outcome": "pass",
+  "catalog": {
+    "cases": 167,
+    "topics": 28
+  },
+  "executed_cases": [
+    "HIST-001",
+    "HIST-002",
+    "HIST-003",
+    "HIST-004",
+    "HIST-005",
+    "HIST-006",
+    "HIST-007",
+    "HIST-008",
+    "HIST-009",
+    "HIST-010"
+  ],
+  "new_passed": 10,
+  "node_passed": 123,
+  "planning_passed": 5,
+  "architecture_passed": 8,
+  "adapter_pilot_passed": 1,
+  "browser_passed": 4,
+  "total_executable_checks": 141,
+  "full_acceptance_cases_unexecuted": 15,
+  "future_phase_ii_cases_unexecuted": 10,
+  "prior_attempts": "First candidate passed.",
+  "limits": "Synthetic fixtures and standard free public Ubuntu runner; no live installation, host qualification or full product acceptance."
+}

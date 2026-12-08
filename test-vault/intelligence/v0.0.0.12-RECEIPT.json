@@ -1,0 +1,33 @@
+{
+  "source": "fadfff3f27271dfc45a5bfa1ddb723c0f8884523",
+  "run": 48176184916,
+  "job_id": 147866692310,
+  "outcome": "pass",
+  "catalog": {
+    "cases": 167,
+    "topics": 28
+  },
+  "executed_cases": [
+    "ADVIS-001",
+    "ADVIS-002",
+    "ADVIS-003",
+    "ADVIS-004",
+    "ADVIS-005",
+    "ADVIS-006",
+    "ADVIS-007",
+    "ADVIS-008",
+    "ADVIS-009",
+    "ADVIS-010"
+  ],
+  "new_passed": 10,
+  "node_passed": 133,
+  "planning_passed": 5,
+  "architecture_passed": 8,
+  "adapter_pilot_passed": 1,
+  "browser_passed": 4,
+  "total_executable_checks": 151,
+  "full_acceptance_cases_unexecuted": 15,
+  "future_phase_ii_cases_unexecuted": 0,
+  "prior_attempts": "First candidate passed; final adds distinct open-work counts, corroboration and safe priority ranking.",
+  "limits": "Synthetic fixtures and standard free public Ubuntu runner; no live installation, host qualification or full product acceptance."
+}
