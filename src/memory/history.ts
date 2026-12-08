@@ -77,7 +77,7 @@ export function historyView(h:History,revision:string,at:string,age:number,desti
       const grouped=new Map<string,string>();let conflict=false;
       for(const e of [...current,...partial]){const k=evidenceKey(e),v=digest(e.data);if(grouped.has(k)&&grouped.get(k)!==v)conflict=true;grouped.set(k,v);}
       const completeSets=selected.map(s=>digest(s.b.records.filter(e=>e.repository===repository&&e.kind===kind)));if(new Set(completeSets).size>1)conflict=true;
-      resources.push({kind,coverage:latest?scans.filter(s=>s.b.observed_at===latest).map(s=>({...s.c,batch_id:s.b.id,observed_at:latest})):[{status:"unknown",error:"not_collected"}],last_complete:clock??null,current,partial,conflict,stale:clock?stale(clock):null});
+      resources.push({kind,coverage:latest?scans.filter(s=>s.b.observed_at===latest).map(s=>({...s.c,batch_id:s.b.id,observed_at:latest})):[{status:"unknown",error:"not_collected"}],last_complete:clock??null,last_complete_receipts:selected.map(s=>({...s.c,batch_id:s.b.id,observed_at:clock})),latest_attempt:latest??null,current,partial,conflict,stale:clock?stale(clock):null});
     }
     const node=repoNodes.get(repository);
     const facts=resources.find(r=>r.kind==="repository").current;
