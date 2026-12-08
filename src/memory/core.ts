@@ -65,7 +65,7 @@ export function validate(input: unknown): asserts input is Memory {
   unique(m.scope.repositories,"scope.repositories");
   const allowed=new Set(m.scope.repositories);
   const repos=index(m.repositories), projects=index(m.projects), obs=index(m.observations), dec=index(m.decisions), ops=index(m.operations);
-  unique(collections.flatMap(c=>m[c].map(r=>r.id)),"record IDs");
+  unique([m.installation.id,...collections.flatMap(c=>m[c].map(r=>r.id))],"record IDs");
   const subject=(e:Obj,p:string)=>{if(!(e.kind==="repository"?repos:projects).has(e.id)) fail(p,"unknown endpoint");};
   const source=(s:Obj,p:string)=>{if(!allowed.has(s.repository)) fail(p,"source outside declared scope");if(s.kind==="commit"&&!sha.test(s.reference))fail(p,"commit locator requires SHA");if(s.kind==="ref")checkRef(s.reference,p);};
   for(const r of m.repositories) if(!allowed.has(r.id))fail("repository","outside declared scope");
@@ -84,6 +84,7 @@ export function validate(input: unknown): asserts input is Memory {
         if(!prior||field(prior)!==field(r)||prior[clock]>=r[clock])fail(p,"invalid supersession");
         if(p==="observations"&&r.completeness==="partial"&&prior!.completeness==="complete")fail(p,"partial cannot supersede complete");
         if(p==="decisions"&&r.status!=="accepted"&&prior!.status==="accepted")fail(p,"proposal cannot supersede owner decision");
+        if(p==="development"&&["unknown","proposed"].includes(r.status)&&["observed","delivered","released"].includes(prior!.status))fail(p,"unverified event cannot supersede evidence");
       }
     }
   };
@@ -125,19 +126,19 @@ export function append(base:unknown, additions:Partial<Pick<Memory,typeof collec
   if(!sha.test(expectedRevision)||expectedRevision!==actualRevision)fail("revision","stale base");
   validate(base);
   if(!isObject(additions))fail("append","plain object required");
-  for(const k of Reflect.ownKeys(additions)){if(typeof k!=="string"||!collections.includes(k as any))fail("append","only record collections");const d=Object.getOwnPropertyDescriptor(additions,k);if(!d||!("value" in d)||!Array.isArray(d.value))fail("append","arrays required");}
+  for(const k of Reflect.ownKeys(additions)){if(typeof k!=="string"||!collections.includes(k as any))fail("append","only record collections");const d=Object.getOwnPropertyDescriptor(additions,k);if(!d||!("value" in d)||!Array.isArray(d.value))fail("append","arrays required");shape(d!.value,(schema.properties as Obj)[k],"append."+k);}
   const next={...base} as Memory;
   for(const c of collections) next[c]=[...base[c],...(additions[c]??[])];
   validate(next);
   return structuredClone(next);
 }
-function current(rows:Obj[],field:(r:Obj)=>string,clock:string,asOf:string,maxAgeMs:number){
+function current(rows:Obj[],field:(r:Obj)=>string,clock:string,asOf:string,maxAgeMs:number,value:(r:Obj)=>any=(r)=>own(r,"value")?r.value:r.status){
   const visible=rows.filter(r=>r[clock]<=asOf);
   const replaced=new Set(visible.flatMap(r=>r.supersedes));
   const groups=new Map<string,Obj[]>();
   for(const r of visible.filter(r=>!replaced.has(r.id))){const k=field(r);groups.set(k,[...(groups.get(k)??[]),r]);}
   return [...groups.entries()].sort(([a],[b])=>order(a,b)).map(([k,rs])=>{
-    const values=rs.map(r=>r.value??r.status);
+    const values=rs.map(value);
     return {key:k,conflict:values.some(v=>!eq(v,values[0])),records:rs.sort((a,b)=>order(a.id,b.id)).map(r=>({...r,stale:Date.parse(asOf)-Date.parse(r[clock])>maxAgeMs}))};
   });
 }
@@ -150,6 +151,8 @@ export function project(input:unknown, sourceRevision:string, asOf:string, maxAg
   const m=input;
   const sorted=(a:Obj[])=>[...a].sort((x,y)=>order(x.id,y.id));
   const accepted=m.decisions.filter(r=>r.status==="accepted");
-  const output={schema_version:1,classification:"private",installation_id:m.installation.id,source_revision:sourceRevision,generated_at:asOf,coverage:sorted(m.operations.filter(r=>r.at<=asOf)),repositories:sorted(m.repositories),projects:sorted(m.projects),relationships:sorted(m.relationships),observed:current(m.observations,r=>key(r.subject)+":"+r.field,"observed_at",asOf,maxAgeMs),owner:current(accepted,r=>key(r.subject)+":"+r.field,"at",asOf,maxAgeMs),proposals:sorted(m.decisions.filter(r=>r.status==="proposed"&&r.at<=asOf)),development:current(m.development,r=>key(r.subject)+":"+r.kind,"at",asOf,maxAgeMs)};
+  const owner=current(accepted,r=>key(r.subject)+":"+r.field,"at",asOf,maxAgeMs);
+  const ownerCurrent=new Set(owner.flatMap(g=>g.records.map(r=>r.id)));
+  const output={schema_version:1,classification:"private",installation_id:m.installation.id,source_revision:sourceRevision,generated_at:asOf,coverage:sorted(m.operations.filter(r=>r.at<=asOf)),repositories:sorted(m.repositories),projects:sorted(m.projects),relationships:sorted(m.relationships).map(r=>({...r,confirmation_current:r.status==="owner_confirmed"?ownerCurrent.has(r.decision):null})),observed:current(m.observations,r=>key(r.subject)+":"+r.field,"observed_at",asOf,maxAgeMs),owner,proposals:sorted(m.decisions.filter(r=>r.status==="proposed"&&r.at<=asOf)),development:current(m.development,r=>key(r.subject)+":"+r.kind,"at",asOf,maxAgeMs,r=>({status:r.status,version:r.version??null,commit:r.commit??null,ref:r.ref??null,source:r.source??null}))};
   return structuredClone(canon(output));
 }
