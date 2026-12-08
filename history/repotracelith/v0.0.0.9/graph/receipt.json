@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "template_version": "v0.0.8",
+  "repository": "vixttha/RepoTracelith",
+  "source_commit": "c9e1f89b46ca36858eb8df9527261ec56996419c",
+  "pull_request": null,
+  "scope": "feature-evidence",
+  "graphify_version": "0.9.109",
+  "graph_sha256": "944b7c070186d94a5051aea86d4350921203fdaa9350d0fa74fb6eb04181ae6d",
+  "nodes": 15,
+  "edges": 19,
+  "feature_links": {
+    "feature:installation": {
+      "documented_in": 1,
+      "changed_in": 1,
+      "tested_by": 1,
+      "implemented_in": 2
+    }
+  },
+  "source_files": [
+    ".github/workflows/installation.yml",
+    "installation/README.md",
+    "installation/coverage.json",
+    "src/installation/core.ts",
+    "src/installation/github.ts",
+    "src/installation/journal.ts",
+    "tests/installation.test.ts",
+    "tools/package-installation.mjs"
+  ],
+  "source_sha256": {
+    ".github/workflows/installation.yml": "5f518c43a05ed376e57ddfd552ef4cda43629c508c95897d0f545becde049c17",
+    "installation/README.md": "c651b38afa1e3ab64cb8ac0e3c7532e4598468431831fcfb11d873679423e1d2",
+    "installation/coverage.json": "8188498b071e1c949b1d2b1affc46ca1f38a34a7dec45e07c98ba99fe55ac50c",
+    "src/installation/core.ts": "c5a828e5a765918b01eae0b40c5dbdd24a3d4b682e062ff5617f24bc587f5ea3",
+    "src/installation/github.ts": "5d066ffbf999b77276cbfaa38cbde8df78328f3488e4f458d23d9d1bfaefdf53",
+    "src/installation/journal.ts": "e7571b6cced81f37e677dbeb460379af696e49b9d59bff96f74251e753188220",
+    "tests/installation.test.ts": "c66703b384b4b714840b09a399ed7fac85c391d0abe7d0bb5d445b635d288520",
+    "tools/package-installation.mjs": "3d646f29be66daa9bc665e9bd30746012a529f57402b889da47037a43ce26fb6"
+  },
+  "mcp_verified": true
+}
