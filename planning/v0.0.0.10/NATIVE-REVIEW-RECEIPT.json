@@ -1,0 +1,22 @@
+{
+  "source": "5df17f7083743fbe2eefdc5a4832610057407919",
+  "run": 48175367673,
+  "job_id": 147863842429,
+  "result": "pass",
+  "recommendations": 21,
+  "tracked_entries": 66,
+  "evidence_paths_bound": 16,
+  "runtime_validated": false,
+  "artifact": {
+    "id": 16224316763,
+    "sha256": "081d887d9949465ecf987f82326dda97893889153fcbf673ac097f7fa9d04039",
+    "download_hash_verified": true,
+    "original_zip_retained_in_git": false
+  },
+  "outputs_sha256": {
+    "REPORT.md": "fd93f3361ad0e6b9f41eeb8997b23a97fe98f22b09095f1b795b3cb433fc65ed",
+    "code-stack.json": "69c985e6cb64cc57cf8607903353c4f04894b8c3ccb433b83d16bb137ea1b249",
+    "receipt.json": "cac40ec7be708f3080a1333c9e2eddd19b23cb25dea5f6f9ef05b8be1ea0336e"
+  },
+  "decision": "Retain provisional TypeScript/Node and dependency-free viewer; no owner stack approval."
+}
