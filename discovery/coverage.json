@@ -1,0 +1,36 @@
+{
+  "version": "v0.0.0.4",
+  "predecessor": "6ca70b9bc4d015275d38ddb1ae097aacd93ac797",
+  "status": "implementation_candidate",
+  "scope": "WP-04 scoped discovery and refresh staging",
+  "release_asserted": false,
+  "owner_stack_approved": false,
+  "features": {
+    "FEAT-000003": [
+      "DISC-001",
+      "DISC-002",
+      "DISC-003",
+      "DISC-007",
+      "DISC-008",
+      "DISC-014"
+    ],
+    "FEAT-000011": [
+      "DISC-004",
+      "DISC-005",
+      "DISC-006",
+      "DISC-010",
+      "DISC-011"
+    ]
+  },
+  "limits": [
+    "No real GitHub auth",
+    "No persistent writes or atomic CAS",
+    "No full product acceptance"
+  ],
+  "tools": {
+    "Provenistem": "75723743b70dc6181aac2f1a7dd2f5c4339965f5",
+    "Lydite-Test-Vault": "4eaa43f7cbee80396d9aeb460519ed802048586a",
+    "Code-Stack": "2d2e9245f7e65299c595b3b914b016193cb00092",
+    "Veraphify": "118fc25ba044b11c812cc23005e95239b7d44ab6"
+  }
+}

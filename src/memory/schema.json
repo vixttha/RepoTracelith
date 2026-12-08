@@ -655,6 +655,56 @@
             "minLength": 1,
             "maxLength": 300,
             "pattern": "^[0-9a-f]{40}$"
+          },
+          "coverage": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "pages",
+              "seen",
+              "unknown",
+              "enumeration_complete",
+              "content_inspected"
+            ],
+            "properties": {
+              "pages": {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]{0,2})$"
+              },
+              "seen": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 300,
+                  "pattern": "^github\\.com:[1-9][0-9]{0,19}$"
+                },
+                "maxItems": 10000
+              },
+              "unknown": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 300,
+                  "pattern": "^github\\.com:[1-9][0-9]{0,19}$"
+                },
+                "maxItems": 10000
+              },
+              "enumeration_complete": {
+                "enum": [
+                  true,
+                  false
+                ]
+              },
+              "content_inspected": {
+                "const": false
+              },
+              "retry_after_seconds": {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]{0,9})$"
+              }
+            }
           }
         },
         "required": [

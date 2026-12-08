@@ -72,6 +72,13 @@ export function validate(input: unknown): asserts input is Memory {
   for(const op of m.operations){
     checkTime(op.at,"operation.at");unique(op.scope,"operation.scope");
     if(op.scope.some((x:string)=>!allowed.has(x)))fail("operation.scope","outside declared scope");
+    if(op.coverage){
+      const c=op.coverage;
+      unique(c.seen,"coverage.seen");unique(c.unknown,"coverage.unknown");
+      if(Number(c.pages)>100||c.seen.some((x:string)=>!op.scope.includes(x))||c.unknown.some((x:string)=>!op.scope.includes(x)||c.seen.includes(x))||c.seen.length+c.unknown.length!==op.scope.length)fail("coverage","invalid partition");
+      if(op.outcome==="complete"&&(!c.enumeration_complete||c.unknown.length))fail("coverage","incomplete scope");
+      if(["denied","error"].includes(op.outcome)&&c.seen.length)fail("coverage","failed receipt has observations");
+    }
     if(op.outcome==="complete"&&op.errors.length)fail("operation","complete with errors");
     if(op.outcome!=="complete"&&!op.errors.length)fail("operation","incomplete without error");
   }
@@ -91,7 +98,7 @@ export function validate(input: unknown): asserts input is Memory {
   for(const o of m.observations){
     subject(o.subject,"observation.subject");source(o.source,"observation.source");
     const op=ops.get(o.scan);if(!op||!["complete","partial"].includes(op.outcome)||!op.scope.includes(o.source.repository)||op.at<o.observed_at||o.completeness!==op.outcome)fail("observation.scan","inconsistent scan");
-    if(o.subject.kind==="repository"&&(o.source.repository!==o.subject.id||!op!.scope.includes(o.subject.id)))fail("observation.subject","not in scan scope");
+    if(o.subject.kind==="repository"&&(o.source.repository!==o.subject.id||!op!.scope.includes(o.subject.id)||(op!.coverage&&!op!.coverage.seen.includes(o.subject.id))))fail("observation.subject","not in scan scope");
     if(o.field==="archived"&&o.value!==null&&typeof o.value!=="boolean")fail("observation.value","archived requires boolean");
     if(o.field!=="archived"&&o.value!==null&&typeof o.value!=="string")fail("observation.value","requires text");
     if(o.field==="visibility"&&o.value!==null&&!["public","private","internal"].includes(o.value))fail("observation.value","invalid visibility");
