@@ -1,0 +1,32 @@
+{
+  "checkpoint": "4f3a6216447fe88b0c2214ce7df0ddb1eba055e3",
+  "run": "https://github.com/vixttha/RepoTracelith/actions/runs/48142345612",
+  "job_id": 147747107489,
+  "result": "pass",
+  "source_commit": "3048879af05dcbbf56fe90d01fd5399abdd4bce4",
+  "template_commit": "b367030d6a693190f34826c1ab394ec8606a4931",
+  "template_version": "v0.0.3",
+  "tracked_entries": 1,
+  "recommendations": 18,
+  "runtime_validated": false,
+  "evidence_paths_bound": 0,
+  "external_links_fetched": 0,
+  "outputs_sha256": {
+    "REPORT.md": "5f9e6fa20736bb684a842fbfd7e401ea0382b9ae38f01ecaf523cd1d7051d85f",
+    "code-stack.json": "c46038c9da1a354d7616d6176553188c77c4dca3c61bf3ba61fd02d58fc4bcd3",
+    "receipt.json": "157d183d2f7f63d9d63b1bb433220d373d47de3be2598361400bf0132e70a5fa"
+  },
+  "artifact": {
+    "id": 16207825250,
+    "sha256": "a5eb15d9dfa877d3a457563708464e4dfa6a9f3e3f0c5768f160fe41e9a62b49",
+    "expires": "2027-03-08T19:27:56Z",
+    "retention": "All three extracted native files are byte-identical by SHA-256 to the previous Git-retained v0.0.0.1 ZIP; new transport ZIP differs. Reuse the durable exact native files from that ZIP."
+  },
+  "retained_native_files": {
+    "ref": "6192fe2fff8740666dd42f2c906f460bf9adb278",
+    "path": "planning/v0.0.0.1/native-code-stack-report.zip",
+    "blob": "b51f3b55a64929c830dc8d1405e0d06d44945f01"
+  },
+  "decision": "Provisional TypeScript adapter versus native Python candidate; owner approval and synthetic pilot pending. This rerun is of README-only main and original goal input, not a new runtime comparison.",
+  "owner_approved": false
+}
