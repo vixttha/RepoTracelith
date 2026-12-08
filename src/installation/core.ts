@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { validate } from "../memory/core.ts";
+import { migrateV1 } from "../memory/history.ts";
 export const INSTALL_REF="refs/heads/RepoTracelith";
 export const VERSION=readFileSync(new URL("../../VERSION",import.meta.url),"utf8").trim();
 if(!/^v0\.0\.0\.[1-9][0-9]*$/.test(VERSION)&&VERSION!=="v0.0.1")throw Error("invalid product VERSION");
@@ -19,13 +20,14 @@ export type InstallPort={
 };
 const canon=(x:any):any=>Array.isArray(x)?x.map(canon):x&&typeof x==="object"?Object.fromEntries(Object.keys(x).sort().map(k=>[k,canon(x[k])])):x;
 const same=(a:unknown,b:unknown)=>JSON.stringify(canon(a))===JSON.stringify(canon(b));
-export function initialMemory(input:{repository:string;sourceRepository:string;sourceCommit:string;scope:string[];approvalReference:string;installationId?:string}){
+export function initialMemory(input:{repository:string;sourceRepository:string;sourceCommit:string;scope:string[];approvalReference:string;installationId?:string;schemaVersion?:1|2}){
   const x=structuredClone(input);
   if(!rid.test(x.repository)||!rid.test(x.sourceRepository)||x.repository===x.sourceRepository||!sha.test(x.sourceCommit)||!Array.isArray(x.scope)||x.scope.length>10000||x.scope.some(s=>!rid.test(s)||s===x.repository)||new Set(x.scope).size!==x.scope.length||typeof x.approvalReference!=="string"||!x.approvalReference.trim())throw Error("invalid installation plan");
+  if(x.schemaVersion!==undefined&&x.schemaVersion!==1&&x.schemaVersion!==2)throw Error("unsupported initial memory schema");
   const id=x.installationId??randomUUID();if(!uuid.test(id))throw Error("invalid installation identity");
   const memory={installation:{id,repository:x.repository,ref:INSTALL_REF,source_commit:x.sourceCommit,product_version:VERSION,schema_version:1,visibility:"private",lifecycle:"initialized"},scope:{repositories:[...x.scope].sort(),authority_reference:x.approvalReference},repositories:[],projects:[],relationships:[],observations:[],decisions:[],development:[],operations:[]};
   validate(memory);
-  return {target:{installationId:id,repository:x.repository,ref:INSTALL_REF},source_repository:x.sourceRepository,memory};
+  return {target:{installationId:id,repository:x.repository,ref:INSTALL_REF},source_repository:x.sourceRepository,memory:x.schemaVersion===2?migrateV1(JSON.stringify(memory)):memory};
 }
 export async function initializePrivate(port:InstallPort,input:Parameters<typeof initialMemory>[0]){
   const x=structuredClone(input),plan=initialMemory(x),target=plan.target;
