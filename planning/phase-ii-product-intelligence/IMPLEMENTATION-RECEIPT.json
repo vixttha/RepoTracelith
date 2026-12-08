@@ -1,0 +1,55 @@
+{
+  "phase": "II",
+  "baseline": "c9e1f89b46ca36858eb8df9527261ec56996419c",
+  "plan": "f267da51362053701a9bc7eb1fefb6d16e0fa124",
+  "implementation": "scoped_pass",
+  "release_asserted": false,
+  "installations": 0,
+  "owner_stack_approved": false,
+  "checkpoints": [
+    {
+      "version": "v0.0.0.10",
+      "commit": "5df17f7083743fbe2eefdc5a4832610057407919",
+      "run": 48175367673,
+      "scope": "Scoped metadata, branch/tag/release, issue/PR and pinned tree/blob indicators; per-resource coverage; rate-limit and bounded read handling.",
+      "limits": "Conservative metadata-first collection; provider-reported tag commits not independently peeled; no deep code analysis or live API qualification.",
+      "checks_passed": 131,
+      "new_cases_passed": 10,
+      "case_prefix": "INTEL",
+      "status": "verified_scoped"
+    },
+    {
+      "version": "v0.0.0.11",
+      "commit": "3778245f7013b025c9f22a654253e46c69fec7b5",
+      "run": 48175619559,
+      "scope": "Explicit v2 history envelope, original v1 bytes, typed evidence append and replay, time-aware profiles/timelines, graph/legacy projection and dependency suggestions.",
+      "limits": "Legacy identities lack creation time; v2 direct reading/persistence through previous GitHub adapter and dashboard unsupported; search limited to aliases/IDs; no independently confirmed dependency inference.",
+      "checks_passed": 141,
+      "new_cases_passed": 10,
+      "case_prefix": "HIST",
+      "status": "verified_scoped"
+    },
+    {
+      "version": "v0.0.0.12",
+      "commit": "fadfff3f27271dfc45a5bfa1ddb723c0f8884523",
+      "run": 48176184916,
+      "scope": "Seven structured query modes, evidence-linked advice, owner priorities, pending-state recovery, bounded read-only host binding, deduplicated overlapping work observations.",
+      "limits": "No actual LLM integration, real host authentication or live qualification; explicit blocker declarations absent; no automatic assignments or writes; new intelligence not rendered in old dashboard.",
+      "checks_passed": 151,
+      "new_cases_passed": 10,
+      "case_prefix": "ADVIS",
+      "status": "verified_scoped"
+    }
+  ],
+  "full_acceptance_cases_unexecuted": 15,
+  "evidence": {
+    "code_stack": "281c8e00b910cf347d4498cf6be23f471d7b873a",
+    "lydite": "0a0af99487698c9bac760142b9a35931f9266887",
+    "veraphify": "f53a4798c260beb3e3b75cebc2e125b1a6dc029a",
+    "original_code_stack_zips_committed": false,
+    "native_veraphify_files_exact": 18,
+    "archived_source_blobs_verified": 13
+  },
+  "next": "v0.0.0.13 Dashboard Design and Functionality",
+  "no_adoption_before_v0_0_1": true
+}
