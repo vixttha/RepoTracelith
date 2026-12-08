@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "template_version": "v0.0.8",
+  "repository": "vixttha/RepoTracelith",
+  "source_commit": "4f3a6216447fe88b0c2214ce7df0ddb1eba055e3",
+  "pull_request": null,
+  "scope": "feature-evidence",
+  "graphify_version": "0.9.109",
+  "graph_sha256": "4d24bdd7fc25cb16acfb9d3ce924d6ff2efb4e8428b2e046cbc2615fa85c33e7",
+  "nodes": 10,
+  "edges": 13,
+  "feature_links": {
+    "feature:architecture-baseline": {
+      "documented_in": 1,
+      "changed_in": 1,
+      "tested_by": 1,
+      "implemented_in": 1
+    }
+  },
+  "source_files": [
+    ".github/workflows/architecture.yml",
+    "architecture/ARCHITECTURE.md",
+    "architecture/contract.json",
+    "architecture/traceability.json"
+  ],
+  "source_sha256": {
+    ".github/workflows/architecture.yml": "4b3c574fc95aa42f2da98aebb86f786e548f8b0ba15ffaa11d8b025c191a3abe",
+    "architecture/ARCHITECTURE.md": "254715665a78ff18a48f3b34fc0059990d7eb8c269956982a6978f49e0160442",
+    "architecture/contract.json": "491b8e5a1f380f560ac0bfe0cfbcac2c35605c1c34cae32275f6539547bf4d58",
+    "architecture/traceability.json": "19874e54a4f539eb5f906b0aaa7ea4bae2434a5b5607341a70a513e0e618c692"
+  },
+  "mcp_verified": true
+}
