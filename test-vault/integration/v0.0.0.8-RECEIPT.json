@@ -1,0 +1,63 @@
+{
+  "source": "d371087a172bb91f707e75cdd6241f6d558622d9",
+  "run": "https://github.com/vixttha/RepoTracelith/actions/runs/48169782794",
+  "job_id": 147844310261,
+  "outcome": "pass",
+  "catalog": {
+    "cases": 121,
+    "topics": 24
+  },
+  "executed_integration_cases": [
+    "INT-001",
+    "INT-002",
+    "INT-003",
+    "INT-004",
+    "INT-005",
+    "INT-006",
+    "INT-007",
+    "INT-008",
+    "INT-009",
+    "INT-010",
+    "INT-011",
+    "INT-012",
+    "INT-013",
+    "INT-014",
+    "INT-015",
+    "INT-016"
+  ],
+  "integration_passed": 16,
+  "prior_checks_passed": 89,
+  "node_total": 87,
+  "planning_passed": 5,
+  "architecture_passed": 8,
+  "adapter_pilot_passed": 1,
+  "browser_passed": 4,
+  "browser_actual_widths": [
+    1280,
+    500
+  ],
+  "total_executable_checks": 105,
+  "product_integration_cases_unexecuted": 15,
+  "environment": "standard public GitHub-hosted Ubuntu / Node 24 / Python 3.12 / installed Chromium / disposable local SHA-1 Git repositories",
+  "superseded_runs": [
+    {
+      "id": 48169464355,
+      "source": "c16256c6c035fef5d60cffe8fb4ff4675af53404",
+      "outcome": "failure",
+      "reason": "native source anchor whitespace; tests passed"
+    },
+    {
+      "id": 48169597206,
+      "source": "538f47742cdad73fd0fa8528c16cff28113736a3",
+      "outcome": "failure",
+      "reason": "test fixture did not implement exclusive lock; native anchor whitespace"
+    },
+    {
+      "id": 48169692527,
+      "source": "708baed99b5ed5d20636affbce90fe8e8841edf5",
+      "outcome": "failure",
+      "reason": "test fixture still missing exclusive lock, corrected in final candidate"
+    }
+  ],
+  "limits": "Real disposable Git commits and CAS; synthetic grant, read/transport, in-memory journal and lock; no live GitHub adapter, durable adopter journal, real host authorization, static compiler, cross-browser qualification or full product acceptance."
+}
