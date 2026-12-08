@@ -1,0 +1,24 @@
+{
+  "goals": [
+    {
+      "component": "core",
+      "role": "javascript",
+      "need": "Shared deterministic portfolio validation, relationships, projections and redacted outputs for dashboard and agent interfaces."
+    },
+    {
+      "component": "dashboard",
+      "role": "browser",
+      "need": "Searchable private portfolio dashboard with accessible graph and list views; shared typed record contracts."
+    },
+    {
+      "component": "github",
+      "role": "service",
+      "need": "Authorized GitHub REST adapter; paginated discovery, explicit partial results and safe revision-bound writes only when authorized."
+    },
+    {
+      "component": "tools",
+      "role": "cli",
+      "need": "Optional portable batch verification and export; do not require a custom CLI for ChatGPT connector-only use."
+    }
+  ]
+}
