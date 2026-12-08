@@ -1,0 +1,39 @@
+{
+  "source": "07fbd79c14d5074d6d102eccc735c63eaead1c9e",
+  "run": "https://github.com/vixttha/RepoTracelith/actions/runs/48158207768",
+  "job_id": 147803281470,
+  "outcome": "pass",
+  "catalog": {
+    "cases": 89,
+    "topics": 22
+  },
+  "executed_agent_cases": [
+    "CAP-001",
+    "CAP-002",
+    "CAP-003",
+    "CAP-004",
+    "CAP-005",
+    "CAP-006",
+    "CAP-007",
+    "CAP-008",
+    "CAP-009",
+    "CAP-010",
+    "CAP-011",
+    "CAP-012",
+    "CAP-013",
+    "CAP-014",
+    "CAP-015",
+    "CAP-016"
+  ],
+  "agent_passed": 16,
+  "mapping_passed": 15,
+  "discovery_node_passed": 14,
+  "adapter_pilot_passed": 1,
+  "pilot_fixtures": 4,
+  "memory_passed": 14,
+  "planning_passed": 5,
+  "architecture_passed": 8,
+  "product_integration_cases_unexecuted": 15,
+  "environment": "standard public GitHub-hosted Ubuntu / Node 24 / Python 3.12",
+  "limits": "Synthetic host bindings, no actual owner authentication, real host qualification, persistent Git writes, actual LLM integration, static compiler or full product acceptance."
+}
