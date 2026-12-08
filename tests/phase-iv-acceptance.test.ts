@@ -32,7 +32,7 @@ test("INSTALL-001 independent genesis and distribution isolation",async()=>{
   const m=p.memory.legacy.installation,input={repository:p.target.repository,sourceRepository:"github.com:888",sourceCommit:m.source_commit,scope:p.memory.legacy.scope.repositories,approvalReference:"synthetic",installationId:m.id,schemaVersion:2};
   const result=await api.initializePrivate(port,input);assert.equal(result.status,"installed");assert.equal(git(["rev-parse","refs/heads/main"]),main);assert.deepEqual((await port.inspect(p.target.repository,result.revision)).memory,p.memory);await assert.rejects(api.initializePrivate(port,input));
  }
- assert.equal(JSON.parse(read("PACKAGE.json")).adopter_data,false);assert.ok(!existsSync(join(root,"state")));
+ assert.equal(JSON.parse(read("package-manifest.json")).adopter_data,false);assert.ok(!existsSync(join(root,"state")));
 });
 run("AGENT-001 fresh read, single lane and recovery",async(f,a)=>{
  const first=await a.query(query("overview"));const b=await api.openPortfolio(f.host,target);assert.deepEqual(await b.query(query("overview")),first);
@@ -83,7 +83,7 @@ run("MEMORY-001 append-only history and private export",async(f,a)=>{
  const original=(await f.host.read(target)).memory_json;
  assert.equal((await a.metadata(f.root,"synthetic",{kind:"create_project",id:id(96),title:"History"})).status,"committed");
  const h=f.readMemory(f.head());assert.equal(h.origin.v1_json,original);assert.equal(api.readHistory(JSON.stringify(h)).legacy.projects.length,2);
- await assert.rejects(a.richSnapshot(t3,0,"public"));assert.equal(JSON.parse(read("PACKAGE.json")).adopter_data,false);
+ await assert.rejects(a.richSnapshot(t3,0,"public"));assert.equal(JSON.parse(read("package-manifest.json")).adopter_data,false);
 });
 run("UI-001 shared revision, private acquisition and invalid snapshot",async(f,a)=>{
  const p=await a.query(query("overview")),s=await a.richSnapshot(later,0,"private"),v=await api.parseRich(s.json,hash);
@@ -107,7 +107,7 @@ run("PORTABILITY-001 synthetic contract only; live witness deferred",async(f,a)=
  await assert.rejects(b.metadata(f.root,"synthetic",{kind:"create_project",id:id(97),title:"Not authorized"}));assert.match(read("docs/PRODUCT.md"),/connector-only host/i);
 });
 test("EVIDENCE-001 candidate status boundary",()=>{
- const p=JSON.parse(read("PACKAGE.json"));assert.equal(p.source_commit,source);assert.equal(p.status,"development_candidate_not_release");assert.equal(p.distribution_authorized,false);for(const f of [...p.files,...p.generated])assert.equal(hash(readFileSync(join(root,f.path))),f.sha256);
+ const p=JSON.parse(read("package-manifest.json"));assert.equal(p.source_commit,source);assert.equal(p.status,"development_candidate_not_release");assert.equal(p.distribution_authorized,false);for(const f of [...p.files,...p.generated])assert.equal(hash(readFileSync(join(root,f.path))),f.sha256);
 });
 test("STACK-001 alternatives and owner decision separation",()=>{
  const s=read("docs/STACK.md");assert.match(s,/TypeScript/);assert.match(s,/Python-led/);assert.match(s,/owner selection unrecorded/);assert.match(s,/nodejs.org/);assert.match(s,/docs.python.org/);assert.match(s,/Untested assumptions/);
