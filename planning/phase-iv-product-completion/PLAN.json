@@ -1,0 +1,503 @@
+{
+  "phase": "IV",
+  "title": "Product Completion",
+  "revision": 1,
+  "status": "design_proposed",
+  "baseline": {
+    "version": "v0.0.0.14",
+    "commit": "88ceb134947d5e2e83fe61ea1d55a078b25d99c8",
+    "run": 48180406375,
+    "provenistem": "574be9aca830e4b3970dc29f21b12cd8a7679949",
+    "lydite": "88b119741369aed1e8059819f3c89c7fa4479600",
+    "checks": 175,
+    "catalog": 191,
+    "features": 15,
+    "criteria": 42,
+    "outstanding_cases": 15
+  },
+  "implementation_authorized": false,
+  "release_asserted": false,
+  "main_merge_authorized": false,
+  "license_approved": false,
+  "owner_stack_approved": false,
+  "boundaries": {
+    "no_adopter_installation_before_v0_0_1": true,
+    "synthetic_only": true,
+    "public_runners_only": true,
+    "no_external_repository_mutation": true,
+    "no_new_feature_identities": true,
+    "no_advanced_qualification": true,
+    "no_meta_prompt": true,
+    "bnai_layers": [
+      1,
+      2,
+      3
+    ],
+    "lane": [
+      "Head",
+      "Worker",
+      "Validate",
+      "Internal Auditor",
+      "Head"
+    ]
+  },
+  "packages": [
+    {
+      "id": "WP-15",
+      "version": "v0.0.0.15",
+      "title": "Product Simplification & Hardening",
+      "depends_on": [
+        "WP-14"
+      ],
+      "features": [
+        "FEAT-000001",
+        "FEAT-000002",
+        "FEAT-000003",
+        "FEAT-000004",
+        "FEAT-000005",
+        "FEAT-000006",
+        "FEAT-000007",
+        "FEAT-000008",
+        "FEAT-000009",
+        "FEAT-000010",
+        "FEAT-000011",
+        "FEAT-000012",
+        "FEAT-000013",
+        "FEAT-000014"
+      ],
+      "checks": [
+        {
+          "id": "HARD-001",
+          "description": "Unified v2 session/query and explicit legacy fallbacks; full read scope",
+          "status": "proposed_not_executed"
+        },
+        {
+          "id": "HARD-002",
+          "description": "Authorized project grouping, membership, lifecycle and priority preserve history",
+          "status": "proposed_not_executed"
+        },
+        {
+          "id": "HARD-003",
+          "description": "Stable repository registration and alias history without scope expansion",
+          "status": "proposed_not_executed"
+        },
+        {
+          "id": "HARD-004",
+          "description": "Development/version and blocker evidence; reconcile issue #2 contradictory advice",
+          "status": "proposed_not_executed"
+        },
+        {
+          "id": "HARD-005",
+          "description": "Exact migration and installer version contract; no implicit upgrades",
+          "status": "proposed_not_executed"
+        },
+        {
+          "id": "HARD-006",
+          "description": "Canonical delta, journal recovery, stale authority and malformed input",
+          "status": "proposed_not_executed"
+        },
+        {
+          "id": "HARD-007",
+          "description": "Immutable reuse integrity, coverage and collection budget edge cases",
+          "status": "proposed_not_executed"
+        },
+        {
+          "id": "HARD-008",
+          "description": "Rich snapshot identifiers/references, bounded data and stale replacement",
+          "status": "proposed_not_executed"
+        },
+        {
+          "id": "HARD-009",
+          "description": "Hostile source text, synthetic secrets and privacy boundary",
+          "status": "proposed_not_executed"
+        },
+        {
+          "id": "HARD-010",
+          "description": "Measure synthetic portfolio capacity against 1 MiB transport and 8 MiB memory/export caps",
+          "status": "proposed_not_executed"
+        },
+        {
+          "id": "HARD-011",
+          "description": "Deterministic indexing/query optimization with semantic parity",
+          "status": "proposed_not_executed"
+        },
+        {
+          "id": "HARD-012",
+          "description": "Reconcile redundant paths and previous test inventory without dropping behavior",
+          "status": "proposed_not_executed"
+        }
+      ]
+    },
+    {
+      "id": "WP-16",
+      "version": "v0.0.0.16",
+      "title": "Packaging, Licensing & Documentation",
+      "depends_on": [
+        "WP-15"
+      ],
+      "features": [
+        "FEAT-000001",
+        "FEAT-000002",
+        "FEAT-000010",
+        "FEAT-000012",
+        "FEAT-000013",
+        "FEAT-000014",
+        "FEAT-000015"
+      ],
+      "checks": [
+        {
+          "id": "PACK-001",
+          "description": "Version authority across VERSION, package, manifest and installer",
+          "status": "proposed_not_executed"
+        },
+        {
+          "id": "PACK-002",
+          "description": "Pinned source inventory/import closure and usable packaged scripts",
+          "status": "proposed_not_executed"
+        },
+        {
+          "id": "PACK-003",
+          "description": "License, provenance and notices; block unapproved distribution",
+          "status": "proposed_not_executed"
+        },
+        {
+          "id": "PACK-004",
+          "description": "Reproducible extracted package, standalone HTML and checksums",
+          "status": "proposed_not_executed"
+        },
+        {
+          "id": "PACK-005",
+          "description": "No private records, credentials, journals, archives or undeclared dependencies",
+          "status": "proposed_not_executed"
+        },
+        {
+          "id": "PACK-006",
+          "description": "Professional README, supported-host quickstart and recovery documentation",
+          "status": "proposed_not_executed"
+        },
+        {
+          "id": "PACK-007",
+          "description": "Clean-room synthetic package smoke without source checkout or mandatory CLI/MCP",
+          "status": "proposed_not_executed"
+        },
+        {
+          "id": "PACK-008",
+          "description": "Release candidate manifest, limitations and owner approval separation",
+          "status": "proposed_not_executed"
+        }
+      ]
+    },
+    {
+      "id": "WP-17",
+      "version": "v0.0.0.17",
+      "title": "Full Product Acceptance",
+      "depends_on": [
+        "WP-16"
+      ],
+      "features": [
+        "FEAT-000001",
+        "FEAT-000002",
+        "FEAT-000003",
+        "FEAT-000004",
+        "FEAT-000005",
+        "FEAT-000006",
+        "FEAT-000007",
+        "FEAT-000008",
+        "FEAT-000009",
+        "FEAT-000010",
+        "FEAT-000011",
+        "FEAT-000012",
+        "FEAT-000013",
+        "FEAT-000014",
+        "FEAT-000015"
+      ],
+      "checks": [
+        {
+          "id": "INSTALL-001",
+          "status": "existing_unexecuted",
+          "criteria": [
+            {
+              "feature": "FEAT-000001",
+              "number": 1
+            },
+            {
+              "feature": "FEAT-000001",
+              "number": 2
+            },
+            {
+              "feature": "FEAT-000001",
+              "number": 3
+            }
+          ]
+        },
+        {
+          "id": "AGENT-001",
+          "status": "existing_unexecuted",
+          "criteria": [
+            {
+              "feature": "FEAT-000002",
+              "number": 1
+            },
+            {
+              "feature": "FEAT-000002",
+              "number": 2
+            },
+            {
+              "feature": "FEAT-000002",
+              "number": 3
+            }
+          ]
+        },
+        {
+          "id": "DISCOVERY-001",
+          "status": "existing_unexecuted",
+          "criteria": [
+            {
+              "feature": "FEAT-000003",
+              "number": 1
+            },
+            {
+              "feature": "FEAT-000003",
+              "number": 2
+            },
+            {
+              "feature": "FEAT-000003",
+              "number": 3
+            }
+          ]
+        },
+        {
+          "id": "GROUP-001",
+          "status": "existing_unexecuted",
+          "criteria": [
+            {
+              "feature": "FEAT-000004",
+              "number": 1
+            },
+            {
+              "feature": "FEAT-000004",
+              "number": 2
+            },
+            {
+              "feature": "FEAT-000004",
+              "number": 3
+            }
+          ]
+        },
+        {
+          "id": "MAP-001",
+          "status": "existing_unexecuted",
+          "criteria": [
+            {
+              "feature": "FEAT-000005",
+              "number": 1
+            },
+            {
+              "feature": "FEAT-000005",
+              "number": 2
+            },
+            {
+              "feature": "FEAT-000005",
+              "number": 3
+            }
+          ]
+        },
+        {
+          "id": "PROFILE-001",
+          "status": "existing_unexecuted",
+          "criteria": [
+            {
+              "feature": "FEAT-000006",
+              "number": 1
+            },
+            {
+              "feature": "FEAT-000006",
+              "number": 2
+            }
+          ]
+        },
+        {
+          "id": "TRACK-001",
+          "status": "existing_unexecuted",
+          "criteria": [
+            {
+              "feature": "FEAT-000007",
+              "number": 1
+            },
+            {
+              "feature": "FEAT-000007",
+              "number": 2
+            }
+          ]
+        },
+        {
+          "id": "ADVICE-001",
+          "status": "existing_unexecuted",
+          "criteria": [
+            {
+              "feature": "FEAT-000008",
+              "number": 1
+            },
+            {
+              "feature": "FEAT-000008",
+              "number": 2
+            }
+          ]
+        },
+        {
+          "id": "MEMORY-001",
+          "status": "existing_unexecuted",
+          "criteria": [
+            {
+              "feature": "FEAT-000009",
+              "number": 1
+            },
+            {
+              "feature": "FEAT-000009",
+              "number": 2
+            },
+            {
+              "feature": "FEAT-000009",
+              "number": 3
+            }
+          ]
+        },
+        {
+          "id": "UI-001",
+          "status": "existing_unexecuted",
+          "criteria": [
+            {
+              "feature": "FEAT-000010",
+              "number": 1
+            },
+            {
+              "feature": "FEAT-000010",
+              "number": 2
+            },
+            {
+              "feature": "FEAT-000010",
+              "number": 3
+            }
+          ]
+        },
+        {
+          "id": "SYNC-001",
+          "status": "existing_unexecuted",
+          "criteria": [
+            {
+              "feature": "FEAT-000011",
+              "number": 1
+            },
+            {
+              "feature": "FEAT-000011",
+              "number": 2
+            },
+            {
+              "feature": "FEAT-000011",
+              "number": 3
+            }
+          ]
+        },
+        {
+          "id": "PRIVACY-001",
+          "status": "existing_unexecuted",
+          "criteria": [
+            {
+              "feature": "FEAT-000012",
+              "number": 1
+            },
+            {
+              "feature": "FEAT-000012",
+              "number": 2
+            },
+            {
+              "feature": "FEAT-000012",
+              "number": 3
+            }
+          ]
+        },
+        {
+          "id": "PORTABILITY-001",
+          "status": "existing_unexecuted",
+          "criteria": [
+            {
+              "feature": "FEAT-000013",
+              "number": 1
+            },
+            {
+              "feature": "FEAT-000013",
+              "number": 2
+            },
+            {
+              "feature": "FEAT-000013",
+              "number": 3
+            }
+          ]
+        },
+        {
+          "id": "EVIDENCE-001",
+          "status": "existing_unexecuted",
+          "criteria": [
+            {
+              "feature": "FEAT-000014",
+              "number": 1
+            },
+            {
+              "feature": "FEAT-000014",
+              "number": 2
+            },
+            {
+              "feature": "FEAT-000014",
+              "number": 3
+            }
+          ]
+        },
+        {
+          "id": "STACK-001",
+          "status": "existing_unexecuted",
+          "criteria": [
+            {
+              "feature": "FEAT-000015",
+              "number": 1
+            },
+            {
+              "feature": "FEAT-000015",
+              "number": 2
+            },
+            {
+              "feature": "FEAT-000015",
+              "number": 3
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "new_proposed": 20,
+    "existing_acceptance_cases": 15,
+    "criteria": 42,
+    "projected_catalog": 211,
+    "projected_distinct_checks_if_all_execute": 210,
+    "executed_now": 0,
+    "registered_in_lydite": false,
+    "do_not_mark_deferred_as_pass": true
+  },
+  "release_target": {
+    "version": "v0.0.1",
+    "owner_approval_required": true,
+    "license_and_distribution_approval_required": true,
+    "main_merge_approval_required": true,
+    "live_host_qualification": "after .1 only with separate authorization",
+    "unmet_criterion": "Record partial/blocked/deferred; conditional bounded candidate only, not full live-ready product."
+  },
+  "decisions": [
+    "v2 first, v1 read/migration and explicit compatibility",
+    "Retain provisional TypeScript/Node24/plain browser; avoid rewrite",
+    "No scheduler, paid service, mandatory CLI/MCP or source write",
+    "Owner selects license; no inferred license",
+    "Original README unless README HQ reuse rights cleared",
+    "Measure limits before changing; no destructive compaction",
+    "Issue #2 independent fix branch read-only; review and reconcile in .15, no automatic merge"
+  ]
+}

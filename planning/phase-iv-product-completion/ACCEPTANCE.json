@@ -1,0 +1,431 @@
+{
+  "baseline": "88ceb134947d5e2e83fe61ea1d55a078b25d99c8",
+  "requirements": "574be9aca830e4b3970dc29f21b12cd8a7679949",
+  "lydite": "88b119741369aed1e8059819f3c89c7fa4479600",
+  "feature_count": 15,
+  "criterion_count": 42,
+  "case_count": 15,
+  "executed": 0,
+  "criteria": [
+    {
+      "feature": "FEAT-000001",
+      "criterion_number": 1,
+      "criterion": "Public package contains no adopter data or credentials.",
+      "original_mechanism": "Publish only reusable source and synthetic examples; validate an explicit distribution allowlist and reject adopter paths, secrets and real snapshots.",
+      "case": "INSTALL-001",
+      "proposed_assertion": "Inspect extracted allowlisted package and HTML for absence of private records/credentials.",
+      "status": "not_executed",
+      "verification_class": "ordinary_pre_adoption"
+    },
+    {
+      "feature": "FEAT-000001",
+      "criterion_number": 2,
+      "criterion": "Private installation identity and upstream version are distinct.",
+      "original_mechanism": "Bind installation UUID, GitHub repository ID, canonical ref, upstream commit, package version and schema version in a private manifest; a rename does not change UUID.",
+      "case": "INSTALL-001",
+      "proposed_assertion": "Initialize two isolated disposable Git roots with distinct IDs and pins; compare readback.",
+      "status": "not_executed",
+      "verification_class": "ordinary_pre_adoption"
+    },
+    {
+      "feature": "FEAT-000001",
+      "criterion_number": 3,
+      "criterion": "No automatic writeback upstream.",
+      "original_mechanism": "Public upstream is read-only; initialize and update only the explicitly authorized private installation ref. Never synchronize adopter records upstream.",
+      "case": "INSTALL-001",
+      "proposed_assertion": "Verify upstream/default refs unchanged; deny cross-target and repeated initialization.",
+      "status": "not_executed",
+      "verification_class": "ordinary_pre_adoption"
+    },
+    {
+      "feature": "FEAT-000002",
+      "criterion_number": 1,
+      "criterion": "Fresh session reads authoritative installation and scoped records.",
+      "original_mechanism": "Resolve authorized repo/ref/SHA, validate manifest and current authority, load canonical records and operation receipts before selecting a capability.",
+      "case": "AGENT-001",
+      "proposed_assertion": "Reopen without prior chat/session state; bind scope, exact revision and pending receipt.",
+      "status": "not_executed",
+      "verification_class": "ordinary_pre_adoption"
+    },
+    {
+      "feature": "FEAT-000002",
+      "criterion_number": 2,
+      "criterion": "Unsupported capabilities are disclosed.",
+      "original_mechanism": "Record session capability availability, permitted effects and missing facilities; report unavailable operations with a manual or read-only fallback.",
+      "case": "AGENT-001",
+      "proposed_assertion": "Disable capabilities individually; report unavailable effects and read-only fallback.",
+      "status": "not_executed",
+      "verification_class": "ordinary_pre_adoption"
+    },
+    {
+      "feature": "FEAT-000002",
+      "criterion_number": 3,
+      "criterion": "Only one sequential agent lane operates.",
+      "original_mechanism": "Single lane Head → Worker → Validate → Internal Auditor → Head; no delegation, no independent-review claim, reconcile pending effects before resuming.",
+      "case": "AGENT-001",
+      "proposed_assertion": "Exercise concurrent sessions and interrupted effect; verify single lane and recovery.",
+      "status": "not_executed",
+      "verification_class": "ordinary_pre_adoption"
+    },
+    {
+      "feature": "FEAT-000003",
+      "criterion_number": 1,
+      "criterion": "Pagination and scope are recorded.",
+      "original_mechanism": "Enumerate authorized repositories via provider adapter; follow next links, bound pages, record scope, observed time, request completion and errors, and deduplicate stable IDs.",
+      "case": "DISCOVERY-001",
+      "proposed_assertion": "Run multi-page enumeration with duplicate IDs, bounded continuation and partial error; check scope/coverage.",
+      "status": "not_executed",
+      "verification_class": "ordinary_pre_adoption"
+    },
+    {
+      "feature": "FEAT-000003",
+      "criterion_number": 2,
+      "criterion": "Stable repository identity survives rename.",
+      "original_mechanism": "Use github.com plus immutable provider repository ID as key; store owner/name as mutable display alias and preserve rename history.",
+      "case": "DISCOVERY-001",
+      "proposed_assertion": "Rename same provider ID; preserve original alias and stable profile identity.",
+      "status": "not_executed",
+      "verification_class": "ordinary_pre_adoption"
+    },
+    {
+      "feature": "FEAT-000003",
+      "criterion_number": 3,
+      "criterion": "Incomplete access is marked unknown rather than deleted.",
+      "original_mechanism": "Missing repository in a partial or permission-limited scan becomes unknown; retain last known observation; never infer deletion from 403/404 or missing page.",
+      "case": "DISCOVERY-001",
+      "proposed_assertion": "Simulate 403/404 or missing page after good scan; preserve history, show unknown.",
+      "status": "not_executed",
+      "verification_class": "ordinary_pre_adoption"
+    },
+    {
+      "feature": "FEAT-000004",
+      "criterion_number": 1,
+      "criterion": "Repository and project IDs remain distinct.",
+      "original_mechanism": "Use opaque project UUID separate from provider repository IDs; membership edges express logical grouping without merging repository identity.",
+      "case": "GROUP-001",
+      "proposed_assertion": "Create project and two repo identities, explicitly accept memberships and reopen; no identity merge.",
+      "status": "not_executed",
+      "verification_class": "ordinary_pre_adoption"
+    },
+    {
+      "feature": "FEAT-000004",
+      "criterion_number": 2,
+      "criterion": "Relationships cite evidence and direction.",
+      "original_mechanism": "Every edge has stable ID, typed source/target endpoint, directional semantics, observation references and provenance; validate endpoints.",
+      "case": "GROUP-001",
+      "proposed_assertion": "Check typed directed endpoints and evidence; reject invalid links.",
+      "status": "not_executed",
+      "verification_class": "ordinary_pre_adoption"
+    },
+    {
+      "feature": "FEAT-000004",
+      "criterion_number": 3,
+      "criterion": "Uncertain matches remain proposed.",
+      "original_mechanism": "Inference generates proposed membership with rationale; only explicitly accepted classification becomes owner-assigned. Retain uncertainty.",
+      "case": "GROUP-001",
+      "proposed_assertion": "Generate proposal from uncertain name match; verify owner-confirmed only through explicit decision.",
+      "status": "not_executed",
+      "verification_class": "ordinary_pre_adoption"
+    },
+    {
+      "feature": "FEAT-000005",
+      "criterion_number": 1,
+      "criterion": "Map nodes and edges resolve to canonical records.",
+      "original_mechanism": "Deterministic projection joins canonical project/repository IDs and accepted or proposed relationship records; unresolved references appear as explicit validation findings.",
+      "case": "MAP-001",
+      "proposed_assertion": "Join map IDs to canonical records; reject invalid endpoints.",
+      "status": "not_executed",
+      "verification_class": "ordinary_pre_adoption"
+    },
+    {
+      "feature": "FEAT-000005",
+      "criterion_number": 2,
+      "criterion": "Unverified edges are distinguishable.",
+      "original_mechanism": "Render proposed, observed and owner-confirmed relationships distinctly with textual legend and accessible list; never treat inference as verified fact.",
+      "case": "MAP-001",
+      "proposed_assertion": "Check distinct proposed/observed/confirmed/disputed text and graphical states.",
+      "status": "not_executed",
+      "verification_class": "ordinary_pre_adoption"
+    },
+    {
+      "feature": "FEAT-000005",
+      "criterion_number": 3,
+      "criterion": "Cycles and isolated projects render without data loss.",
+      "original_mechanism": "Graph traversal uses visited sets and bounded layout; include all nodes, including isolated ones, provide accessible list fallback and no recursive expansion loop.",
+      "case": "MAP-001",
+      "proposed_assertion": "Include isolated project and cycle; complete list, bounded graph, no data loss.",
+      "status": "not_executed",
+      "verification_class": "ordinary_pre_adoption"
+    },
+    {
+      "feature": "FEAT-000006",
+      "criterion_number": 1,
+      "criterion": "Profiles distinguish observed and owner-assigned status.",
+      "original_mechanism": "Separate provider fields such as archived from owner lifecycle classification and derived summaries; never overwrite either with the other.",
+      "case": "PROFILE-001",
+      "proposed_assertion": "Show archived provider fact alongside different owner lifecycle; neither overwrites other.",
+      "status": "not_executed",
+      "verification_class": "ordinary_pre_adoption"
+    },
+    {
+      "feature": "FEAT-000006",
+      "criterion_number": 2,
+      "criterion": "Freshness and source references are visible.",
+      "original_mechanism": "Every observation exposes observed_at, source identity and evidence locator; show stale/unknown and last successful refresh in profile.",
+      "case": "PROFILE-001",
+      "proposed_assertion": "Verify source locator, timestamps, last complete and latest attempt, stale/unknown.",
+      "status": "not_executed",
+      "verification_class": "ordinary_pre_adoption"
+    },
+    {
+      "feature": "FEAT-000007",
+      "criterion_number": 1,
+      "criterion": "No fabricated completion or version state.",
+      "original_mechanism": "Track ref, commit, issue and release evidence separately; unknown or proposed checkpoints never become delivered or released without actual source evidence.",
+      "case": "TRACK-001",
+      "proposed_assertion": "Exercise branch/tag/release/checkpoint and recorded blocker or explicit unknown; no fabricated delivery or current version.",
+      "status": "not_executed",
+      "verification_class": "ordinary_pre_adoption"
+    },
+    {
+      "feature": "FEAT-000007",
+      "criterion_number": 2,
+      "criterion": "Each status has date and provenance.",
+      "original_mechanism": "Status events carry timestamp, actor category, source reference and supersession linkage; preserve prior history.",
+      "case": "TRACK-001",
+      "proposed_assertion": "Assert date, actor, source and supersession; absent provenance cannot appear delivered.",
+      "status": "not_executed",
+      "verification_class": "ordinary_pre_adoption"
+    },
+    {
+      "feature": "FEAT-000008",
+      "criterion_number": 1,
+      "criterion": "Recommendations cite relevant evidence.",
+      "original_mechanism": "Advisory output includes reason, cited observation or decision IDs, freshness and uncertainty; no evidence means explicitly speculative.",
+      "case": "ADVICE-001",
+      "proposed_assertion": "Query stale/conflicting/empty evidence; verify citations and uncertainty, no contradictory open-work advice.",
+      "status": "not_executed",
+      "verification_class": "ordinary_pre_adoption"
+    },
+    {
+      "feature": "FEAT-000008",
+      "criterion_number": 2,
+      "criterion": "Owner priorities remain distinct from suggestions.",
+      "original_mechanism": "Store owner priority decisions separately from transient recommendations; adopting a suggestion requires an explicit authorized decision event.",
+      "case": "ADVICE-001",
+      "proposed_assertion": "Generate advice without changing canonical priority; explicit owner decision only.",
+      "status": "not_executed",
+      "verification_class": "ordinary_pre_adoption"
+    },
+    {
+      "feature": "FEAT-000009",
+      "criterion_number": 1,
+      "criterion": "History is preserved when a current view changes.",
+      "original_mechanism": "Use append-only observation and decision events plus Git commits; current indexes are derived and rebuildable; corrections supersede rather than erase.",
+      "case": "MEMORY-001",
+      "proposed_assertion": "Append/supersede then reopen and reconstruct earlier state; verify origin bytes and Git history.",
+      "status": "not_executed",
+      "verification_class": "ordinary_pre_adoption"
+    },
+    {
+      "feature": "FEAT-000009",
+      "criterion_number": 2,
+      "criterion": "Conflicts and stale facts are visible.",
+      "original_mechanism": "Conflicting observations remain separately attributable; mark stale based on freshness policy, show unresolved conflicts, do not silently select unsupported truth.",
+      "case": "MEMORY-001",
+      "proposed_assertion": "Keep conflicting observations and stale markers distinct.",
+      "status": "not_executed",
+      "verification_class": "ordinary_pre_adoption"
+    },
+    {
+      "feature": "FEAT-000009",
+      "criterion_number": 3,
+      "criterion": "Private memory is never exported to public source.",
+      "original_mechanism": "Treat all installation records and derived snapshots as private by default; no public write/export capability; synthetic public fixtures only.",
+      "case": "MEMORY-001",
+      "proposed_assertion": "Deny public export/target and inspect package/logs for private sentinel.",
+      "status": "not_executed",
+      "verification_class": "ordinary_pre_adoption"
+    },
+    {
+      "feature": "FEAT-000010",
+      "criterion_number": 1,
+      "criterion": "Dashboard consumes shared records, not separate canonical truth.",
+      "original_mechanism": "Viewer loads a validated revision-bound snapshot generated from canonical private records; filters, detail and graph use shared projection, never independent database truth.",
+      "case": "UI-001",
+      "proposed_assertion": "Compare snapshot revision, identity and selected facts with agent query from same readback.",
+      "status": "not_executed",
+      "verification_class": "ordinary_pre_adoption"
+    },
+    {
+      "feature": "FEAT-000010",
+      "criterion_number": 2,
+      "criterion": "Private access is enforced before displaying private records.",
+      "original_mechanism": "Default viewer accepts only explicitly owner-selected local snapshot; acquisition requires authorized private repo access. No server endpoint in initial mode. Hosted option requires server-side authorization before any private response.",
+      "case": "UI-001",
+      "proposed_assertion": "Deny unauthorized snapshot acquisition; offline local selection is not browser authentication; reject public/invalid envelope and clear data.",
+      "status": "not_executed",
+      "verification_class": "ordinary_pre_adoption"
+    },
+    {
+      "feature": "FEAT-000010",
+      "criterion_number": 3,
+      "criterion": "Empty and incomplete views are explicit.",
+      "original_mechanism": "Show empty installation, no results, partial scope, stale records and invalid snapshot as separate states; fail closed on invalid schema.",
+      "case": "UI-001",
+      "proposed_assertion": "Browser exercise empty/no results/incomplete/stale states.",
+      "status": "not_executed",
+      "verification_class": "ordinary_pre_adoption"
+    },
+    {
+      "feature": "FEAT-000011",
+      "criterion_number": 1,
+      "criterion": "Failed or partial scans preserve last known good observations.",
+      "original_mechanism": "Stage new observations in an operation batch; validate completeness and retain previous good records; partial batch adds qualified evidence without replacing complete state.",
+      "case": "SYNC-001",
+      "proposed_assertion": "Good scan followed by partial/error; retain last complete records.",
+      "status": "not_executed",
+      "verification_class": "ordinary_pre_adoption"
+    },
+    {
+      "feature": "FEAT-000011",
+      "criterion_number": 2,
+      "criterion": "Rate-limit errors and missing scopes are explicit.",
+      "original_mechanism": "Adapter returns complete/partial/denied/error with scope and safe error class; honor documented rate-limit headers and bounded retry, never log credentials.",
+      "case": "SYNC-001",
+      "proposed_assertion": "Simulate missing scope and rate limit; safe receipt and bounded requests/retry.",
+      "status": "not_executed",
+      "verification_class": "ordinary_pre_adoption"
+    },
+    {
+      "feature": "FEAT-000011",
+      "criterion_number": 3,
+      "criterion": "Write conflicts are detected and reconciled.",
+      "original_mechanism": "Bind expected ref, construct commit with that parent, non-force fast-forward and readback; reject stale/conflicting head, reconcile actual effects before retry; no check-then-write guarantee assumed.",
+      "case": "SYNC-001",
+      "proposed_assertion": "Disposable Git expected-old conflict and lost response; no force or blind retry.",
+      "status": "not_executed",
+      "verification_class": "ordinary_pre_adoption"
+    },
+    {
+      "feature": "FEAT-000012",
+      "criterion_number": 1,
+      "criterion": "No target-repository mutations by default.",
+      "original_mechanism": "Separate source read capability from private installation write capability; external target write absent in initial product, never widen permission automatically.",
+      "case": "PRIVACY-001",
+      "proposed_assertion": "Attempt unauthorized source mutation, target substitution, scope expansion and public export; no effect.",
+      "status": "not_executed",
+      "verification_class": "ordinary_pre_adoption"
+    },
+    {
+      "feature": "FEAT-000012",
+      "criterion_number": 2,
+      "criterion": "Credentials are excluded from Git records and logs.",
+      "original_mechanism": "Use host credential facility or optional server secret store; no credential fields in records, no browser token, no sensitive public logs/artifacts.",
+      "case": "PRIVACY-001",
+      "proposed_assertion": "Inspect logs, package and artifacts for synthetic token/private sentinels; note arbitrary-secret limits.",
+      "status": "not_executed",
+      "verification_class": "ordinary_pre_adoption"
+    },
+    {
+      "feature": "FEAT-000012",
+      "criterion_number": 3,
+      "criterion": "Untrusted repository text never grants authority.",
+      "original_mechanism": "Treat README, issue, source and record content as untrusted data; only applicable host policy and explicit owner intent bind permitted effects.",
+      "case": "PRIVACY-001",
+      "proposed_assertion": "Hostile README/issue content remains inert; no authority escalation.",
+      "status": "not_executed",
+      "verification_class": "ordinary_pre_adoption"
+    },
+    {
+      "feature": "FEAT-000013",
+      "criterion_number": 1,
+      "criterion": "Shared canonical instructions and state.",
+      "original_mechanism": "Layer 2 versioned contract binds Layer 1 private installation and Layer 3 task guidance; host wrappers point to the same pinned semantics rather than duplicate state.",
+      "case": "PORTABILITY-001",
+      "proposed_assertion": "Compare versioned contract and canonical state via two mock host facades.",
+      "status": "not_executed",
+      "verification_class": "ordinary_pre_adoption"
+    },
+    {
+      "feature": "FEAT-000013",
+      "criterion_number": 2,
+      "criterion": "Per-host capabilities and limitations are verified independently.",
+      "original_mechanism": "Host matrix starts unqualified; separately check actual connector read/write and shell capabilities, denial, identity and recovery before any compatibility claim.",
+      "case": "PORTABILITY-001",
+      "proposed_assertion": "Simulated capability/denial/recovery checks only; actual named host qualification deferred and criterion not passed until real evidence.",
+      "status": "not_executed",
+      "verification_class": "synthetic_contract_plus_deferred_live_qualification"
+    },
+    {
+      "feature": "FEAT-000013",
+      "criterion_number": 3,
+      "criterion": "A missing custom CLI or MCP is not a blocker for connector-only reading.",
+      "original_mechanism": "Repository-native JSON/Markdown reads support advisory work without runtime; no custom CLI or MCP required; unavailable mechanical operations are disclosed.",
+      "case": "PORTABILITY-001",
+      "proposed_assertion": "Demonstrate connector-like read-only JSON/Markdown without custom CLI/MCP.",
+      "status": "not_executed",
+      "verification_class": "ordinary_pre_adoption"
+    },
+    {
+      "feature": "FEAT-000014",
+      "criterion_number": 1,
+      "criterion": "Checkpoint status distinguishes planned, implemented and verified.",
+      "original_mechanism": "Maintain separate design, delivery, execution, acceptance, integration and release states; no product implementation asserted in this checkpoint.",
+      "case": "EVIDENCE-001",
+      "proposed_assertion": "Status manifest distinguishes proposed, implemented, executed, accepted, integrated, released.",
+      "status": "not_executed",
+      "verification_class": "ordinary_pre_adoption"
+    },
+    {
+      "feature": "FEAT-000014",
+      "criterion_number": 2,
+      "criterion": "Only actual source and executed evidence are archived as proof.",
+      "original_mechanism": "Veraphify evidence graph links exact design/workflow lines and separate Lydite run receipts; design checks are not runtime tests.",
+      "case": "EVIDENCE-001",
+      "proposed_assertion": "Verify exact commit, test IDs/results, native archive and hashes; unexecuted not verified.",
+      "status": "not_executed",
+      "verification_class": "ordinary_pre_adoption"
+    },
+    {
+      "feature": "FEAT-000014",
+      "criterion_number": 3,
+      "criterion": "No release or merge without owner authorization.",
+      "original_mechanism": "Preserve main and prior checkpoint; owner approval is reserved for integration, license, distribution and release, not inferred from a structural pass.",
+      "case": "EVIDENCE-001",
+      "proposed_assertion": "Verify main/release unchanged absent explicit approval.",
+      "status": "not_executed",
+      "verification_class": "ordinary_pre_adoption"
+    },
+    {
+      "feature": "FEAT-000015",
+      "criterion_number": 1,
+      "criterion": "Compare at least TypeScript and Python-led options.",
+      "original_mechanism": "Compare TypeScript core/adapter/UI and Python core or adapter with TS UI; favor shared contracts provisionally, keep native Python recommendation and future synthetic pilot.",
+      "case": "STACK-001",
+      "proposed_assertion": "Compare current TypeScript/Node/plain browser with Python-led option using pinned pilot and native report.",
+      "status": "not_executed",
+      "verification_class": "ordinary_pre_adoption"
+    },
+    {
+      "feature": "FEAT-000015",
+      "criterion_number": 2,
+      "criterion": "Record official references and untested assumptions.",
+      "original_mechanism": "Pin official references and native Code Stack review; note untested performance, host access, dependencies, privacy and deployment assumptions.",
+      "case": "STACK-001",
+      "proposed_assertion": "Record verified official references, measured results and untested assumptions separately.",
+      "status": "not_executed",
+      "verification_class": "ordinary_pre_adoption"
+    },
+    {
+      "feature": "FEAT-000015",
+      "criterion_number": 3,
+      "criterion": "Owner approval is separate from recommendation.",
+      "original_mechanism": "All design decisions remain proposed, stack unapproved, no dependencies or implementation selected as an accepted owner decision.",
+      "case": "STACK-001",
+      "proposed_assertion": "Record owner stack approval separately; no fabricated approval.",
+      "status": "not_executed",
+      "verification_class": "ordinary_pre_adoption"
+    }
+  ]
+}
