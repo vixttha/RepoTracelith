@@ -1,0 +1,29 @@
+{
+  "checkpoint": "ccfabc110a56d8ff94e514c9a53d2ee4ca26394a",
+  "run": "https://github.com/vixttha/RepoTracelith/actions/runs/48128960853",
+  "job_id": 147699593901,
+  "result": "pass",
+  "source_commit": "3048879af05dcbbf56fe90d01fd5399abdd4bce4",
+  "template_commit": "b367030d6a693190f34826c1ab394ec8606a4931",
+  "template_version": "v0.0.3",
+  "tracked_entries": 1,
+  "recommendations": 18,
+  "runtime_validated": false,
+  "outputs_sha256": {
+    "REPORT.md": "5f9e6fa20736bb684a842fbfd7e401ea0382b9ae38f01ecaf523cd1d7051d85f",
+    "code-stack.json": "c46038c9da1a354d7616d6176553188c77c4dca3c61bf3ba61fd02d58fc4bcd3"
+  },
+  "native_adopt_candidates": {
+    "core": "TypeScript",
+    "dashboard": "TypeScript",
+    "github": "Python",
+    "tools": "Python"
+  },
+  "agent_recommendation": "Use TypeScript for core and GitHub adapter to share contracts and minimize primary product runtimes, React/Vite UI; Python optional engineering tools. Native review differs on GitHub adapter and optional tools; compare pilot before owner decision.",
+  "owner_approved": false,
+  "artifact": {
+    "id": 16198616828,
+    "sha256": "8b7bf7b6c7f27b38c02524e99620b5977c609699c713e1d7a4fe2ce765a611c1",
+    "expires": "2027-03-08T18:20:14Z"
+  }
+}
