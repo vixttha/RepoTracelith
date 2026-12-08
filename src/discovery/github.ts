@@ -9,7 +9,7 @@ type ErrorCode="rate_limit"|"missing_scope"|"network"|"invalid_response"|"confli
 export type Scan={scope:string[];rows:Row[];unknown:string[];pages:number;enumeration_complete:boolean;outcome:"complete"|"partial"|"denied"|"error";errors:ErrorCode[];retry_after_seconds?:number};
 const goodText=(v:unknown,max:number)=>typeof v==="string"&&v.length<=max&&!/[\u0000-\u001f\u007f]/.test(v)&&!secret.test(v);
 function cleanRef(v:unknown):boolean {
-  return typeof v==="string"&&/^[A-Za-z0-9][A-Za-z0-9._/-]{0,199}$/.test(v)&&!v.includes("..")&&!v.includes("//")&&!v.endsWith("/")&&!v.split("/").some(s=>s.startsWith(".")||s.endsWith(".")||s.endsWith(".lock"));
+  return typeof v==="string"&&goodText(v,200)&&/^[A-Za-z0-9][A-Za-z0-9._/-]{0,199}$/.test(v)&&!v.includes("..")&&!v.includes("//")&&!v.endsWith("/")&&!v.split("/").some(s=>s.startsWith(".")||s.endsWith(".")||s.endsWith(".lock"));
 }
 export function normalize(raw:unknown):Row|null {
   if(!raw||typeof raw!=="object"||Array.isArray(raw))return null;
