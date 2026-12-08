@@ -1,0 +1,216 @@
+{
+  "phase": "III",
+  "title": "Product Experience",
+  "status": "design_proposed",
+  "baseline": {
+    "version": "v0.0.0.12",
+    "commit": "fadfff3f27271dfc45a5bfa1ddb723c0f8884523",
+    "phase_ii_closeout": "da884f06bcfd4649be9a2ba6e0e2efe2e41b8e0d",
+    "phase_ii_run": 48176184916
+  },
+  "implementation_authorized": false,
+  "release_asserted": false,
+  "main_merge_authorized": false,
+  "owner_stack_approved": false,
+  "boundaries": {
+    "repository": "vixttha/RepoTracelith",
+    "no_adopter_installation_before_v0_0_1": true,
+    "no_external_repository_mutation": true,
+    "synthetic_only": true,
+    "public_runners_only": true,
+    "no_real_credentials_or_adopter_data_in_ci": true,
+    "no_advanced_qualification": true,
+    "no_meta_prompt": true,
+    "bnai_layers": [
+      1,
+      2,
+      3
+    ],
+    "single_agent_lane": [
+      "Head",
+      "Worker",
+      "Validate",
+      "Internal Auditor",
+      "Head"
+    ]
+  },
+  "packages": [
+    {
+      "id": "WP-13",
+      "version": "v0.0.0.13",
+      "title": "Dashboard Design & Functionality",
+      "depends_on": [
+        "WP-12"
+      ],
+      "features": [
+        "FEAT-000004",
+        "FEAT-000005",
+        "FEAT-000006",
+        "FEAT-000007",
+        "FEAT-000008",
+        "FEAT-000009",
+        "FEAT-000010",
+        "FEAT-000012",
+        "FEAT-000014"
+      ],
+      "state": "planned",
+      "outputs": [
+        "Rich revision-bound private projection export and validation",
+        "Offline responsive portfolio workspace",
+        "Repository/project profiles, versions, timeline, map and advice",
+        "Explicit v1 compatibility and uncertainty",
+        "Synthetic demo and browser checks"
+      ],
+      "checks": [
+        {
+          "id": "UX-001",
+          "description": "Rich private snapshot contract and revision binding"
+        },
+        {
+          "id": "UX-002",
+          "description": "Legacy snapshot compatibility and unsupported formats"
+        },
+        {
+          "id": "UX-003",
+          "description": "Overview counts and honest empty/unknown states"
+        },
+        {
+          "id": "UX-004",
+          "description": "Repository library filters and resource detail"
+        },
+        {
+          "id": "UX-005",
+          "description": "Project membership and unresolved proposals"
+        },
+        {
+          "id": "UX-006",
+          "description": "Branch/tag/release and development evidence"
+        },
+        {
+          "id": "UX-007",
+          "description": "Timeline and historical inspection"
+        },
+        {
+          "id": "UX-008",
+          "description": "Relationship map and equivalent accessible list"
+        },
+        {
+          "id": "UX-009",
+          "description": "Priority and evidence-backed advice"
+        },
+        {
+          "id": "UX-010",
+          "description": "Hostile input, blocked network and no browser persistence"
+        },
+        {
+          "id": "UX-011",
+          "description": "Responsive keyboard and actual viewport checks"
+        },
+        {
+          "id": "UX-012",
+          "description": "Shared projection parity and bounded large synthetic portfolio"
+        }
+      ]
+    },
+    {
+      "id": "WP-14",
+      "version": "v0.0.0.14",
+      "title": "Portfolio Synchronization Engine",
+      "depends_on": [
+        "WP-13"
+      ],
+      "features": [
+        "FEAT-000002",
+        "FEAT-000003",
+        "FEAT-000006",
+        "FEAT-000007",
+        "FEAT-000009",
+        "FEAT-000010",
+        "FEAT-000011",
+        "FEAT-000012",
+        "FEAT-000013",
+        "FEAT-000014"
+      ],
+      "state": "planned",
+      "outputs": [
+        "Bounded scoped resource refresh and evidence change summaries",
+        "Version-aware canonical history read/write integration",
+        "Safe journal/recovery and exact-head disposable Git tests",
+        "Post-commit agent and rich dashboard continuity",
+        "Explicit scheduling eligibility interface without scheduler or installation"
+      ],
+      "checks": [
+        {
+          "id": "SYNCV2-001",
+          "description": "Deterministic scoped refresh selection"
+        },
+        {
+          "id": "SYNCV2-002",
+          "description": "No scope expansion or source writes"
+        },
+        {
+          "id": "SYNCV2-003",
+          "description": "Immutable commit indicator reuse and changed-head recollection"
+        },
+        {
+          "id": "SYNCV2-004",
+          "description": "Complete scan change/absence semantics"
+        },
+        {
+          "id": "SYNCV2-005",
+          "description": "Partial/denied/rate-limit retention and retry hints"
+        },
+        {
+          "id": "SYNCV2-006",
+          "description": "Replay and overlapping evidence idempotency"
+        },
+        {
+          "id": "SYNCV2-007",
+          "description": "V1-to-v2 migration and compatible host readback"
+        },
+        {
+          "id": "SYNCV2-008",
+          "description": "Canonical-only revision-bound persistence with actual disposable Git"
+        },
+        {
+          "id": "SYNCV2-009",
+          "description": "Expected-head conflict and stale authority rejection"
+        },
+        {
+          "id": "SYNCV2-010",
+          "description": "Journal interruption and ambiguous write reconciliation"
+        },
+        {
+          "id": "SYNCV2-011",
+          "description": "Cross-session exclusion and safe unresolved state"
+        },
+        {
+          "id": "SYNCV2-012",
+          "description": "End-to-end sync, agent, rich dashboard and previous regression compatibility"
+        }
+      ]
+    }
+  ],
+  "choices": [
+    "Reuse dependency-free HTML/CSS/DOM/SVG and TypeScript provisionally",
+    "Export minimized derived v2 view from shared Node history/query engines; browser validates read-only projection, not a second canonical store",
+    "Refresh selected resources; never treat delta/partial listings as full enumerations",
+    "Reuse existing trusted host write contract and private journal; version-aware validation, exact CAS",
+    "Do not discard history or raise limits silently"
+  ],
+  "verification": {
+    "baseline_executable_checks": 151,
+    "baseline_catalog_cases": 167,
+    "proposed_new_cases": 24,
+    "executed": 0,
+    "registered_in_lydite": false,
+    "full_acceptance_cases_unexecuted": 15,
+    "phase_exit": "Both scoped checkpoints pass ordinary verification; v2 rich dashboard and synthetic canonical persistence share one revision; original requirements preserved; no adoption."
+  },
+  "deferred": [
+    "Phase IV simplification, packaging/license, full pre-adoption acceptance",
+    "Concrete production GitHub write adapter and host authentication qualification",
+    "Live adopter installations after v0.0.1",
+    "Hosted dashboard, background service or mandatory scheduler"
+  ]
+}
