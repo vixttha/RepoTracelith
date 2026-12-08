@@ -17,9 +17,9 @@ export function exportRich(history:History,revision:string,at:string,age:number,
   for(const p of profiles){
     const unknown=p.resources.filter((r:any)=>r.coverage.some((c:any)=>c.status!=="complete")).length;
     const conflict=p.resources.some((r:any)=>r.conflict),stale=p.resources.some((r:any)=>r.stale);
-    views.repositories.push(row(p.repository,p.label,unknown+" resources incomplete · "+(p.registered?"registered":"not registered"),conflict?"conflict":unknown?"incomplete":stale?"stale":"observed",[p.repository],{owner:p.owner,development:p.development,resources:p.resources.map((r:any)=>({kind:r.kind,coverage:r.coverage,last_complete:r.last_complete,current_count:r.current.length,partial_count:r.partial.length,conflict:r.conflict,stale:r.stale}))}));
+    views.repositories.push(row(p.repository,p.label,unknown+" resources incomplete · "+(p.registered?"registered":"not registered"),conflict?"conflict":unknown?"incomplete":stale?"stale":"observed",[p.repository],{owner:p.owner,development:p.development,resources:p.resources.map((r:any)=>({kind:r.kind,coverage:r.coverage,last_complete:r.last_complete,last_complete_receipts:r.last_complete_receipts,latest_attempt:r.latest_attempt,current_count:r.current.length,partial_count:r.partial.length,conflict:r.conflict,stale:r.stale}))}));
     for(const r of p.resources){
-      views.coverage.push(row(p.repository+":"+r.kind,p.label+" / "+r.kind,"Last complete: "+(r.last_complete??"unknown"),r.conflict?"conflict":r.coverage.some((c:any)=>c.status!=="complete")?"incomplete":r.stale?"stale":"complete",[p.repository],r.coverage));
+      views.coverage.push(row(p.repository+":"+r.kind,p.label+" / "+r.kind,"Last complete: "+(r.last_complete??"unknown")+" · Latest attempt: "+(r.latest_attempt??"unknown"),r.conflict?"conflict":r.coverage.some((c:any)=>c.status!=="complete")?"incomplete":r.stale?"stale":"complete",[p.repository],{latest_attempt:r.latest_attempt,coverage:r.coverage,last_complete:r.last_complete,last_complete_receipts:r.last_complete_receipts,stale:r.stale,conflict:r.conflict}));
       for(const [category,records] of [["current",r.current],["partial",r.partial]] as const)for(const e of records){
         const status=r.conflict?"conflict":category==="partial"?"partial":e.stale?"stale":"observed";
         const label=e.kind==="release"?(e.data.draft?"draft":e.data.prerelease?"prerelease":"published release"):e.kind;
@@ -28,6 +28,7 @@ export function exportRich(history:History,revision:string,at:string,age:number,
       }
     }
   }
+  for(const e of v.timeline.filter(e=>e.kind==="development")){const d=e.record;views.development.push(row("recorded:"+d.id,"Recorded "+d.kind+" / "+(d.version??d.ref??d.id),d.status+" · "+d.at+" · "+d.actor,d.status,[d.subject.id],{...d,source:d.source??null}));}
   for(const p of projects)views.projects.push(row(p.id,p.title,p.confirmed_members.length+" confirmed members · "+p.proposals.length+" proposals",p.proposals.length?"proposed":"recorded",[p.id,...p.confirmed_members],p));
   for(const e of v.graph.edges)views.relationships.push(row(e.id,(names.get(e.source)??e.source)+" → "+(names.get(e.target)??e.target),e.kind+" · "+e.label,e.status,[e.source.slice(e.source.indexOf(":")+1),e.target.slice(e.target.indexOf(":")+1)],e));
   for(const e of v.dependencies)views.relationships.push(row(hash(JSON.stringify(e)),e.source+" → "+e.target,e.reason,"proposed",[e.source,e.target],e));
