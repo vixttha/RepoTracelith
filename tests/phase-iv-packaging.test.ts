@@ -1,0 +1,53 @@
+import test,{before,after} from "node:test";
+import assert from "node:assert/strict";
+import {mkdtempSync,rmSync,readFileSync,readdirSync,existsSync} from "node:fs";
+import {tmpdir} from "node:os";
+import {join} from "node:path";
+import {execFileSync} from "node:child_process";
+import {createHash} from "node:crypto";
+import {packageCandidate,FILES} from "../tools/package-installation.mjs";
+const hash=x=>createHash("sha256").update(x).digest("hex");
+let dir,a,b,source,manifest;
+const read=(root,p)=>readFileSync(join(root,p));
+const paths=(root,p="")=>readdirSync(join(root,p),{withFileTypes:true}).flatMap(e=>e.isDirectory()?paths(root,p+e.name+"/"):[p+e.name]).sort();
+before(()=>{dir=mkdtempSync(join(tmpdir(),"rt-pack-"));a=join(dir,"a");b=join(dir,"b");source=execFileSync("git",["rev-parse","HEAD"],{encoding:"utf8"}).trim();packageCandidate(process.cwd(),a,source);packageCandidate(process.cwd(),b,source);manifest=JSON.parse(read(a,"PACKAGE.json"));});
+after(()=>{if(dir)rmSync(dir,{recursive:true,force:true});});
+test("PACK-001 shared version authority",async()=>{
+ const meta=JSON.parse(read(a,"package.json")),version=read(a,"VERSION").toString().trim();
+ assert.equal(meta.product_version,version);assert.equal(manifest.product_version,version);assert.equal(manifest.npm_version,meta.version);
+ const {VERSION}=await import("../src/installation/core.ts");assert.equal(VERSION,version);
+});
+test("PACK-002 pinned inventory and usable scripts",()=>{
+ assert.deepEqual(manifest.files.map(x=>x.path),FILES);
+ for(const f of manifest.files){const original=execFileSync("git",["show",source+":"+f.path]);assert.equal(hash(original),f.source_sha256);assert.equal(hash(read(a,f.path)),f.sha256);if(!f.generated)assert.equal(f.source_sha256,f.sha256);}
+ assert.deepEqual(Object.keys(JSON.parse(read(a,"package.json")).scripts),["build:dashboard"]);
+ assert.ok(!existsSync(join(a,"tools/package-installation.mjs")));
+});
+test("PACK-003 unapproved distribution remains blocked",()=>{
+ assert.equal(manifest.license_approval,false);assert.equal(manifest.distribution_authorized,false);assert.ok(!existsSync(join(a,"LICENSE")));
+ assert.match(read(a,"docs/RIGHTS.md").toString(),/No license selected/);
+});
+test("PACK-004 reproducible extracted bytes",()=>{
+ assert.deepEqual(paths(a),paths(b));for(const p of paths(a))assert.equal(hash(read(a,p)),hash(read(b,p)),p);
+ assert.equal(hash(read(a,"dashboard/repotracelith.html")),manifest.generated[0].sha256);
+ assert.match(read(a,"dashboard/repotracelith.html").toString(),/connect-src 'none'/);
+});
+test("PACK-005 exact allowlist and dependency isolation",()=>{
+ assert.deepEqual(paths(a),[...FILES,"PACKAGE.json","dashboard/repotracelith.html"].sort());
+ const p=JSON.parse(read(a,"package.json"));assert.equal(p.private,true);assert.equal(Object.keys(p.dependencies??{}).length,0);
+ assert.ok(paths(a).every(x=>!x.startsWith("tests/")&&!x.startsWith(".github/")&&!x.startsWith("state/")&&!x.startsWith("planning/")&&!x.includes("journal.json")));
+ assert.ok(paths(a).every(x=>!read(a,x).includes("SYNTHETIC_PRIVATE_SENTINEL")));
+});
+test("PACK-006 documentation links and limitations",()=>{
+ const readme=read(a,"README.md").toString();for(const m of readme.matchAll(/\]\(([^)]+)\)/g))if(!m[1].includes("://"))assert.ok(existsSync(join(a,m[1])),m[1]);
+ assert.match(readme,/pre-adoption candidate/);assert.match(read(a,"docs/PRODUCT.md").toString(),/Unqualified/);assert.match(read(a,"docs/PRODUCT.md").toString(),/Recover rather than retry/);
+});
+test("PACK-007 clean-room package runtime without Git checkout",()=>{
+ assert.ok(!existsSync(join(a,".git")));
+ const script=`import { initialMemory } from "./src/installation/core.ts";import { queryIntelligence } from "./src/agent/intelligence.ts";import { openPortfolio } from "./src/integration/core.ts";import { exportRich } from "./src/dashboard/export.ts";import { stageMetadata } from "./src/integration/metadata.ts";import assert from "node:assert/strict";const revision="a".repeat(40),at="2026-02-01T00:00:00.000Z";const p=initialMemory({repository:"github.com:999",sourceRepository:"github.com:888",sourceCommit:revision,scope:["github.com:101"],approvalReference:"synthetic",schemaVersion:2});const q=queryIntelligence(p.memory,revision,{kind:"overview",at,maxAgeMs:0});assert.equal(q.result.repositories.total,1);assert.equal(exportRich(p.memory,revision,at,0,"private").revision,revision);assert.equal(typeof openPortfolio,"function");assert.equal(typeof stageMetadata,"function");`;
+ execFileSync(process.execPath,["--input-type=module","-e",script],{cwd:a,stdio:"pipe"});
+});
+test("PACK-008 candidate manifest and separate authorization",()=>{
+ assert.equal(manifest.source_commit,source);assert.equal(manifest.status,"development_candidate_not_release");assert.equal(manifest.adopter_data,false);assert.equal(manifest.distribution_authorized,false);
+ assert.match(read(a,"docs/STACK.md").toString(),/owner selection unrecorded/);
+});
