@@ -4,17 +4,17 @@ Derived navigation; one current unreleased workspace per repository.
 
 [Repository Branch Library](REPOSITORY-OVERVIEW.md) · [Machine-readable workspace](workspace-index.json)
 
-Source head: d83f1e266fe3d07cd1bf9924caf7130b353f1509
+Source head: f7d44056c1357bc4773cb7e0a6e8e1140f87c435
 
-Generated: 2026&#45;12&#45;08T22&#58;33&#58;39&#46;659316&#43;00&#58;00
+Generated: 2026&#45;12&#45;08T22&#58;33&#58;40&#46;226963&#43;00&#58;00
 
 Coverage: complete | Freshness: fresh
 
-Last attempted observation: 2026&#45;12&#45;08T20&#58;52&#58;51&#46;302914&#43;00&#58;00
+Last attempted observation: 2026&#45;12&#45;08T22&#58;33&#58;40&#46;226963&#43;00&#58;00
 
-Last complete observation: 2026&#45;12&#45;08T20&#58;52&#58;51&#46;302914&#43;00&#58;00
+Last complete observation: 2026&#45;12&#45;08T22&#58;33&#58;40&#46;226963&#43;00&#58;00
 
-Observation source: github&#58;branches
+Observation source: git&#58;bare
 
 Recorded acceptance references are not independently authenticated. Integration is not release. Relationships are recorded claims, not an exhaustive dependency scan.
 
@@ -26,11 +26,17 @@ None recorded.
 
 None recorded.
 
-## Unresolved or requiring reconciliation (12)
+## Unresolved or requiring reconciliation (18)
 
 - [A&#46;R&#46;C&#46;H](../branches/records/br_15c8d3d224f445a6a3c8c113c247a235.json) — Unresolved; recorded membership Unresolved; Unknown; present
   - Uncertainty: membership_not_evidenced
 - [checkpoint&#47;v0&#46;0&#46;0&#46;1](../branches/records/br_116dd5779d744ba8adea1ccc8af81ac9.json) — Unresolved; recorded membership Unresolved; Unknown; present
+  - Uncertainty: membership_not_evidenced
+- [checkpoint&#47;v0&#46;0&#46;0&#46;10](../branches/records/br_163e671d62674139baab0e451dc5f332.json) — Unresolved; recorded membership Unresolved; Unknown; present
+  - Uncertainty: membership_not_evidenced
+- [checkpoint&#47;v0&#46;0&#46;0&#46;11](../branches/records/br_2a07fa040e5d4105931485a319a75d8b.json) — Unresolved; recorded membership Unresolved; Unknown; present
+  - Uncertainty: membership_not_evidenced
+- [checkpoint&#47;v0&#46;0&#46;0&#46;12](../branches/records/br_8f60139a0fdc4f3eb76e0680a23d301f.json) — Unresolved; recorded membership Unresolved; Unknown; present
   - Uncertainty: membership_not_evidenced
 - [checkpoint&#47;v0&#46;0&#46;0&#46;2](../branches/records/br_ad4d790da64c46f99462b0fd43343f34.json) — Unresolved; recorded membership Unresolved; Unknown; present
   - Uncertainty: membership_not_evidenced
@@ -41,6 +47,12 @@ None recorded.
 - [checkpoint&#47;v0&#46;0&#46;0&#46;5](../branches/records/br_a1f094ad8c204d7cb337069820bfb68d.json) — Unresolved; recorded membership Unresolved; Unknown; present
   - Uncertainty: membership_not_evidenced
 - [checkpoint&#47;v0&#46;0&#46;0&#46;6](../branches/records/br_f56fe37647c84659b6c0aa6bce21e445.json) — Unresolved; recorded membership Unresolved; Unknown; present
+  - Uncertainty: membership_not_evidenced
+- [checkpoint&#47;v0&#46;0&#46;0&#46;7](../branches/records/br_c55ee8476af147babff6252343451a51.json) — Unresolved; recorded membership Unresolved; Unknown; present
+  - Uncertainty: membership_not_evidenced
+- [checkpoint&#47;v0&#46;0&#46;0&#46;8](../branches/records/br_6668f7647e204f838f0df5a6eb5eb950.json) — Unresolved; recorded membership Unresolved; Unknown; present
+  - Uncertainty: membership_not_evidenced
+- [checkpoint&#47;v0&#46;0&#46;0&#46;9](../branches/records/br_e0fef4b7a2fd40069a14f14197b01708.json) — Unresolved; recorded membership Unresolved; Unknown; present
   - Uncertainty: membership_not_evidenced
 - [Code&#45;Stack](../branches/records/br_9c7adc8a8b14485fa4b5a48cc75c5273.json) — Unresolved; recorded membership Unresolved; Unknown; present
   - Uncertainty: membership_not_evidenced

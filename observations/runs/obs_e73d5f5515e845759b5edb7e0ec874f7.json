@@ -1,0 +1,44 @@
+{
+  "coverage": "complete",
+  "expected_head": "f7d44056c1357bc4773cb7e0a6e8e1140f87c435",
+  "id": "obs_e73d5f5515e845759b5edb7e0ec874f7",
+  "limitations": [],
+  "pages": 1,
+  "provenance": {
+    "activity": {},
+    "completed_at": "2026-12-08T22:33:40.226916+00:00",
+    "metadata": {
+      "activity": "not_requested",
+      "integration": "not_requested",
+      "release": "not_requested"
+    },
+    "permission_scope": "authorized_visible",
+    "reference": "isolated bare Git heads",
+    "scope": "visible_repository_heads",
+    "started_at": "2026-12-08T22:33:40.143852+00:00"
+  },
+  "recorded_at": "2026-12-08T22:33:40.226963+00:00",
+  "refs": {
+    "A.R.C.H": "f7d44056c1357bc4773cb7e0a6e8e1140f87c435",
+    "Code-Stack": "281c8e00b910cf347d4498cf6be23f471d7b873a",
+    "Lydite-Test-Vault": "0a0af99487698c9bac760142b9a35931f9266887",
+    "Provenistem": "da884f06bcfd4649be9a2ba6e0e2efe2e41b8e0d",
+    "Veraphify": "9d9b8798769828e9aec11272bf2f039fa3092933",
+    "checkpoint/v0.0.0.1": "ccfabc110a56d8ff94e514c9a53d2ee4ca26394a",
+    "checkpoint/v0.0.0.10": "5df17f7083743fbe2eefdc5a4832610057407919",
+    "checkpoint/v0.0.0.11": "3778245f7013b025c9f22a654253e46c69fec7b5",
+    "checkpoint/v0.0.0.12": "fadfff3f27271dfc45a5bfa1ddb723c0f8884523",
+    "checkpoint/v0.0.0.2": "4f3a6216447fe88b0c2214ce7df0ddb1eba055e3",
+    "checkpoint/v0.0.0.3": "6ca70b9bc4d015275d38ddb1ae097aacd93ac797",
+    "checkpoint/v0.0.0.4": "a4880c7bcf3debfef81de905d472bbf491fb545e",
+    "checkpoint/v0.0.0.5": "c6f03ea78236d61c5a3be5a4fa28983212960479",
+    "checkpoint/v0.0.0.6": "07fbd79c14d5074d6d102eccc735c63eaead1c9e",
+    "checkpoint/v0.0.0.7": "643f3e66438713ca09258fe1273f39bcd63ef3ab",
+    "checkpoint/v0.0.0.8": "d371087a172bb91f707e75cdd6241f6d558622d9",
+    "checkpoint/v0.0.0.9": "c9e1f89b46ca36858eb8df9527261ec56996419c",
+    "main": "adb5c904426dcd8e5789c452c1d6babf1c77a9db"
+  },
+  "repository_id": "repo_f56c7272cdf54bb4bab90d131478bb5a",
+  "schema_version": 1,
+  "source": "git:bare"
+}
