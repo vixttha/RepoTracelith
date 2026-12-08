@@ -40,3 +40,16 @@ test("HARD-011 search projection deterministic parity",async()=>{
     assert.deepEqual(a,b);assert.ok(a.result.repositories.total<=v.profiles.length);
   }
 });
+
+test("HARD-005 explicit genesis and version authority",async()=>{
+  const {initialMemory,VERSION}=await import("../src/installation/core.ts");
+  const {readFileSync}=await import("node:fs");
+  const input={repository:"github.com:999",sourceRepository:"github.com:888",sourceCommit:revision,scope:[repo],approvalReference:"synthetic",installationId:"00000000-0000-4000-8000-000000000001"};
+  const v1=initialMemory(input),v2=initialMemory({...input,schemaVersion:2});
+  assert.equal(VERSION,readFileSync(new URL("../VERSION",import.meta.url),"utf8").trim());
+  assert.equal(v1.memory.installation.product_version,VERSION);
+  assert.equal(v2.memory.schema_version,2);
+  assert.deepEqual(v2.memory.legacy,v1.memory);
+  assert.equal(v2.memory.origin.v1_json,JSON.stringify(v1.memory));
+  assert.throws(()=>initialMemory({...input,schemaVersion:3}));
+});
