@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "template_version": "v0.0.8",
+  "repository": "vixttha/RepoTracelith",
+  "source_commit": "643f3e66438713ca09258fe1273f39bcd63ef3ab",
+  "pull_request": null,
+  "scope": "feature-evidence",
+  "graphify_version": "0.9.109",
+  "graph_sha256": "8ae877a1b7ac799bb66e7b3c07871c2732a48fd22db00c14fbb934262e748286",
+  "nodes": 18,
+  "edges": 22,
+  "feature_links": {
+    "feature:dashboard": {
+      "documented_in": 1,
+      "changed_in": 1,
+      "tested_by": 1,
+      "implemented_in": 2
+    }
+  },
+  "source_files": [
+    ".github/workflows/dashboard.yml",
+    "dashboard/README.md",
+    "dashboard/coverage.json",
+    "dashboard/viewer.css",
+    "dashboard/viewer.html",
+    "dashboard/viewer.js",
+    "src/dashboard/model.ts",
+    "tests/dashboard-browser.mjs",
+    "tests/dashboard-fixture.mjs",
+    "tests/dashboard.test.ts",
+    "tools/build-dashboard.mjs"
+  ],
+  "source_sha256": {
+    ".github/workflows/dashboard.yml": "ae014d548c30286f72c947740091e84e9cca0cb39a73e41bd05cbced450ba870",
+    "dashboard/README.md": "d894a959ea375b0d28f7d360f890fa0063247bd9f624b7b672e03e8b610b1def",
+    "dashboard/coverage.json": "9d61d6334c6a828432d31e6af398b4edf5b2c15a352addddc7bf8cce4f2e3b99",
+    "dashboard/viewer.css": "a1c300c9528138fcfa290a15f6db5aaf6870f6ff8749d9ca50143714d05e77b5",
+    "dashboard/viewer.html": "8d01cd9c037c8c81e46beaca42d7467992baab052a638ad7b8e5c04b6e316155",
+    "dashboard/viewer.js": "a9e716f7f7ddfb363a570aef8152ecde61ba25b8b7849f5c0c9e64484a4d73fa",
+    "src/dashboard/model.ts": "fa8286bef0452250242226887ba046abf709c4c65ffa68f2be24ec72c3775c42",
+    "tests/dashboard-browser.mjs": "5b39e017de2aa6dfe4c5808ef8057f525fdb4609c5c72fae591f25651360a9c9",
+    "tests/dashboard-fixture.mjs": "41c556ef61f7d01003142e7fc4a954c0f72ea9d991e5a175f4cd54becc691f63",
+    "tests/dashboard.test.ts": "e8e304e803c10f871acbbf0847e8fec55bc8142642c275f18922efd9a4069eb3",
+    "tools/build-dashboard.mjs": "5aa4c42088b565fc652a0024c50ca438462cfc38418ff9e146fd747a147cb254"
+  },
+  "mcp_verified": true
+}
