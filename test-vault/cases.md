@@ -174,3 +174,26 @@ Synthetic private installation and temporary Git repositories on public CI; no l
 | INT-014 | Integration | P0 | Node integration test | Single lane and competing journal claim. |
 | INT-015 | Integration | P0 | Node integration test | Read denial and cross-installation recovery. |
 | INT-016 | Integration | P0 | Node integration test | Evidence status and release boundaries. |
+
+## v0.0.0.9 installation checks
+
+Synthetic API responses and disposable Git repositories; no live adopter data or credentials.
+
+| Case | Area | Priority | Suggested implementation | Expected outcome |
+| --- | --- | --- | --- | --- |
+| PORT-001 | Installation | P0 | Node test | Empty private installation initialization. |
+| PORT-002 | Installation | P0 | Node test | Public and internal repository refusal. |
+| PORT-003 | Installation | P0 | Node test | Independent installation identity and source pin. |
+| PORT-004 | Installation | P0 | Node test | Explicit scope validation. |
+| PORT-005 | Installation | P0 | Node test | Existing branch refusal and create-only contract. |
+| PORT-006 | Installation | P0 | Node test | Installation readback mismatch. |
+| PORT-007 | Installation | P0 | Node test | Portable connector read and export. |
+| PORT-008 | Installation | P0 | Node test | Repository rename and visibility recheck. |
+| PORT-009 | Installation | P0 | Node test | Fixed origin and bounded API reads. |
+| PORT-010 | Installation | P0 | Node test | Git blob integrity and strict path. |
+| PORT-011 | Installation | P0 | Node test | No upstream or source writes. |
+| PORT-012 | Installation | P0 | Node test | Durable journal atomic replacement. |
+| PORT-013 | Installation | P0 | Node test | Exclusive lock and crash recovery boundary. |
+| PORT-014 | Installation | P0 | Node test | Actual Git initialization and refresh through portable port. |
+| PORT-015 | Installation | P0 | Node test | Lost response and reopen recovery. |
+| PORT-016 | Installation | P0 | Node test | Package inventory excludes adopter state. |
