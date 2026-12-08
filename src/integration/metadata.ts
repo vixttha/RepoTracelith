@@ -1,5 +1,5 @@
 // Closed set of owner-authorized, append-only metadata effects.
-import { appendLegacy } from "../memory/history.ts";
+import { appendLegacy,resolveMembershipEvidence } from "../memory/history.ts";
 import type { History } from "../memory/history.ts";
 import { addProject,proposeRelationship,acceptMembership } from "../mapping/core.ts";
 type Endpoint={kind:"repository"|"project";id:string};
@@ -25,7 +25,8 @@ export function stageMetadata(h:History,revision:string,request:MetadataRequest)
       next=addProject(m,binding,x.id,x.title);recordId=x.id;break;
     case "propose_membership":
       if(!keys(x,["kind","id","repository","project","evidence","rationale","at"]))throw Error("invalid proposal request");
-      next=proposeRelationship(m,binding,{id:x.id,source:{kind:"repository",id:x.repository},target:{kind:"project",id:x.project},kind:"member_of",status:"proposed",evidence:x.evidence,rationale:x.rationale},x.at);recordId=x.id;break;
+      const resolved=resolveMembershipEvidence(h,revision,x.repository,x.evidence,x.at);
+      next=proposeRelationship(resolved.history.legacy,binding,{id:x.id,source:{kind:"repository",id:x.repository},target:{kind:"project",id:x.project},kind:"member_of",status:"proposed",evidence:resolved.evidence,rationale:x.rationale},x.at);recordId=x.id;break;
     case "accept_membership":
       if(!keys(x,["kind","proposalId","decisionId","relationshipId","approvalReference","at","supersedes"]))throw Error("invalid acceptance request");
       next=acceptMembership(m,binding,x);recordId=x.decisionId;break;
