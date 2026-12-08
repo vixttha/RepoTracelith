@@ -1,3 +1,4 @@
+import { createFixture,target as integrationTarget,r,r2,t2,t3 } from "./integration-git-fixture.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
