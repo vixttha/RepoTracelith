@@ -12,7 +12,7 @@ from uuid import uuid4
 from pathlib import Path
 
 SHA = re.compile(r"[0-9a-f]{40}")
-ID = re.compile(r"(br|obs|evt|repo|ws|mem|scope|report)_[0-9a-f]{32}")
+ID = re.compile(r"(br|obs|evt|repo|ws|mem|scope|report|op)_[0-9a-f]{32}")
 
 def require(ok, message):
     if not ok:
@@ -140,7 +140,6 @@ def validate_shapes(state):
     for path, value in state.items():
         require(isinstance(path, str), "invalid canonical path")
         name = schema_name(path)
-        require(name != "operation", "record workflow is not enabled")
         check_schema(value, schemas[name], path)
 
 def initial_state(provider_id, repository, default_branch, source_revision, recorded_at):
@@ -176,10 +175,9 @@ def validate(state):
     require(state.get("repository/repository.json") == m, "repository identity mismatch")
     require(branch_name(m.get("default_branch")).casefold() != "a.r.c.h", "canonical default conflict")
     instant(m.get("installed_at"))
-    require(state.get("config/policy.json") == {"schema_version": 1, "observation_mode": "manual",
-            "branch_deletion": False, "provider_writes": False, "automatic_membership": False}, "unsupported policy")
+    validate_observation_policy(state.get("config/policy.json"),m)
     known_prefixes = {"branches/records/": "br", "observations/runs/": "obs",
-                      "history/events/": "evt", "workspace/memberships/": "mem", "workspace/scopes/": "scope", "reports/proposals/": "report"}
+                      "history/events/": "evt", "workspace/memberships/": "mem", "workspace/scopes/": "scope", "reports/proposals/": "report", "operations/requests/": "op", "operations/receipts/": "op"}
     seen = set()
     live_names = set()
     for path, record in state.items():
@@ -206,14 +204,15 @@ def validate(state):
                 require(name not in live_names, "duplicate present branch")
                 live_names.add(name)
         elif prefix == "observations/runs/":
-            require(record.get("coverage") in ("complete", "partial") and isinstance(record.get("refs"), dict)
+            require(record.get("coverage") in ("complete", "partial", "failed", "unavailable") and isinstance(record.get("refs"), dict)
                     and isinstance(record.get("pages"), int) and not isinstance(record.get("pages"), bool)
                     and record["pages"] >= 0 and isinstance(record.get("limitations"), list)
                     and all(isinstance(x, str) for x in record["limitations"])
-                    and record.get("source") == "github:branches" and sha(record.get("expected_head")), "invalid observation")
+                    and record.get("source") in ("github:branches", "git:ls-remote", "git:bare", "github:rest") and sha(record.get("expected_head")), "invalid observation")
             require(record["coverage"] != "complete" or (record["pages"] > 0 and not record["limitations"]), "false complete coverage")
             require(record["coverage"] != "complete" or ("A.R.C.H" in record["refs"] and m["default_branch"] in record["refs"]), "complete inventory lacks canonical or default ref")
-            require(record["coverage"] != "partial" or bool(record["limitations"]), "partial inventory lacks limitation")
+            require(record["coverage"] == "complete" or bool(record["limitations"]), "incomplete inventory lacks limitation")
+            validate_observation_provenance(record)
             require(record["pages"] > 0 or not record["refs"], "refs without completed pages")
             require("A.R.C.H" not in record["refs"] or record["refs"]["A.R.C.H"] == record["expected_head"], "canonical head disagrees with observation")
             for name, tip in record["refs"].items():
@@ -221,7 +220,7 @@ def validate(state):
             instant(record.get("recorded_at"))
         elif prefix == "history/events/":
             require(ident(record.get("branch_id"), "br") and ident(record.get("observation_id"), "obs")
-                    and record.get("kind") in ("discovered", "tip_changed", "absent", "classification", "retirement", "reinstatement", "correction"), "invalid event")
+                    and record.get("kind") in ("discovered", "tip_changed", "absent", "renamed", "classification", "retirement", "reinstatement", "correction", "context"), "invalid event")
             instant(record.get("recorded_at"))
         elif prefix == "workspace/memberships/":
             require(record.get("workspace_id") == m["workspace_id"] and ident(record.get("branch_id"), "br")
@@ -248,6 +247,7 @@ def validate(state):
         require(r["branch_id"] in records and r["observation_id"] in obs, "dangling event")
     for r in scopes.values():
         require(r["branch_id"] in records, "dangling scope")
+    validate_scope_observations(m,obs,scopes)
     for _, r in entries(state, "workspace/memberships/"):
         require(r["branch_id"] in records and all(i in scopes and scopes[i]["branch_id"] == r["branch_id"] for i in r["scope_ids"]), "dangling membership")
         if r["state"] == "Participating":
@@ -256,17 +256,19 @@ def validate(state):
     validate_workspace_records(state, records, scopes)
     validate_lifecycle(state, records, obs)
     validate_reports(state, records)
+    validate_operations(state, records, obs)
+    validate_context_history(state, records, obs)
     return True
 
 
 def validate_history(state, records, observations):
-    """Replay observation-only history, not accepted lifecycle or rename events."""
+    """Replay observations and verified rename transitions, separately from classifications."""
     installed = instant(state["manifest.json"]["installed_at"])
     ordered = sorted(observations.values(), key=lambda o: instant(o["recorded_at"]))
     seen_times = set()
     by_obs = {}
     for _, event in entries(state, "history/events/"):
-        if event["kind"] in ("discovered", "tip_changed", "absent"):
+        if event["kind"] in ("discovered", "tip_changed", "absent", "renamed"):
             by_obs.setdefault(event["observation_id"], []).append(event)
     replay = {}
     for observation in ordered:
@@ -282,6 +284,20 @@ def validate_history(state, records, observations):
         live = {r["name"]: bid for bid, r in prior.items() if r["presence"] == "present"}
         refs = observation["refs"]
         stamp = observation["recorded_at"]
+        renames = [(bid,e) for bid,e in pending.items() if e["kind"] == "renamed"]
+        require(len(renames) <= 1, "multiple renames in one receipt unsupported")
+        for bid,e in renames:
+            before,after = e["before"],e["after"]
+            old,new = before["name"],after["name"]
+            require(observation["coverage"] == "complete" and live.get(old) == bid and new not in live
+                    and old not in refs and refs.get(new) == before["tip"] == after["tip"]
+                    and before == {k:replay[bid][k] for k in ("name","tip","presence")}
+                    and after["presence"] == "present", "invalid rename replay")
+            live.pop(old)
+            live[new] = bid
+            replay[bid]["name"] = new
+            replay[bid]["previous_names"] = list(dict.fromkeys(replay[bid]["previous_names"] + [old]))
+            del pending[bid]
         for name, tip in refs.items():
             bid = live.get(name)
             after = {"name": name, "tip": tip, "presence": "present"}
@@ -291,9 +307,9 @@ def validate_history(state, records, observations):
                 bid, event = matches[0]
                 require(bid not in replay and event["before"] is None, "discovery reuses identity")
                 del pending[bid]
-                candidates = sorted(i for i, r in prior.items() if ((r["name"] == name or r["tip"] == tip) and r["name"] not in refs) or (r["name"] == name and r["presence"] == "absent"))
+                candidates = sorted(i for i, r in prior.items() if ((r["name"] == name or r["tip"] == tip) and r["name"] not in refs) or (r["name"] == name and r["presence"] == "absent") or name in r["previous_names"])
                 replay[bid] = {**after, "first_seen": stamp, "last_seen": stamp, "last_observation": observation["id"],
-                               "possible_predecessors": candidates, "identity_state": "unresolved" if candidates else "observed"}
+                               "possible_predecessors": candidates, "previous_names": [], "identity_state": "unresolved" if candidates else "observed"}
             else:
                 previous = replay[bid]
                 before = {k: previous[k] for k in ("name", "tip", "presence")}
@@ -315,7 +331,6 @@ def validate_history(state, records, observations):
     require(set(replay) == set(records), "missing branch history or record")
     for bid, expected in replay.items():
         require(all(records[bid][k] == v for k, v in expected.items()), "canonical branch contradicts replay")
-        require(not records[bid]["previous_names"], "rename history unsupported in this checkpoint")
 
 def collect_pages(fetch_page, max_pages=100):
     """Read-only adapter boundary. Callback returns (list of GitHub branch objects, has_next).
@@ -345,30 +360,174 @@ def collect_pages(fetch_page, max_pages=100):
         limitations.append("page bound reached")
     return {"refs": refs, "pages": pages, "coverage": "partial", "limitations": limitations}
 
-def prepare_observation(state, snapshot, provider_id, expected_head, recorded_at):
+def validate_observation_provenance(record):
+    p = record.get("provenance")
+    if p is None:
+        require(record["source"] == "github:branches" and record["coverage"] in ("complete", "partial"), "new observation requires provenance")
+        return
+    require(instant(p["started_at"]) <= instant(p["completed_at"]) <= instant(record["recorded_at"]), "invalid observation time range")
+    require(_nonblank(p["reference"]), "observation source reference required")
+    if record["coverage"] in ("failed", "unavailable"):
+        require(not record["refs"] and record["pages"] == 0 and not p["activity"], "failed observation cannot claim visible refs")
+    if record["coverage"] == "complete":
+        require(p["permission_scope"] in ("public", "authorized_visible"), "complete observation lacks access scope")
+    if p["permission_scope"] == "unavailable":
+        require(record["coverage"] in ("failed", "unavailable"), "unavailable permission cannot establish inventory")
+    metadata = p["metadata"]["activity"]
+    require(metadata not in ("unavailable", "not_requested") or not p["activity"], "activity not accessible")
+    require(metadata != "complete" or (record["coverage"] == "complete" and set(p["activity"]) == set(record["refs"])), "activity coverage incomplete")
+    for name, fact in p["activity"].items():
+        require(record["refs"].get(name) == fact["tip"], "activity revision mismatch")
+
+def validate_scope_observations(manifest, observations, scopes):
+    for obs in observations.values():
+        p=obs.get("provenance")
+        if not p:
+            continue
+        evidence=p.get("work_scopes",[])
+        require((p["metadata"]["integration"]=="partial") == bool(evidence) and
+                (p["metadata"]["release"]=="partial") == bool(evidence),"scope evidence coverage mismatch")
+        if not evidence:
+            continue
+        require(obs["source"]=="github:rest" and obs["coverage"] in ("complete","partial"),"scope evidence source unavailable")
+        require(len({x["scope_id"] for x in evidence})==len(evidence),"duplicate observed scope")
+        for item in evidence:
+            scope=scopes.get(item["scope_id"])
+            require(scope is not None and item["base"]==scope["base"] and item["head"]==scope["head"]
+                    and item["provider_id"]==manifest["provider_id"] and item["repository"]==manifest["repository"]
+                    and item["source_head"]==obs["expected_head"],"scope observation identity mismatch")
+            when=instant(item["recorded_at"])
+            require(instant(p["started_at"])<=when<=instant(p["completed_at"]),"scope evidence time mismatch")
+            require(len({x["name"] for x in item["integration"]})==len(item["integration"]) and
+                    len({x["id"] for x in item["releases"]})==len(item["releases"]),"duplicate provider evidence")
+            for cmp in item["integration"]:
+                branch_name(cmp["name"])
+                require(cmp["base"]==scope["head"] and cmp["reference"]=="github:compare/"+cmp["base"]+"..."+cmp["head"],
+                        "integration comparison mismatch")
+                require(obs["refs"].get(cmp["name"])==cmp["head"],"integration ref not in observed inventory")
+            for release in item["releases"]:
+                require(instant(release["published_at"])<=when and release["reference"]=="github:releases/"+str(release["id"]),
+                        "release evidence mismatch")
+
+def observation_provenance(*, source, refs, pages, coverage, limitations, started_at,
+                           completed_at, permission_scope, reference, activity=None,
+                           activity_coverage="not_requested"):
+    """Build normalized receipt input; caller verifies provider and access."""
+    return {"source": source, "refs": deepcopy(refs), "pages": pages, "coverage": coverage,
+            "limitations": deepcopy(limitations), "provenance": {
+            "scope": "visible_repository_heads", "started_at": started_at, "completed_at": completed_at,
+            "permission_scope": permission_scope, "reference": reference,
+            "metadata": {"activity": activity_coverage, "integration": "not_requested", "release": "not_requested"},
+            "activity": deepcopy(activity or {})}}
+
+def validate_observation_policy(policy,manifest):
+    require(type(policy) is dict and policy.get("schema_version")==1 and
+            policy.get("branch_deletion") is False and policy.get("provider_writes") is False and
+            policy.get("automatic_membership") is False,"unsupported policy")
+    config=policy.get("configuration")
+    if config is None:
+        require(policy["observation_mode"]=="manual","automatic mode requires authorized configuration")
+        return
+    require(all(_nonblank(config[k]) for k in ("actor","authorization","authority_reference")) and
+            instant(config["configured_at"])>=instant(manifest["installed_at"]), "invalid observation configuration")
+    require((policy["observation_mode"]=="manual" and config["interval_seconds"] is None) or
+            (policy["observation_mode"]=="interval" and type(config["interval_seconds"]) is int and config["interval_seconds"]>=60),
+            "invalid configured observation interval")
+
+def prepare_observation_policy(state, *, provider_id, repository, expected_head, mode,
+                               interval_seconds, expected_policy_digest, actor, authorization,
+                               recorded_at, verifier):
+    """Configure an opt-in interval, not a GitHub schedule or provider grant."""
+    validate(state)
+    m=state["manifest.json"]
+    require(type(provider_id) is int and provider_id==m["provider_id"] and repository==m["repository"],"repository identity mismatch")
+    require(mode in ("manual","interval") and ((mode=="manual" and interval_seconds is None) or
+            (mode=="interval" and type(interval_seconds) is int and interval_seconds>=60)),"invalid interval mode")
+    old=state["config/policy.json"]
+    require(library_digest(old)==expected_policy_digest,"stale policy")
+    sysrows=[r for _,r in entries(state,"branches/records/") if r["system_branch"] and r["presence"]=="present"]
+    require(len(sysrows)==1,"canonical identity not observed")
+    row=sysrows[0]
+    _report_target(state,provider_id,repository,expected_head,row["id"],row["tip"],recorded_at)
+    prior=old.get("configuration")
+    require(prior is None or instant(recorded_at)>instant(prior["configured_at"]),"policy time must advance")
+    payload={"mode":mode,"interval_seconds":interval_seconds,"previous_policy_digest":expected_policy_digest}
+    reference=require_authority(verifier,operation="configure_observation",manifest=m,actor=actor,authorization=authorization,
+              expected_head=expected_head,branch_id=row["id"],expected_tip=row["tip"],recorded_at=recorded_at,payload=payload)
+    result=deepcopy(state)
+    result["config/policy.json"]={**old,"observation_mode":mode,"configuration":{
+        "interval_seconds":interval_seconds,"configured_at":recorded_at,"actor":actor,
+        "authorization":authorization,"authority_reference":reference,"expected_head":expected_head,
+        "previous_policy_digest":expected_policy_digest}}
+    validate(result)
+    return result
+
+def observation_due(state, as_of, *, interval_seconds, automatic_enabled=False):
+    """Evaluate a caller-configured trigger; does not schedule or authorize writes."""
+    validate(state)
+    require(type(automatic_enabled) is bool and type(interval_seconds) is int and interval_seconds >= 60,
+            "invalid observation schedule")
+    when = instant(as_of)
+    receipts = [o for _,o in entries(state, "observations/runs/")]
+    last = max(receipts, key=lambda o: instant(o["recorded_at"]), default=None)
+    complete = max((o for o in receipts if o["coverage"] == "complete"), key=lambda o: instant(o["recorded_at"]), default=None)
+    require(when >= instant(state["manifest.json"]["installed_at"]) and
+            (last is None or when >= instant(last["recorded_at"])), "schedule evaluation predates state")
+    due = automatic_enabled and (last is None or (when - instant(last["recorded_at"])).total_seconds() >= interval_seconds)
+    return {"due": due, "automatic_enabled": automatic_enabled, "manual_refresh_available": True,
+            "last_attempt": last["recorded_at"] if last else None,
+            "last_success": complete["recorded_at"] if complete else None,
+            "last_coverage": last["coverage"] if last else "unavailable",
+            "write_authorized": False}
+
+def prepare_observation(state, snapshot, provider_id, expected_head, recorded_at, *, _rename_receipt=None):
     """Return a complete candidate mapping; input and host are unchanged."""
     validate(state)
+    pending = pending_rename_requests(state)
+    require(not pending or (_rename_receipt is not None and len(pending)==1 and _rename_receipt.get("request_id")==pending[0]["id"]),
+            "pending native rename requires result reconciliation before observation publication")
     require(sha(expected_head), "expected canonical head required")
     require(type(provider_id) is int and provider_id == state["manifest.json"]["provider_id"], "wrong repository")
     require(instant(recorded_at) >= instant(state["manifest.json"]["installed_at"]), "observation predates installation")
     for _, previous in entries(state, "observations/runs/"):
         require(instant(recorded_at) > instant(previous["recorded_at"]), "observation must advance time")
-    require(type(snapshot) is dict and set(snapshot) == {"refs", "pages", "coverage", "limitations"}, "malformed observation snapshot")
+    when=instant(recorded_at)
+    require(all(when>=instant(e["recorded_at"]) for prefix in ("history/events/","workspace/memberships/","operations/requests/","operations/receipts/") for _,e in entries(state,prefix)),"observation predates recorded history")
+    require(all(when>=instant(report_time(e)) for _,e in entries(state,"reports/proposals/")),"observation predates report history")
+    config=state["config/policy.json"].get("configuration")
+    require(config is None or when>=instant(config["configured_at"]),"observation predates configuration")
+    require(type(snapshot) is dict and set(snapshot) in ({"refs", "pages", "coverage", "limitations"}, {"refs", "pages", "coverage", "limitations", "source", "provenance"}), "malformed observation snapshot")
     result = deepcopy(state)
     rid = result["manifest.json"]["id"]
     oid = allocate("obs", result)
     obs = {"schema_version": 1, "id": oid, "repository_id": rid, "source": "github:branches",
            "recorded_at": recorded_at, "expected_head": expected_head,
-           **{key: deepcopy(snapshot[key]) for key in ("refs", "pages", "coverage", "limitations")}}
+           **{key: deepcopy(snapshot[key]) for key in ("refs", "pages", "coverage", "limitations")},
+           **{key: deepcopy(snapshot[key]) for key in ("source", "provenance") if key in snapshot}}
     check_schema(obs, strict_json((SCHEMA_ROOT / "schemas/v1/observation.schema.json").read_text(encoding="utf-8")))
     result["observations/runs/" + oid + ".json"] = obs
     prior = entries(result, "branches/records/")
     by_name = {r["name"]: (p, r) for p, r in prior if r["presence"] == "present"}
-    def event(kind, record, before):
+    def event(kind, record, before, **extra):
         eid = allocate("evt", result)
         result["history/events/" + eid + ".json"] = {"schema_version": 1, "id": eid, "repository_id": rid,
             "branch_id": record["id"], "observation_id": oid, "kind": kind, "recorded_at": recorded_at,
-            "before": before, "after": {"name": record["name"], "tip": record["tip"], "presence": record["presence"]}}
+            "before": before, "after": {"name": record["name"], "tip": record["tip"], "presence": record["presence"]}, **extra}
+    if _rename_receipt is not None:
+        receipt = deepcopy(_rename_receipt)
+        require(receipt["outcome"] == "verified", "rename is not verified")
+        receipt["result_observation_id"] = oid
+        result["operations/receipts/" + receipt["id"] + ".json"] = receipt
+        old, new = receipt["old_ref"], receipt["new_ref"]
+        require(old in by_name and new not in by_name and old not in obs["refs"]
+                and obs["refs"].get(new) == receipt["old_tip"], "rename readback mismatch")
+        path, record = by_name.pop(old)
+        require(record["id"] == receipt["branch_id"] and record["tip"] == receipt["old_tip"], "rename lineage mismatch")
+        before = {"name":old,"tip":record["tip"],"presence":"present"}
+        record["name"] = new
+        record["previous_names"] = list(dict.fromkeys(record["previous_names"] + [old]))
+        by_name[new] = (path,record)
+        event("renamed",record,before,operation_receipt_id=receipt["id"])
     for name, tip in sorted(obs["refs"].items()):
         branch_name(name); require(sha(tip), "invalid observed tip")
         if name in by_name:
@@ -381,7 +540,7 @@ def prepare_observation(state, snapshot, provider_id, expected_head, recorded_at
             bid = allocate("br", result)
             candidates = [r["id"] for _, r in prior if (r["name"] == name or r["tip"] == tip) and r["name"] not in obs["refs"]]
             # Reused names are never silently reattached, even if the tip is unchanged.
-            candidates += [r["id"] for _, r in prior if r["name"] == name and r["presence"] == "absent"]
+            candidates += [r["id"] for _, r in prior if (r["name"] == name and r["presence"] == "absent") or name in r["previous_names"]]
             record = {"schema_version": 1, "id": bid, "repository_id": rid, "name": name, "tip": tip,
                       "presence": "present", "system_branch": name == "A.R.C.H", "identity_state": "unresolved" if candidates else "observed",
                       "possible_predecessors": sorted(set(candidates)), "previous_names": [],
@@ -420,15 +579,21 @@ def _library_projection(state, source_head, generated_at, stale_after_seconds):
     manifest = state["manifest.json"]
     observations = {r["id"]: r for _, r in entries(state, "observations/runs/")}
     latest = max(observations.values(), key=lambda r: instant(r["recorded_at"]), default=None)
+    successful = max((o for o in observations.values() if o["coverage"] == "complete"), key=lambda r: instant(r["recorded_at"]), default=None)
     require(latest is None or at >= instant(latest["recorded_at"]), "view predates observation")
     require(at >= instant(manifest["installed_at"]), "view predates installation")
+    config=state["config/policy.json"].get("configuration")
+    require(config is None or at>=instant(config["configured_at"]), "view predates observation configuration")
     require(all(at >= instant(report_time(e)) for _, e in entries(state, "reports/proposals/")), "view predates report history")
     require(all(at >= instant(e["recorded_at"]) for _, e in entries(state, "history/events/")), "view predates recorded history")
+    require(all(at >= instant(d["recorded_at"]) for _, d in entries(state, "workspace/memberships/")), "view predates workspace history")
+    require(all(at >= instant(d["recorded_at"]) for prefix in ("operations/requests/", "operations/receipts/") for _,d in entries(state,prefix)), "view predates operation history")
     by_branch = {}
     for path, event in entries(state, "history/events/"):
         by_branch.setdefault(event["branch_id"], []).append((path, event))
     rows = []
     reports = report_projection(state, generated_at)
+    pending = {q["branch_id"]:q for q in pending_rename_requests(state)}
     for path, record in entries(state, "branches/records/"):
         row = deepcopy(record)
         receipt = observations[record["last_observation"]]
@@ -443,6 +608,9 @@ def _library_projection(state, source_head, generated_at, stale_after_seconds):
             current = "absent"
         fresh = "stale" if (at - observed_at).total_seconds() >= stale_after_seconds else "fresh"
         attention = []
+        if record["id"] in pending:
+            current = "unresolved"
+            attention.append("native_rename_reconciliation_required")
         if fresh == "stale":
             attention.append("stale_observation")
         if current == "unresolved":
@@ -453,6 +621,29 @@ def _library_projection(state, source_head, generated_at, stale_after_seconds):
             attention.append("recorded_blocked")
         if record["completion"] == "Incomplete":
             attention.append("recorded_incomplete")
+        activity = None
+        facts = [e for _,e in history if e["kind"] in ("discovered","tip_changed","absent","renamed")]
+        for o in sorted(observations.values(), key=lambda x: instant(x["recorded_at"]), reverse=True):
+            if instant(o["recorded_at"]) < instant(record["first_seen"]):
+                break
+            lineage = max((e for e in facts if instant(e["recorded_at"]) <= instant(o["recorded_at"])), key=lambda e:instant(e["recorded_at"]), default=None)
+            if lineage is None or lineage["after"]["presence"] != "present":
+                continue
+            fact = o.get("provenance", {}).get("activity", {}).get(lineage["after"]["name"])
+            if fact and fact["tip"] == record["tip"]:
+                age = (at - instant(fact["committed_at"])).total_seconds()
+                activity = {**fact, "observation_id": o["id"], "source": o["source"], "age_seconds": int(age) if age >= 0 else None, "status": "commit_timestamp_claim" if age >= 0 else "future_timestamp_unresolved"}
+                if age >= 30 * 86400:
+                    attention.append("old_commit_timestamp")
+                break
+        context = record.get("context")
+        if record["possible_predecessors"]:
+            attention.append("possible_predecessor_or_duplicate")
+        if record["historical_role"]=="Superseded Work" or (context and any(r["kind"]=="superseded_by" for r in context["data"]["relationships"])):
+            attention.append("recorded_supersession")
+        last_change = max((e["recorded_at"] for e in facts if e["kind"] in ("discovered","tip_changed")), key=instant, default=None)
+        if last_change and current=="present" and latest and latest["coverage"]=="complete" and (observed_at-instant(last_change)).total_seconds()>=30*86400:
+            attention.append("possible_inactivity_from_observed_tips")
         claims = reports.get(record["id"], [])
         if any(c["effective_status"] == "unresolved" for c in claims):
             attention.append("report_reconciliation_required")
@@ -460,6 +651,9 @@ def _library_projection(state, source_head, generated_at, stale_after_seconds):
             attention.append("reported_blocker")
         row.update({
             "reports": claims,
+            **({"pending_operation_path":"operations/requests/"+pending[record["id"]]["id"]+".json"} if record["id"] in pending else {}),
+            "observed_activity": activity,
+            "last_observed_tip_change_at": last_change,
             "record_path": path,
             "current_presence": current,
             "freshness": fresh,
@@ -473,14 +667,19 @@ def _library_projection(state, source_head, generated_at, stale_after_seconds):
             "observation_limitations": deepcopy(receipt["limitations"]),
             "history": [{"path": p, "id": e["id"], "kind": e["kind"], "recorded_at": e["recorded_at"],
                          "before": deepcopy(e["before"]), "after": deepcopy(e["after"]),
+                         "occurred_at": e.get("occurred_at"),
+                         "chronology": "occurrence_unavailable" if e.get("occurred_at") is None else "occurrence_recorded_separately",
+                         "source": observations[e["observation_id"]]["source"],
                          "observation_path": "observations/runs/" + e["observation_id"] + ".json",
-                         **({"decision": deepcopy(e)} if e["kind"] in LIFECYCLE_KINDS else {})}
+                         **({"decision": deepcopy(e)} if e["kind"] in LIFECYCLE_KINDS else {}),
+                         **({"context_decision":deepcopy(e)} if e["kind"]=="context" else {}),
+                         **({"operation_receipt_path":"operations/receipts/"+e["operation_receipt_id"]+".json"} if e["kind"]=="renamed" else {})}
                         for p, e in history],
             "source_reference": {"repository": manifest["repository"], "commit": record["tip"],
                                  "reachability": "unverified"},
             "classification_provenance": "decision_recorded_not_authenticated" if any(e["kind"] in LIFECYCLE_KINDS for _, e in history) else "recorded_not_authenticated",
-            "relationship_status": "not_evaluated",
-            "context_status": "not_recorded"
+            "relationship_status": "recorded_claims" if context and context["data"]["relationships"] else "not_evaluated",
+            "context_status": "recorded_current_revision" if context and context["revision"]==record["tip"] else "recorded_prior_revision" if context else "not_recorded"
         })
         rows.append(row)
     rows.sort(key=lambda row: (row["name"].casefold(), row["name"], row["id"]))
@@ -493,6 +692,10 @@ def _library_projection(state, source_head, generated_at, stale_after_seconds):
             "observation_id": latest["id"] if latest else None,
             "last_observed_at": latest["recorded_at"] if latest else None,
             "observation_source": latest["source"] if latest else None,
+            "observation_provenance": deepcopy(latest.get("provenance")) if latest else None,
+            "observation_configuration": {"mode":state["config/policy.json"]["observation_mode"],"interval_seconds":config["interval_seconds"] if config else None,"host_schedule_activation":"unverified"},
+            "last_successful_observation_id": successful["id"] if successful else None,
+            "last_successful_observation_at": successful["recorded_at"] if successful else None,
             "observation_path": "observations/runs/" + latest["id"] + ".json" if latest else None,
             "limitations": deepcopy(latest["limitations"]) if latest else ["no observation recorded"],
             "counts": {"total": len(rows),
@@ -536,6 +739,14 @@ def search_library(state, source_head, generated_at, *, query="", filters=None,
                 values.extend([decision["reason"], decision["lessons"] or "", decision["tree"]])
                 values.extend(decision["before_classification"].values())
                 values.extend(decision["after_classification"].values())
+        if row.get("context"):
+            context = row["context"]["data"]
+            values.extend(context[k] or "" for k in ("description","what_happened","remaining","next_context"))
+            for rel in context["relationships"]:
+                values.extend((rel["kind"],rel["branch_id"]))
+        for event in row["history"]:
+            if "context_decision" in event:
+                values.extend(event["context_decision"]["after_context"][k] or "" for k in ("description","what_happened","remaining","next_context"))
         for claim in row["reports"]:
             values.extend(claim["proposal"][k] for k in ("id", "proposed_field", "proposed_value", "reason"))
         haystack = "\n".join(values).casefold()
@@ -595,7 +806,7 @@ def check_library_views(state, source_head, as_of, stored_index, stored_markdown
     # the evaluation timestamp differs. Regeneration never refreshes evidence.
     by_id = {row["id"]: row for row in expected["branches"]}
     result["regeneration_required"] = (expected["freshness"] != current["freshness"] or
-        any(row["freshness"] != by_id[row["id"]]["freshness"] or row["reports"] != by_id[row["id"]]["reports"] for row in current["branches"]))
+        any(row["freshness"] != by_id[row["id"]]["freshness"] or row["reports"] != by_id[row["id"]]["reports"] or row["attention"] != by_id[row["id"]]["attention"] for row in current["branches"]))
     return result
 
 def render_repository_library(index):
@@ -606,15 +817,25 @@ def render_repository_library(index):
              "", "Generated: " + markdown_literal(index["generated_at"]),
              "", "Coverage: " + index["coverage"] + " | Freshness: " + index["freshness"],
              "", "Observation source: " + markdown_literal(index["observation_source"] or "unavailable"),
-             "", "Last observed: " + markdown_literal(index["last_observed_at"] or "unavailable"),
+             "", "Last attempted observation: " + markdown_literal(index["last_observed_at"] or "unavailable"),
+             "", "Last complete observation: " + markdown_literal(index["last_successful_observation_at"] or "unavailable"),
              "", "[Workspace Branch Coordination](WORKSPACE.md) · [Machine-readable index](branch-index.json)", "",
              "Recorded SHAs are references, not backups. Source reachability, dependencies and classification authority are not verified by this view.",
              "", "Known identities: " + str(index["counts"]["total"]) + " | Present: " + str(index["counts"]["present"]) +
              " | Absent: " + str(index["counts"]["absent"]) + " | Unresolved: " + str(index["counts"]["unresolved"]), ""]
     if index["observation_path"]:
         lines += ["[Latest observation receipt](../" + index["observation_path"] + ")", ""]
+    lines += ["", "Observation configuration: " + index["observation_configuration"]["mode"] + " | Host schedule activation: unverified"]
+    if index["observation_provenance"]:
+        p = index["observation_provenance"]
+        lines += ["", "Scope: " + markdown_literal(p["scope"]) + " | Access: " + markdown_literal(p["permission_scope"]),
+                  "", "Metadata: " + markdown_literal(", ".join(k + ": " + v for k,v in sorted(p["metadata"].items())))]
+    else:
+        lines += ["", "Detailed source/access provenance unavailable (legacy receipt or no observation)."]
     for limitation in index["limitations"]:
         lines.append("- Coverage limitation: " + markdown_literal(limitation))
+    if any(row.get("pending_operation_path") for row in index["branches"]):
+        lines += ["", "Native rename reconciliation pending. Ordinary observation publication is suspended to preserve identity; last recorded facts are not current confirmation."]
     lines += ["", "## Inventory", "",
               "Search the JSON index or use the read-only library helper to filter independent dimensions. Attention labels are advisory.", "",
               "| Branch / canonical record | Presence / freshness | Purpose / disposition / historical role | Activity / completion / integration / restrictions | Evidence / history |",
@@ -635,8 +856,12 @@ def render_repository_library(index):
         evidence = "[Observation](../" + row["observation_path"] + ") · tip " + row["tip"]
         if row["history"]:
             evidence += " · [" + row["history"][-1]["kind"] + "](../" + row["history"][-1]["path"] + ") · " + str(len(row["history"])) + " event(s)"
+        if row.get("pending_operation_path"):
+            evidence += " · [Unresolved rename](../" + row["pending_operation_path"] + ")"
         if row["previous_names"]:
             evidence += " · prior names: " + ", ".join(markdown_literal(n) for n in row["previous_names"])
+        if row.get("context"):
+            evidence += " · [Context](../history/events/" + row["context"]["event_id"] + ".json): " + markdown_literal(row["context"]["data"]["description"])
         if row["reports"]:
             evidence += " · " + " · ".join("[report " + c["effective_status"] + "](../" + c["proposal_path"] + ")" for c in row["reports"])
         lines.append("| " + " | ".join((label, status, lifecycle, condition, evidence)) + " |")
@@ -681,7 +906,7 @@ def validate_workspace_records(state, records, scopes):
             require(relation["branch_id"] in records and relation["branch_id"] != scope["branch_id"], "invalid workspace relationship")
             _check_evidence([relation["evidence"]], when, scope["head"])
     previous = {}
-    last_current = {}
+    outstanding_scopes = {}
     memberships = sorted((r for _, r in entries(state, "workspace/memberships/")),
                          key=lambda r: (instant(r["recorded_at"]), r["id"]))
     for member in memberships:
@@ -702,22 +927,28 @@ def validate_workspace_records(state, records, scopes):
                               "Not Participating": ("released", "withdrawn", "excluded")}[member["state"]], "decision basis conflicts with membership")
             if member["state"] == "Participating":
                 require(any(s["release_condition"] in ("Unreleased", "Mixed") for s in selected), "participation requires evidenced unreleased scope")
-            outstanding = last_current.get(branch["id"])
+            outstanding = outstanding_scopes.get(branch["id"], {})
             if basis == "released":
                 require(bool(selected) and all(s["release_condition"] == "Released" for s in selected), "release closure requires released scopes")
                 if outstanding:
-                    former = [scopes[sid] for sid in outstanding["scope_ids"] if scopes[sid]["release_condition"] != "Released"]
-                    require(all(any((s["base"], s["head"]) == (p["base"], p["head"]) for s in selected) for p in former),
+                    require(all(any((s["base"], s["head"]) == key for s in selected) for key in outstanding),
                             "release closure leaves prior scope unreconciled")
             if basis == "excluded":
-                require(outstanding is None, "participating work requires release or explicit withdrawal")
+                require(not outstanding, "participating work requires release or explicit withdrawal")
                 require(not any(s["release_condition"] in ("Unreleased", "Mixed") for s in selected), "exclusion conflicts with unreleased scope")
         else:
             require(old is None or not _extended(old, WORKSPACE_DECISION_FIELDS), "legacy decision cannot supersede evidenced decision")
         if member["state"] == "Participating":
-            last_current[branch["id"]] = member
+            outstanding = outstanding_scopes.setdefault(branch["id"], {})
+            for sid in member["scope_ids"]:
+                scope = scopes[sid]
+                key = (scope["base"], scope["head"])
+                if scope["release_condition"] == "Released" and _extended(scope, WORK_SCOPE_FIELDS):
+                    outstanding.pop(key, None)
+                elif scope["release_condition"] != "Released":
+                    outstanding[key] = sid
         elif member["state"] == "Not Participating":
-            last_current.pop(branch["id"], None)
+            outstanding_scopes.pop(branch["id"], None)
         previous[branch["id"]] = member
 
 
@@ -725,7 +956,7 @@ def validate_workspace_records(state, records, scopes):
 # Authority is externally established, never derived from a report or role label.
 AUTHORITY_OPERATIONS = {"read": "Reader", "submit_report": "Reporter",
                         "review_report": "Approver", "workspace_decision": "Approver",
-                        "lifecycle_decision": "Approver"}
+                        "lifecycle_decision": "Approver", "context_decision": "Approver", "configure_observation": "Approver", "automatic_observation": "Operator", "rename_request": "Operator", "rename_result": "Operator", "rename_execute": "Operator"}
 
 def require_authority(verifier, *, operation, manifest, actor, authorization,
                       expected_head, branch_id, expected_tip, recorded_at, payload):
@@ -842,6 +1073,7 @@ def _report_target(state, provider_id, repository, expected_head, branch_id, exp
     require(all(at >= instant(e["recorded_at"]) for _, e in entries(state, "observations/runs/")), "report predates observation")
     require(all(at >= instant(e["recorded_at"]) for _, e in entries(state, "history/events/")), "report predates lifecycle history")
     require(all(at >= instant(e["recorded_at"]) for _, e in entries(state, "workspace/memberships/")), "report predates workspace history")
+    require(all(at >= instant(e["recorded_at"]) for prefix in ("operations/requests/","operations/receipts/") for _,e in entries(state,prefix)), "decision predates operation history")
     branch = state.get("branches/records/" + branch_id + ".json")
     require(branch is not None, "unknown stable branch ID")
     return m, branch
@@ -918,6 +1150,18 @@ def report_projection(state, generated_at):
             gaps.append("evidence_incomplete")
         if (instant(generated_at) - instant(p["submitted_at"])).total_seconds() >= 604800:
             gaps.append("report_stale")
+        if status == "accepted" and p["proposed_field"] in ("purpose", "activity", "completion") and row[p["proposed_field"]] != p["proposed_value"]:
+            gaps.append("accepted_classification_changed")
+        if status == "accepted" and p["proposed_field"] not in ("purpose", "activity", "completion"):
+            member = latest_memberships(state).get(p["branch_id"])
+            decision = state[last["decision_path"]]
+            if member is None or not _extended(member, WORKSPACE_DECISION_FIELDS):
+                gaps.append("accepted_workspace_context_changed")
+            elif p["proposed_field"] == "membership":
+                if member["id"] != decision["id"]:
+                    gaps.append("accepted_workspace_context_changed")
+            elif decision["id"] not in member["scope_ids"] or member["state"] != "Participating":
+                gaps.append("accepted_workspace_context_changed")
         if status in ("pending", "unresolved", "accepted") and p["proposed_field"] in ("purpose", "activity", "completion", "membership"):
             others = [q for q in proposals.values() if q["id"] != p["id"] and
                       (q["branch_id"], q["expected_tip"], q["proposed_field"]) ==
@@ -974,9 +1218,9 @@ def validate_lifecycle(state, records, observations):
             require(e["before"] == e["after"] and e["before"]["presence"] == "present"
                     and receipt["refs"].get(e["before"]["name"]) == e["before"]["tip"],
                     "lifecycle decision changes or contradicts observed ref")
-            require(e["before"]["name"] == row["name"] and when >= instant(row["first_seen"]), "lifecycle identity mismatch")
+            require(when >= instant(row["first_seen"]), "lifecycle identity mismatch")
             observed_events = [o for _, o in entries(state, "history/events/")
-                               if o["branch_id"] == bid and o["kind"] in ("discovered", "tip_changed", "absent")
+                               if o["branch_id"] == bid and o["kind"] in ("discovered", "tip_changed", "absent", "renamed")
                                and instant(o["recorded_at"]) <= when]
             latest_fact = max(observed_events, key=lambda o: instant(o["recorded_at"]), default=None)
             require(latest_fact is not None and latest_fact["after"] == e["before"]
@@ -1168,6 +1412,12 @@ def dependency_analysis(state, source_head, generated_at, branch_id, *, pull_req
                         signal("branch_relationships", "declared_relationship", "workspace:scope", scope["path"],
                                relation["kind"] + ": " + entry["branch_id"] + " -> " + relation["branch_id"],
                                "reported", relation["evidence"]["recorded_at"])
+    for _, record in entries(state,"branches/records/"):
+        context=record.get("context")
+        if context:
+            for rel in context["data"]["relationships"]:
+                if branch_id in (record["id"],rel["branch_id"]):
+                    signal("branch_relationships","declared_relationship","branch:context","history/events/"+context["event_id"]+".json",rel["kind"]+": "+record["id"]+" -> "+rel["branch_id"],"reported",rel["evidence"]["recorded_at"])
     for _, event in entries(state, "history/events/"):
         if event["kind"] == "retirement" and event.get("replacement_branch_id") and branch_id in (event["branch_id"], event["replacement_branch_id"]):
             signal("branch_relationships", "recorded_replacement", "lifecycle:event",
@@ -1214,6 +1464,258 @@ def collect_open_pr_pages(fetch_page, *, manifest, source_head, tip, recorded_at
     return {"provider_id": manifest["provider_id"], "repository": manifest["repository"],
             "source_head": source_head, "tip": tip, "recorded_at": recorded_at,
             "coverage": "partial" if limitations else "complete", "limitations": limitations, "items": items}
+
+
+
+def _context_data(data, records, bid, tip, when):
+    require(_nonblank(data["description"]) and all(data[k] is None or _nonblank(data[k]) for k in ("what_happened","remaining","next_context")), "blank context")
+    for ref in data["source_references"]:
+        require(_nonblank(ref["reference"]) and (ref["path"] is None or _nonblank(ref["path"])), "blank source reference")
+    for rel in data["relationships"]:
+        require(rel["branch_id"] in records and rel["branch_id"] != bid, "invalid context relationship")
+        _check_evidence([rel["evidence"]],when,tip)
+    for pr in data["pull_requests"]:
+        _check_evidence([pr["evidence"]],when,tip)
+
+def validate_context_history(state, records, observations):
+    for bid,row in records.items():
+        history = sorted((e for _,e in entries(state,"history/events/") if e["branch_id"]==bid and e["kind"]=="context"),
+                         key=lambda e:(instant(e["recorded_at"]),e["id"]))
+        prev = None
+        for e in history:
+            when = instant(e["recorded_at"])
+            require(not row["system_branch"] and when >= instant(row["first_seen"]), "invalid context target")
+            require(prev is None or when > instant(prev["recorded_at"]), "ambiguous context history")
+            require(e["previous_context_id"]==(prev["id"] if prev else None) and
+                    e["before_context"]==(prev["after_context"] if prev else None), "context ancestry mismatch")
+            require(e["before"]==e["after"], "context cannot change observed facts")
+            facts=[f for _,f in entries(state,"history/events/") if f["branch_id"]==bid and
+                   f["kind"] in ("discovered","tip_changed","absent","renamed") and instant(f["recorded_at"])<=when]
+            latest=max(facts,key=lambda f:instant(f["recorded_at"]),default=None)
+            require(latest is not None and latest["after"]==e["before"], "context target revision mismatch")
+            obs=observations[e["observation_id"]]
+            require(instant(obs["recorded_at"])<=when, "context receipt postdates decision")
+            if e["before"]["presence"]=="present":
+                require(obs["refs"].get(e["before"]["name"])==e["before"]["tip"], "context receipt mismatch")
+            else:
+                require(obs["coverage"]=="complete" and e["before"]["name"] not in obs["refs"], "context absence receipt mismatch")
+            require(all(_nonblank(e[k]) for k in ("actor","authorization","authority_reference","reason")) and bool(e["evidence"]), "context provenance required")
+            require(e["occurred_at"] is None or instant(e["occurred_at"])<=when, "context occurrence postdates record")
+            _check_evidence(e["evidence"],when,e["before"]["tip"])
+            _context_data(e["after_context"],records,bid,e["before"]["tip"],when)
+            prev=e
+        if prev:
+            require(row.get("context")=={"event_id":prev["id"],"revision":prev["before"]["tip"],"data":prev["after_context"]},
+                    "current context contradicts history")
+        else:
+            require("context" not in row,"context requires historical decision")
+
+def prepare_context_decision(state, *, provider_id, repository, expected_head, branch_id, expected_tip,
+                             expected_previous, data, actor, authorization, reason, evidence,
+                             recorded_at, verifier, occurred_at=None):
+    """Append attributable context to a stable branch identity, not a provider fact."""
+    m,row=_report_target(state,provider_id,repository,expected_head,branch_id,expected_tip,recorded_at)
+    require(row["tip"]==expected_tip and not row["system_branch"], "context target mismatch")
+    old=row.get("context")
+    require(expected_previous==(old["event_id"] if old else None), "stale prior context")
+    result=deepcopy(state)
+    eid=allocate("evt",result)
+    fact={k:row[k] for k in ("name","tip","presence")}
+    event={"schema_version":1,"id":eid,"repository_id":m["id"],"branch_id":branch_id,
+           "observation_id":row["last_observation"],"kind":"context","recorded_at":recorded_at,
+           "before":fact,"after":deepcopy(fact),"actor":actor,"authorization":authorization,"reason":reason,
+           "expected_head":expected_head,"occurred_at":occurred_at,
+           "before_context":deepcopy(old["data"]) if old else None,"after_context":deepcopy(data),
+           "previous_context_id":expected_previous,"evidence":deepcopy(evidence)}
+    event["authority_reference"]=require_authority(verifier,operation="context_decision",manifest=m,
+           actor=actor,authorization=authorization,expected_head=expected_head,branch_id=branch_id,
+           expected_tip=expected_tip,recorded_at=recorded_at,payload={k:v for k,v in event.items() if k!="id"})
+    result["history/events/"+eid+".json"]=event
+    result["branches/records/"+branch_id+".json"]["context"]={"event_id":eid,"revision":expected_tip,"data":deepcopy(data)}
+    validate(result)
+    return result
+
+OP_FIELDS = frozenset(("actor","authority_reference","expected_head","preflight_observation_id","reason","review"))
+
+def _rename_names(manifest, old, new, refs):
+    branch_name(old); branch_name(new)
+    protected = ("a.r.c.h", manifest["default_branch"].casefold())
+    require(old.casefold() not in protected and new.casefold() not in protected
+            and not new.casefold().startswith("a.r.c.h/"), "protected rename target")
+    require(old.casefold() != new.casefold(), "case-only rename unsupported")
+    for name in refs:
+        folded = name.casefold()
+        require(folded != new.casefold() and not folded.startswith(new.casefold()+"/")
+                and not new.casefold().startswith(folded+"/"), "destination collision")
+
+def _operation_common(record):
+    require(OP_FIELDS <= set(record) and record["kind"] == "rename" and
+            all(_nonblank(record[k]) for k in ("actor","authorization","authority_reference","reason","preservation_plan")),
+            "operation requires active contract and authority")
+    require(record["coverage"] == "complete" and record["preflight"] == "passed", "operation preflight incomplete")
+    _check_review(record["review"], record["expected_tip"], record["expected_tree"], instant(record["recorded_at"]))
+    require(record["dependency_review"] == [{"reference":record["review"]["checks"][k]["reference"],
+                "revision":record["expected_tip"]} for k in sorted(DEPENDENCY_CHECKS)], "dependency references mismatch")
+
+def _rename_expected_refs(request, before, canonical_head):
+    refs = deepcopy(before["refs"])
+    refs["A.R.C.H"] = canonical_head
+    refs[request["destination"]] = refs.pop(request["name"])
+    return refs
+
+def validate_operations(state, records, observations):
+    m = state["manifest.json"]
+    requests = {v["id"]:v for _,v in entries(state,"operations/requests/")}
+    results = {}
+    events = [e for _,e in entries(state,"history/events/") if e["kind"]=="renamed"]
+    rename_events = {e["operation_receipt_id"]:e for e in events}
+    require(len(rename_events)==len(events), "duplicate rename receipt event")
+    for q in requests.values():
+        _operation_common(q)
+        require(q["record_type"]=="request" and q["branch_id"] in records, "invalid operation request")
+        before = observations.get(q["preflight_observation_id"])
+        require(before is not None and before["coverage"]=="complete" and before["refs"].get(q["name"])==q["expected_tip"]
+                and instant(before["recorded_at"])<=instant(q["recorded_at"]), "request lacks complete preflight observation")
+        require(instant(q["review"]["recorded_at"]) >= instant(before["recorded_at"]), "dependency review predates preflight")
+        _rename_names(m,q["name"],q["destination"],before["refs"])
+        facts = [e for _,e in entries(state,"history/events/") if e["branch_id"]==q["branch_id"]
+                 and e["kind"] in ("discovered","tip_changed","absent","renamed")
+                 and instant(e["recorded_at"])<=instant(q["recorded_at"])]
+        latest = max(facts,key=lambda e:instant(e["recorded_at"]),default=None)
+        require(latest is not None and latest["after"]=={"name":q["name"],"tip":q["expected_tip"],"presence":"present"},
+                "request does not bind stable historical identity")
+    for p in sorted((v for _,v in entries(state,"operations/receipts/")),key=lambda x:(instant(x["recorded_at"]),x["id"])):
+        _operation_common(p)
+        require(p["record_type"]=="receipt" and p["request_id"] in requests and {"previous_receipt_id","observed_refs","observed_coverage","observed_limitations"} <= set(p), "receipt requires active readback contract")
+        previous=results.get(p["request_id"])
+        require(p["previous_receipt_id"]==(previous["id"] if previous else None), "receipt ancestry mismatch")
+        require(previous is None or (previous["outcome"]=="unresolved" and instant(p["recorded_at"])>instant(previous["recorded_at"]) and p["native_method"]==previous["native_method"] and (previous["native_reference"] is None or p["native_reference"]==previous["native_reference"])), "terminal receipt or conflicting native evidence")
+        q = requests[p["request_id"]]
+        shared = ("repository_id","branch_id","name","destination","expected_tip","expected_tree","kind","dependency_review",
+                  "coverage","preservation_plan","expected_side_effects","authorization","actor","reason","review","preflight_observation_id")
+        require(all(p[k]==q[k] for k in shared) and instant(p["recorded_at"])>instant(q["recorded_at"]), "receipt contradicts request")
+        require(p["old_ref"]==q["name"] and p["old_tip"]==q["expected_tip"],"receipt old target mismatch")
+        require(all(branch_name(n)==n and sha(t) for n,t in p["observed_refs"].items()),"invalid receipt observed refs")
+        require((p["observed_coverage"]=="complete")== (not p["observed_limitations"]), "receipt coverage mismatch")
+        require(p["observed_coverage"] not in ("failed","unavailable") or not p["observed_refs"], "unavailable receipt claims refs")
+        require(p["new_ref"]==(q["destination"] if q["destination"] in p["observed_refs"] else None) and p["new_tip"]==p["observed_refs"].get(q["destination"]), "receipt observed destination mismatch")
+        if p["outcome"]=="verified":
+            require(p["provider_outcome"]=="succeeded" and p["side_effects_verified"] is True and _nonblank(p["native_reference"])
+                    and p["new_ref"]==q["destination"] and p["new_tip"]==q["expected_tip"] and p["new_tree"]==q["expected_tree"]
+                    and bool(p["readback"]), "unverified native outcome")
+            obs = observations.get(p["result_observation_id"])
+            require(obs is not None and obs["coverage"]=="complete" and obs["expected_head"]==p["expected_head"]
+                    and obs["recorded_at"]==p["recorded_at"] and p["observed_coverage"]=="complete" and obs["refs"]==p["observed_refs"]==_rename_expected_refs(q,observations[q["preflight_observation_id"]],p["expected_head"]),
+                    "rename post-operation inventory mismatch")
+            require((p["native_method"]=="git:branch-m" and obs["source"]=="git:bare") or
+                    (p["native_method"]=="github:branch-rename" and obs["source"]=="github:rest"), "native evidence transport mismatch")
+            e = rename_events.pop(p["id"],None)
+            require(e is not None and e["branch_id"]==q["branch_id"] and e["observation_id"]==obs["id"]
+                    and e["before"]=={"name":q["name"],"tip":q["expected_tip"],"presence":"present"}
+                    and e["after"]=={"name":q["destination"],"tip":q["expected_tip"],"presence":"present"},"rename history missing")
+        else:
+            require(p["result_observation_id"] is None and p["id"] not in rename_events, "failed/unresolved rename changes identity")
+            require(p["outcome"]!="failed" or (p["provider_outcome"]=="failed" and p["observed_coverage"]=="complete"
+                    and p["observed_refs"]=={**observations[q["preflight_observation_id"]]["refs"],"A.R.C.H":p["expected_head"]}
+                    and p["new_tree"]==q["expected_tree"] and p["side_effects_verified"] and bool(p["readback"])), "failed outcome lacks unchanged readback")
+        results[p["request_id"]]=p
+    require(not rename_events,"rename event has no verified operation receipt")
+    ordered=sorted(requests.values(),key=lambda q:instant(q["recorded_at"]))
+    for old,new in zip(ordered,ordered[1:]):
+        prior=results.get(old["id"])
+        require(prior is not None and prior["outcome"]!="unresolved" and instant(prior["recorded_at"])<instant(new["recorded_at"]),"overlapping or unresolved operations")
+
+def latest_operation_receipts(state):
+    result={}
+    for _,p in sorted(entries(state,"operations/receipts/"),key=lambda pair:(instant(pair[1]["recorded_at"]),pair[1]["id"])):
+        result[p["request_id"]]=p
+    return result
+
+def pending_rename_requests(state):
+    """Outstanding requests, including nonterminal readbacks; never infer success."""
+    latest=latest_operation_receipts(state)
+    return [q for _,q in entries(state,"operations/requests/")
+            if q["id"] not in latest or latest[q["id"]]["outcome"]=="unresolved"]
+
+def prepare_rename_request(state, *, provider_id, repository, expected_head, branch_id, expected_tip,
+                           expected_tree, destination, actor, authorization, reason, review,
+                           preservation_plan, expected_side_effects, recorded_at, verifier):
+    m,row = _report_target(state,provider_id,repository,expected_head,branch_id,expected_tip,recorded_at)
+    require(row["tip"]==expected_tip and sha(expected_tree), "rename target drift")
+    lib = repository_library(state,expected_head,recorded_at)
+    projected = next(x for x in lib["branches"] if x["id"]==branch_id)
+    require(lib["coverage"]=="complete" and projected["current_presence"]=="present" and projected["freshness"]=="fresh"
+            and row["identity_state"]=="observed" and row["restrictions"] not in ("Frozen","Read-only","Protected"), "rename target unresolved or restricted")
+    require(not pending_rename_requests(state),"prior operation requires reconciliation")
+    before = state[lib["observation_path"]]
+    _rename_names(m,row["name"],destination,before["refs"])
+    _check_review(review,expected_tip,expected_tree,instant(recorded_at))
+    require(instant(review["recorded_at"])>=instant(before["recorded_at"]), "stale dependency review")
+    result = deepcopy(state)
+    oid = allocate("op",result)
+    q = {"schema_version":1,"id":oid,"repository_id":m["id"],"branch_id":branch_id,"record_type":"request",
+         "name":row["name"],"expected_tip":expected_tip,"expected_tree":expected_tree,"kind":"rename","destination":destination,
+         "dependency_review":[{"reference":review["checks"][k]["reference"],"revision":expected_tip} for k in sorted(DEPENDENCY_CHECKS)],
+         "coverage":"complete","preservation_plan":preservation_plan,"expected_side_effects":deepcopy(expected_side_effects),
+         "authorization":authorization,"recorded_at":recorded_at,"preflight":"passed","actor":actor,"expected_head":expected_head,
+         "preflight_observation_id":before["id"],"reason":reason,"review":deepcopy(review)}
+    q["authority_reference"] = require_authority(verifier,operation="rename_request",manifest=m,actor=actor,
+        authorization=authorization,expected_head=expected_head,branch_id=branch_id,expected_tip=expected_tip,
+        recorded_at=recorded_at,payload={k:v for k,v in q.items() if k!="id"})
+    result["operations/requests/"+oid+".json"]=q
+    validate(result)
+    return result
+
+def prepare_rename_result(state, *, provider_id, repository, expected_head, request_id, recorded_at,
+                          snapshot, native_method, native_reference, provider_outcome, new_tree,
+                          side_effects_verified, readback, verifier, expected_previous_receipt=None):
+    """Reconcile an externally executed native operation; never call a provider.
+
+    The trusted verifier must independently check current authority, actual native
+    operation evidence, complete refs/tree and provider-managed side effects.
+    """
+    validate(state)
+    q=state.get("operations/requests/"+str(request_id)+".json")
+    require(q is not None and ident(request_id,"op"),"unknown rename request")
+    m,row=_report_target(state,provider_id,repository,expected_head,q["branch_id"],q["expected_tip"],recorded_at)
+    previous=latest_operation_receipts(state).get(request_id)
+    require(expected_previous_receipt==(previous["id"] if previous else None),"stale prior receipt")
+    require(previous is None or (previous["outcome"]=="unresolved" and native_method==previous["native_method"] and (previous["native_reference"] is None or native_reference==previous["native_reference"])), "request already reconciled or different native evidence")
+    require(type(side_effects_verified) is bool and type(snapshot) is dict and type(readback) is list, "invalid result evidence")
+    before=state["observations/runs/"+q["preflight_observation_id"]+".json"]
+    latest=max((v for _,v in entries(state,"observations/runs/")),key=lambda v:instant(v["recorded_at"]))
+    refs=snapshot.get("refs",{})
+    require(type(refs) is dict and all(branch_name(n)==n and sha(t) for n,t in refs.items()),"invalid readback refs")
+    require(native_method in ("github:branch-rename","git:branch-m") and provider_outcome in ("succeeded","failed","unknown"), "invalid native outcome claim")
+    coverage=snapshot.get("coverage")
+    limits=snapshot.get("limitations")
+    require(coverage in ("complete","partial","failed","unavailable") and type(limits) is list and (coverage=="complete")== (not limits) and (coverage not in ("failed","unavailable") or not refs),"invalid readback coverage")
+    complete=coverage=="complete" and type(snapshot.get("pages")) is int and snapshot["pages"]>0
+    verified=(provider_outcome=="succeeded" and complete and latest["id"]==before["id"]
+              and row["name"]==q["name"] and row["tip"]==q["expected_tip"] and row["presence"]=="present"
+              and refs==_rename_expected_refs(q,before,expected_head) and new_tree==q["expected_tree"]
+              and side_effects_verified and _nonblank(native_reference) and bool(readback))
+    # A failed provider response alone is not proof that no change happened.
+    unchanged=complete and refs=={**before["refs"],"A.R.C.H":expected_head} and new_tree==q["expected_tree"]
+    outcome="verified" if verified else "failed" if provider_outcome=="failed" and unchanged and side_effects_verified and bool(readback) else "unresolved"
+    result=deepcopy(state)
+    p={**deepcopy(q),"id":allocate("op",result),"record_type":"receipt","request_id":request_id,
+       "recorded_at":recorded_at,"expected_head":expected_head,"outcome":outcome,"old_ref":q["name"],"old_tip":q["expected_tip"],
+       "new_ref":q["destination"] if q["destination"] in refs else None,
+       "new_tip":refs.get(q["destination"]),"new_tree":new_tree,"readback":deepcopy(readback),
+       "native_method":native_method,"native_reference":native_reference,"provider_outcome":provider_outcome,
+       "result_observation_id":None,"side_effects_verified":side_effects_verified,
+       "previous_receipt_id":expected_previous_receipt,"observed_refs":deepcopy(refs),"observed_coverage":coverage,"observed_limitations":deepcopy(limits)}
+    p["authority_reference"]=require_authority(verifier,operation="rename_result",manifest=m,actor=q["actor"],
+       authorization=q["authorization"],expected_head=expected_head,branch_id=q["branch_id"],expected_tip=q["expected_tip"],
+       recorded_at=recorded_at,payload={"receipt":{k:v for k,v in p.items() if k not in ("id","authority_reference")},"snapshot":snapshot})
+    if verified:
+        require((native_method=="git:branch-m" and snapshot.get("source")=="git:bare") or
+                (native_method=="github:branch-rename" and snapshot.get("source")=="github:rest"), "native evidence transport mismatch")
+        return prepare_observation(state,snapshot,provider_id,expected_head,recorded_at,_rename_receipt=p)
+    result["operations/receipts/"+p["id"]+".json"]=p
+    validate(result)
+    return result
 
 def historical_context(state, source_head, generated_at, *, query="", limit=100):
     """Find recorded history without fetching, restoring or executing old code."""
@@ -1288,6 +1790,10 @@ def _workspace_projection(state, library):
     members = latest_memberships(state)
     scopes = {r["id"]: r for _, r in entries(state, "workspace/scopes/")}
     when = instant(library["generated_at"])
+    scope_evidence = {}
+    for obs in sorted((o for _,o in entries(state,"observations/runs/")),key=lambda o:instant(o["recorded_at"])):
+        for item in obs.get("provenance",{}).get("work_scopes",[]):
+            scope_evidence[item["scope_id"]] = {"observation_id":obs["id"],"coverage":obs["coverage"],"data":deepcopy(item)}
     groups = {"participating": [], "not_participating": [], "unresolved": []}
     for row in library["branches"]:
         bid = row["id"]
@@ -1323,6 +1829,13 @@ def _workspace_projection(state, library):
             if not current_scopes:
                 gaps.append("no_current_evidenced_unreleased_scope")
 
+        for scope in selected:
+            evidence = scope_evidence.get(scope["id"])
+            if evidence and recorded == "Participating" and scope["release_condition"] == "Unreleased" and decision and instant(evidence["data"]["recorded_at"]) >= instant(decision["recorded_at"]) and any(not rel["prerelease"] and rel["relation"] == "base_ancestor_or_equal" for rel in evidence["data"]["releases"]):
+                if "release_evidence_requires_reconciliation" not in gaps:
+                    gaps.append("release_evidence_requires_reconciliation")
+        if row.get("pending_operation_path"):
+            gaps.append("native_rename_reconciliation_required")
         if gaps:
             effective = "Unresolved"
         decision_path = "workspace/memberships/" + decision["id"] + ".json" if decision else None
@@ -1333,16 +1846,20 @@ def _workspace_projection(state, library):
                 "freshness": row["freshness"], "recorded_membership": recorded,
                 "effective_membership": effective, "uncertainty": gaps,
                 "decision_path": decision_path, "decision": deepcopy(decision),
-                "scopes": [{**s, "path": "workspace/scopes/" + s["id"] + ".json"} for s in selected],
+                "scopes": [{**s, "path": "workspace/scopes/" + s["id"] + ".json",
+                            "provider_evidence": deepcopy(scope_evidence.get(s["id"])),
+                            "provider_evidence_status": "current_attempt" if s["id"] in scope_evidence and scope_evidence[s["id"]]["observation_id"] == library["observation_id"] else "prior_observation" if s["id"] in scope_evidence else "unavailable"} for s in selected],
                 "observation_path": row["observation_path"],
                 "membership_history": ["workspace/memberships/" + d["id"] + ".json" for _, d in
                     sorted(entries(state, "workspace/memberships/"), key=lambda p: (instant(p[1]["recorded_at"]), p[1]["id"]))
                     if d["branch_id"] == bid],
-                "authority_status": "external_verification_required", "reports": deepcopy(row["reports"])}
+                "authority_status": "external_verification_required", "reports": deepcopy(row["reports"]),
+                "branch_context": deepcopy(row.get("context")), "context_status": row["context_status"]}
         groups[{"Participating": "participating", "Not Participating": "not_participating", "Unresolved": "unresolved"}[effective]].append(item)
     return {**{k: deepcopy(library[k]) for k in ("repository", "repository_id", "source_head", "generated_at",
                      "canonical_digest", "coverage", "freshness", "stale_after_seconds", "observation_id",
-                     "last_observed_at", "observation_source", "observation_path", "limitations")},
+                     "last_observed_at", "observation_source", "observation_path", "limitations", "observation_provenance",
+                     "last_successful_observation_id", "last_successful_observation_at", "observation_configuration")},
             "view_version": 1, "workspace_id": state["manifest.json"]["workspace_id"],
             **groups, "counts": {k: len(v) for k, v in groups.items()},
             "dependency_coverage": "recorded_scope_relationships_only"}
@@ -1364,6 +1881,8 @@ def route_workspace(state, source_head, generated_at, *, query="", include_unres
             values.extend([scope["description"], scope["head"], scope["base"]])
             values.extend(scope.get("blockers", []))
             values.append(scope.get("next_context") or "")
+        if row["branch_context"]:
+            values.extend(row["branch_context"]["data"][k] or "" for k in ("description","what_happened","remaining","next_context"))
         for claim in row["reports"]:
             values.extend(claim["proposal"][k] for k in ("proposed_field", "proposed_value", "reason"))
         if all(t in "\n".join(values).casefold() for t in terms):
@@ -1374,17 +1893,63 @@ def route_workspace(state, source_head, generated_at, *, query="", include_unres
             "branches": matched[:limit], "library_matches": historical["branches"],
             "library_match_count": historical["match_count"]}
 
+
+def workspace_relationship_analysis(state, source_head, generated_at):
+    """Advisory graph of currently supported work; no inferred execution order.
+
+    A scope declaration is not a proven integration dependency. Unresolved
+    targets and historical scopes remain visible, not silently promoted.
+    """
+    view = workspace_view(state, source_head, generated_at)
+    current = {r["branch_id"]: r for r in view["participating"]}
+    edges = []
+    adjacency = {bid: set() for bid in current}
+    for row in view["participating"]:
+        for scope in row["scopes"]:
+            active = scope["head"] == row["tip"] and scope["release_condition"] in ("Unreleased", "Mixed")
+            for relation in scope.get("relationships", []):
+                target = relation["branch_id"]
+                supported = active and target in current
+                edge = {"from": row["branch_id"], "to": target, "kind": relation["kind"],
+                        "scope_path": scope["path"], "evidence": deepcopy(relation["evidence"]),
+                        "status": "current_recorded_claim" if supported else "requires_reconciliation"}
+                edges.append(edge)
+                if supported and relation["kind"] == "depends_on":
+                    adjacency[row["branch_id"]].add(target)
+    # Iterative traversal avoids recursion on long branch chains.
+    cycles = []
+    for start in sorted(adjacency):
+        seen = set()
+        todo = list(adjacency[start])
+        while todo:
+            node = todo.pop()
+            if node in seen:
+                continue
+            seen.add(node)
+            todo.extend(adjacency[node] - seen)
+        if start in seen:
+            cycles.append(start)
+    return {"source_head": source_head, "generated_at": generated_at, "coverage": "recorded_claims_only",
+            "edges": sorted(edges, key=lambda e: (e["from"], e["to"], e["kind"], e["scope_path"])),
+            "possible_cycle_branch_ids": cycles, "advisory_only": True,
+            "integration_order": "not_established", "execution_authorized": False}
+
 def render_workspace(view):
     lines = ["# Workspace Branch Coordination", "", "Derived navigation; one current unreleased workspace per repository.",
              "", "[Repository Branch Library](REPOSITORY-OVERVIEW.md) · [Machine-readable workspace](workspace-index.json)",
              "", "Source head: " + view["source_head"], "", "Generated: " + markdown_literal(view["generated_at"]),
              "", "Coverage: " + view["coverage"] + " | Freshness: " + view["freshness"],
+             "", "Last attempted observation: " + markdown_literal(view["last_observed_at"] or "unavailable"),
+             "", "Last complete observation: " + markdown_literal(view["last_successful_observation_at"] or "unavailable"),
+             "", "Observation source: " + markdown_literal(view["observation_source"] or "unavailable"),
              "", "Recorded acceptance references are not independently authenticated. Integration is not release. Relationships are recorded claims, not an exhaustive dependency scan.", ""]
     for group, title in (("participating", "Supported participating decisions"), ("not_participating", "Recorded exclusions"), ("unresolved", "Unresolved or requiring reconciliation")):
         lines += ["## " + title + " (" + str(view["counts"][group]) + ")", ""]
         for row in view[group]:
             lines += ["- [" + markdown_literal(row["name"]) + "](../" + row["record_path"] + ") — " + row["effective_membership"] +
                       "; recorded membership " + row["recorded_membership"] + "; " + markdown_literal(row["activity"]) + "; " + row["current_presence"]]
+            if row["branch_context"]:
+                lines.append("  - [Branch context](../history/events/" + row["branch_context"]["event_id"] + ".json): " + markdown_literal(row["branch_context"]["data"]["description"]) + " (" + row["context_status"] + ")")
             if row["decision_path"]:
                 lines.append("  - [Latest decision](../" + row["decision_path"] + ") · basis " + markdown_literal(row["decision"].get("basis", "legacy/unverified")))
             if row["uncertainty"]:
@@ -1396,6 +1961,9 @@ def render_workspace(view):
                              "; work " + markdown_literal(scope.get("work_condition", "Unknown")) +
                              "; integration " + markdown_literal(scope.get("integration", "Unknown")) +
                              "; release " + markdown_literal(scope["release_condition"]) + "; revision " + scope["head"])
+                if scope.get("provider_evidence"):
+                    ev=scope["provider_evidence"]
+                    lines.append("    - [Provider integration/release evidence](../observations/runs/" + ev["observation_id"] + ".json): " + scope["provider_evidence_status"] + " (ancestry and current tag targets, not a release decision)")
                 for blocker in scope.get("blockers", []):
                     lines.append("    - Recorded blocker: " + markdown_literal(blocker))
                 if scope.get("next_context"):

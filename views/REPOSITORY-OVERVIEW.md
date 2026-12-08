@@ -4,15 +4,17 @@ Derived navigation only. Canonical records remain authoritative.
 
 Repository: vixttha&#47;RepoTracelith
 
-Source head: b90510dc30ba55db33d50c35b8a7d51013e7ba4e
+Source head: 8ba608d230be85cf0e61ae4c8738899898e5fa19
 
-Generated: 2026&#45;12&#45;08T20&#58;52&#58;51&#46;302914&#43;00&#58;00
+Generated: 2026&#45;12&#45;08T22&#58;30&#58;39&#46;617546&#43;00&#58;00
 
 Coverage: complete | Freshness: fresh
 
 Observation source: github&#58;branches
 
-Last observed: 2026&#45;12&#45;08T20&#58;52&#58;51&#46;302914&#43;00&#58;00
+Last attempted observation: 2026&#45;12&#45;08T20&#58;52&#58;51&#46;302914&#43;00&#58;00
+
+Last complete observation: 2026&#45;12&#45;08T20&#58;52&#58;51&#46;302914&#43;00&#58;00
 
 [Workspace Branch Coordination](WORKSPACE.md) · [Machine-readable index](branch-index.json)
 
@@ -22,6 +24,10 @@ Known identities: 12 | Present: 12 | Absent: 0 | Unresolved: 0
 
 [Latest observation receipt](../observations/runs/obs_162c63dc095242a7b62972f02bc93ad8.json)
 
+
+Observation configuration: manual | Host schedule activation: unverified
+
+Detailed source/access provenance unavailable (legacy receipt or no observation).
 
 ## Inventory
 

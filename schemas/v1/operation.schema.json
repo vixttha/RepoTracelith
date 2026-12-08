@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "A.R.C.H operation v1 proposed contract",
-  "description": "Design-only contract; runtime explicitly rejects this record category until its separately scoped workflow and authority are implemented. Shape validity is not operation authorization.",
+  "description": "Active bounded native rename request/receipt protocol. Legacy draft shapes alone are not accepted; externally verified authority and evidence required.",
   "anyOf": [
     {
       "type": "object",
@@ -125,6 +125,273 @@
             "passed",
             "blocked"
           ]
+        },
+        "actor": {
+          "type": "string",
+          "minLength": 1
+        },
+        "authority_reference": {
+          "type": "string",
+          "minLength": 1
+        },
+        "expected_head": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "preflight_observation_id": {
+          "type": "string",
+          "pattern": "^obs_[0-9a-f]{32}$"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        },
+        "review": {
+          "type": "object",
+          "properties": {
+            "tip": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{40}$"
+            },
+            "tree": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{40}$"
+            },
+            "recorded_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "coverage": {
+              "enum": [
+                "complete",
+                "partial",
+                "unavailable"
+              ]
+            },
+            "checks": {
+              "type": "object",
+              "properties": {
+                "open_pull_requests": {
+                  "type": "object",
+                  "properties": {
+                    "outcome": {
+                      "enum": [
+                        "clear",
+                        "blocked",
+                        "unknown"
+                      ]
+                    },
+                    "reference": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "outcome",
+                    "reference"
+                  ],
+                  "additionalProperties": false
+                },
+                "unmerged_work": {
+                  "type": "object",
+                  "properties": {
+                    "outcome": {
+                      "enum": [
+                        "clear",
+                        "blocked",
+                        "unknown"
+                      ]
+                    },
+                    "reference": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "outcome",
+                    "reference"
+                  ],
+                  "additionalProperties": false
+                },
+                "branch_relationships": {
+                  "type": "object",
+                  "properties": {
+                    "outcome": {
+                      "enum": [
+                        "clear",
+                        "blocked",
+                        "unknown"
+                      ]
+                    },
+                    "reference": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "outcome",
+                    "reference"
+                  ],
+                  "additionalProperties": false
+                },
+                "workflow_automation": {
+                  "type": "object",
+                  "properties": {
+                    "outcome": {
+                      "enum": [
+                        "clear",
+                        "blocked",
+                        "unknown"
+                      ]
+                    },
+                    "reference": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "outcome",
+                    "reference"
+                  ],
+                  "additionalProperties": false
+                },
+                "scripts": {
+                  "type": "object",
+                  "properties": {
+                    "outcome": {
+                      "enum": [
+                        "clear",
+                        "blocked",
+                        "unknown"
+                      ]
+                    },
+                    "reference": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "outcome",
+                    "reference"
+                  ],
+                  "additionalProperties": false
+                },
+                "configuration": {
+                  "type": "object",
+                  "properties": {
+                    "outcome": {
+                      "enum": [
+                        "clear",
+                        "blocked",
+                        "unknown"
+                      ]
+                    },
+                    "reference": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "outcome",
+                    "reference"
+                  ],
+                  "additionalProperties": false
+                },
+                "documentation": {
+                  "type": "object",
+                  "properties": {
+                    "outcome": {
+                      "enum": [
+                        "clear",
+                        "blocked",
+                        "unknown"
+                      ]
+                    },
+                    "reference": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "outcome",
+                    "reference"
+                  ],
+                  "additionalProperties": false
+                },
+                "deployment": {
+                  "type": "object",
+                  "properties": {
+                    "outcome": {
+                      "enum": [
+                        "clear",
+                        "blocked",
+                        "unknown"
+                      ]
+                    },
+                    "reference": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "outcome",
+                    "reference"
+                  ],
+                  "additionalProperties": false
+                },
+                "provider_side_effects": {
+                  "type": "object",
+                  "properties": {
+                    "outcome": {
+                      "enum": [
+                        "clear",
+                        "blocked",
+                        "unknown"
+                      ]
+                    },
+                    "reference": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "outcome",
+                    "reference"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "open_pull_requests",
+                "unmerged_work",
+                "branch_relationships",
+                "workflow_automation",
+                "scripts",
+                "configuration",
+                "documentation",
+                "deployment",
+                "provider_side_effects"
+              ],
+              "additionalProperties": false
+            },
+            "limitations": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "tip",
+            "tree",
+            "recorded_at",
+            "coverage",
+            "checks",
+            "limitations"
+          ],
+          "additionalProperties": false
         }
       },
       "required": [
@@ -350,6 +617,344 @@
             "additionalProperties": false
           },
           "uniqueItems": true
+        },
+        "actor": {
+          "type": "string",
+          "minLength": 1
+        },
+        "authority_reference": {
+          "type": "string",
+          "minLength": 1
+        },
+        "expected_head": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "preflight_observation_id": {
+          "type": "string",
+          "pattern": "^obs_[0-9a-f]{32}$"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        },
+        "review": {
+          "type": "object",
+          "properties": {
+            "tip": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{40}$"
+            },
+            "tree": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{40}$"
+            },
+            "recorded_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "coverage": {
+              "enum": [
+                "complete",
+                "partial",
+                "unavailable"
+              ]
+            },
+            "checks": {
+              "type": "object",
+              "properties": {
+                "open_pull_requests": {
+                  "type": "object",
+                  "properties": {
+                    "outcome": {
+                      "enum": [
+                        "clear",
+                        "blocked",
+                        "unknown"
+                      ]
+                    },
+                    "reference": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "outcome",
+                    "reference"
+                  ],
+                  "additionalProperties": false
+                },
+                "unmerged_work": {
+                  "type": "object",
+                  "properties": {
+                    "outcome": {
+                      "enum": [
+                        "clear",
+                        "blocked",
+                        "unknown"
+                      ]
+                    },
+                    "reference": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "outcome",
+                    "reference"
+                  ],
+                  "additionalProperties": false
+                },
+                "branch_relationships": {
+                  "type": "object",
+                  "properties": {
+                    "outcome": {
+                      "enum": [
+                        "clear",
+                        "blocked",
+                        "unknown"
+                      ]
+                    },
+                    "reference": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "outcome",
+                    "reference"
+                  ],
+                  "additionalProperties": false
+                },
+                "workflow_automation": {
+                  "type": "object",
+                  "properties": {
+                    "outcome": {
+                      "enum": [
+                        "clear",
+                        "blocked",
+                        "unknown"
+                      ]
+                    },
+                    "reference": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "outcome",
+                    "reference"
+                  ],
+                  "additionalProperties": false
+                },
+                "scripts": {
+                  "type": "object",
+                  "properties": {
+                    "outcome": {
+                      "enum": [
+                        "clear",
+                        "blocked",
+                        "unknown"
+                      ]
+                    },
+                    "reference": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "outcome",
+                    "reference"
+                  ],
+                  "additionalProperties": false
+                },
+                "configuration": {
+                  "type": "object",
+                  "properties": {
+                    "outcome": {
+                      "enum": [
+                        "clear",
+                        "blocked",
+                        "unknown"
+                      ]
+                    },
+                    "reference": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "outcome",
+                    "reference"
+                  ],
+                  "additionalProperties": false
+                },
+                "documentation": {
+                  "type": "object",
+                  "properties": {
+                    "outcome": {
+                      "enum": [
+                        "clear",
+                        "blocked",
+                        "unknown"
+                      ]
+                    },
+                    "reference": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "outcome",
+                    "reference"
+                  ],
+                  "additionalProperties": false
+                },
+                "deployment": {
+                  "type": "object",
+                  "properties": {
+                    "outcome": {
+                      "enum": [
+                        "clear",
+                        "blocked",
+                        "unknown"
+                      ]
+                    },
+                    "reference": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "outcome",
+                    "reference"
+                  ],
+                  "additionalProperties": false
+                },
+                "provider_side_effects": {
+                  "type": "object",
+                  "properties": {
+                    "outcome": {
+                      "enum": [
+                        "clear",
+                        "blocked",
+                        "unknown"
+                      ]
+                    },
+                    "reference": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "outcome",
+                    "reference"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "open_pull_requests",
+                "unmerged_work",
+                "branch_relationships",
+                "workflow_automation",
+                "scripts",
+                "configuration",
+                "documentation",
+                "deployment",
+                "provider_side_effects"
+              ],
+              "additionalProperties": false
+            },
+            "limitations": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "tip",
+            "tree",
+            "recorded_at",
+            "coverage",
+            "checks",
+            "limitations"
+          ],
+          "additionalProperties": false
+        },
+        "native_method": {
+          "enum": [
+            "github:branch-rename",
+            "git:branch-m"
+          ]
+        },
+        "native_reference": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "minLength": 1
+            }
+          ]
+        },
+        "provider_outcome": {
+          "enum": [
+            "succeeded",
+            "failed",
+            "unknown"
+          ]
+        },
+        "result_observation_id": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "pattern": "^obs_[0-9a-f]{32}$"
+            }
+          ]
+        },
+        "side_effects_verified": {
+          "type": "boolean"
+        },
+        "previous_receipt_id": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "pattern": "^op_[0-9a-f]{32}$"
+            }
+          ]
+        },
+        "observed_refs": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{40}$"
+          }
+        },
+        "observed_coverage": {
+          "enum": [
+            "complete",
+            "partial",
+            "failed",
+            "unavailable"
+          ]
+        },
+        "observed_limitations": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
         }
       },
       "required": [

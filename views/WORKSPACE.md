@@ -4,11 +4,17 @@ Derived navigation; one current unreleased workspace per repository.
 
 [Repository Branch Library](REPOSITORY-OVERVIEW.md) · [Machine-readable workspace](workspace-index.json)
 
-Source head: b90510dc30ba55db33d50c35b8a7d51013e7ba4e
+Source head: 8ba608d230be85cf0e61ae4c8738899898e5fa19
 
-Generated: 2026&#45;12&#45;08T20&#58;52&#58;51&#46;302914&#43;00&#58;00
+Generated: 2026&#45;12&#45;08T22&#58;30&#58;39&#46;617546&#43;00&#58;00
 
 Coverage: complete | Freshness: fresh
+
+Last attempted observation: 2026&#45;12&#45;08T20&#58;52&#58;51&#46;302914&#43;00&#58;00
+
+Last complete observation: 2026&#45;12&#45;08T20&#58;52&#58;51&#46;302914&#43;00&#58;00
+
+Observation source: github&#58;branches
 
 Recorded acceptance references are not independently authenticated. Integration is not release. Relationships are recorded claims, not an exhaustive dependency scan.
 
