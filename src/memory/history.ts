@@ -64,7 +64,8 @@ export function historyView(h:History,revision:string,at:string,age:number,desti
   const stale=(s:string)=>Date.parse(at)-Date.parse(s)>age;
   const evidence=(b:Batch,e:Evidence)=>({...structuredClone(e),evidence:locator(b,e),stale:stale(b.observed_at)});
   const byRepo=new Map<string,typeof visible>();
-  for(const item of visible)for(const r of item.batch.scope)byRepo.set(r,[...(byRepo.get(r)??[]),item]);
+  for(const item of visible)for(const r of item.batch.scope){const items=byRepo.get(r);if(items)items.push(item);else byRepo.set(r,[item]);}
+  const repoNodes=new Map(graph.nodes.filter(n=>n.kind==="repository").map(n=>[n.record_id,n]));
   for(const repository of h.legacy.scope.repositories){
     const items=byRepo.get(repository)??[],resources:any[]=[];
     for(const kind of kinds){
@@ -78,7 +79,7 @@ export function historyView(h:History,revision:string,at:string,age:number,desti
       const completeSets=selected.map(s=>digest(s.b.records.filter(e=>e.repository===repository&&e.kind===kind)));if(new Set(completeSets).size>1)conflict=true;
       resources.push({kind,coverage:latest?scans.filter(s=>s.b.observed_at===latest).map(s=>({...s.c,batch_id:s.b.id,observed_at:latest})):[{status:"unknown",error:"not_collected"}],last_complete:clock??null,current,partial,conflict,stale:clock?stale(clock):null});
     }
-    const node=graph.nodes.find(n=>n.kind==="repository"&&n.record_id===repository);
+    const node=repoNodes.get(repository);
     const facts=resources.find(r=>r.kind==="repository").current;
     const label=facts.length===1?facts[0].data.name:node?.label??repository;
     profiles.push({repository,label,registered:!!node,identity_time:"unknown",resources,owner:legacy.owner.filter((g:any)=>g.key.startsWith("repository:"+repository+":")),development:legacy.development.filter((g:any)=>g.key.startsWith("repository:"+repository+":"))});
