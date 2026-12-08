@@ -4,9 +4,9 @@ Derived navigation only. Canonical records remain authoritative.
 
 Repository: vixttha&#47;RepoTracelith
 
-Source head: 8ba608d230be85cf0e61ae4c8738899898e5fa19
+Source head: d83f1e266fe3d07cd1bf9924caf7130b353f1509
 
-Generated: 2026&#45;12&#45;08T22&#58;30&#58;39&#46;617546&#43;00&#58;00
+Generated: 2026&#45;12&#45;08T22&#58;33&#58;39&#46;659316&#43;00&#58;00
 
 Coverage: complete | Freshness: fresh
 
@@ -25,7 +25,7 @@ Known identities: 12 | Present: 12 | Absent: 0 | Unresolved: 0
 [Latest observation receipt](../observations/runs/obs_162c63dc095242a7b62972f02bc93ad8.json)
 
 
-Observation configuration: manual | Host schedule activation: unverified
+Observation configuration: interval | Host schedule activation: unverified
 
 Detailed source/access provenance unavailable (legacy receipt or no observation).
 

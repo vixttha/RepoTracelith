@@ -1,7 +1,16 @@
 {
   "automatic_membership": false,
   "branch_deletion": false,
-  "observation_mode": "manual",
+  "configuration": {
+    "actor": "github-actions:arch-observation",
+    "authority_reference": "owner-approved exact workflow context; run 48177656766",
+    "authorization": "Owner-approved hourly A.R.C.H observation; repository-local workflow delegation; no lifecycle or source authority",
+    "configured_at": "2026-12-08T22:33:39.659316+00:00",
+    "expected_head": "d83f1e266fe3d07cd1bf9924caf7130b353f1509",
+    "interval_seconds": 3600,
+    "previous_policy_digest": "405274fb8a492973c27f71814572a735e44f747b69a920e433b202c86ef78af0"
+  },
+  "observation_mode": "interval",
   "provider_writes": false,
   "schema_version": 1
 }

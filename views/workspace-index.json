@@ -1,5 +1,5 @@
 {
-  "canonical_digest": "fe66d61431e9308a0d1c5e112bf7bc27928ed04e426d4b52299597f75937620c",
+  "canonical_digest": "158ed5ae600e7777b361dcfe0a9c8d7db3fe7bab5fb2a1ef87f3ddf5e843d302",
   "counts": {
     "not_participating": 0,
     "participating": 0,
@@ -8,7 +8,7 @@
   "coverage": "complete",
   "dependency_coverage": "recorded_scope_relationships_only",
   "freshness": "fresh",
-  "generated_at": "2026-12-08T22:30:39.617546+00:00",
+  "generated_at": "2026-12-08T22:33:39.659316+00:00",
   "last_observed_at": "2026-12-08T20:52:51.302914+00:00",
   "last_successful_observation_at": "2026-12-08T20:52:51.302914+00:00",
   "last_successful_observation_id": "obs_162c63dc095242a7b62972f02bc93ad8",
@@ -16,8 +16,8 @@
   "not_participating": [],
   "observation_configuration": {
     "host_schedule_activation": "unverified",
-    "interval_seconds": null,
-    "mode": "manual"
+    "interval_seconds": 3600,
+    "mode": "interval"
   },
   "observation_id": "obs_162c63dc095242a7b62972f02bc93ad8",
   "observation_path": "observations/runs/obs_162c63dc095242a7b62972f02bc93ad8.json",
@@ -26,7 +26,7 @@
   "participating": [],
   "repository": "vixttha/RepoTracelith",
   "repository_id": "repo_f56c7272cdf54bb4bab90d131478bb5a",
-  "source_head": "8ba608d230be85cf0e61ae4c8738899898e5fa19",
+  "source_head": "d83f1e266fe3d07cd1bf9924caf7130b353f1509",
   "stale_after_seconds": 604800,
   "unresolved": [
     {
