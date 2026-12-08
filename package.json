@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test tests/memory.test.ts tests/discovery.test.ts tests/mapping.test.ts tests/agent.test.ts tests/dashboard.test.ts tests/integration.test.ts tests/installation.test.ts tests/intelligence.test.ts tests/history.test.ts tests/advice.test.ts tests/experience.test.ts",
+    "test": "node --test tests/memory.test.ts tests/discovery.test.ts tests/mapping.test.ts tests/agent.test.ts tests/dashboard.test.ts tests/integration.test.ts tests/installation.test.ts tests/intelligence.test.ts tests/history.test.ts tests/advice.test.ts tests/experience.test.ts tests/synchronization.test.ts",
     "build:dashboard": "node tools/build-dashboard.mjs",
     "test:browser": "node tests/dashboard-browser.mjs"
   },

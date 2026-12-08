@@ -1,5 +1,7 @@
 import { createHash } from "node:crypto";
 import { validate } from "../memory/core.ts";
+import { validateHistory } from "../memory/history.ts";
+import { intelligenceTransport } from "../intelligence/collector.ts";
 import { INSTALL_REF } from "./core.ts";
 import type { Target } from "./core.ts";
 import type { Host } from "../agent/core.ts";
@@ -36,11 +38,11 @@ export function githubReadHost(token:string,config:{target:Target;reference:stri
     const encoded=file.content.replace(/\r?\n/g,"");
     const bytes=Buffer.from(encoded,"base64");
     if(bytes.toString("base64")!==encoded||bytes.length!==file.size||createHash("sha1").update("blob "+bytes.length+"\0").update(bytes).digest("hex")!==file.sha)throw Error("memory blob mismatch");
-    let memory:unknown;try{memory=JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(bytes));}catch{throw Error("invalid memory JSON");}
-    validate(memory);
-    if(memory.installation.id!==target.installationId||memory.installation.repository!==target.repository||memory.installation.ref!==target.ref||cfg.scope.some(id=>!memory.scope.repositories.includes(id)))throw Error("installation binding mismatch");
+    let memory:any,memory_json:string;try{memory_json=new TextDecoder("utf-8",{fatal:true}).decode(bytes);memory=JSON.parse(memory_json);}catch{throw Error("invalid memory JSON");}
+    if(memory?.schema_version===2)validateHistory(memory);else validate(memory);const m=memory.schema_version===2?memory.legacy:memory;
+    if(m.installation.id!==target.installationId||m.installation.repository!==target.repository||m.installation.ref!==target.ref||cfg.scope.some(id=>!m.scope.repositories.includes(id)))throw Error("installation binding mismatch");
     // Recheck repository identity and privacy after reads; no claim of atomic visibility.
     if(await describe()!==full)throw Error("repository changed during read");
-    return {repository:target.repository,ref:target.ref,revision,memory,grant:{target:structuredClone(target),read:true,stage:false,sourceRead:cfg.sourceRead,reference:cfg.reference,scope:[...cfg.scope]}};
-  },...(cfg.sourceRead?{transport:githubTransport(token,fetcher)}:{})};
+    return {repository:target.repository,ref:target.ref,revision,memory,memory_json,grant:{target:structuredClone(target),read:true,stage:false,sourceRead:cfg.sourceRead,reference:cfg.reference,scope:[...cfg.scope]}};
+  },...(cfg.sourceRead?{transport:githubTransport(token,fetcher),intelligenceTransport:intelligenceTransport(token,fetcher)}:{})};
 }

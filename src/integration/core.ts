@@ -4,11 +4,18 @@ import { openSession,readBoundInstallation } from "../agent/core.ts";
 import type { Host } from "../agent/core.ts";
 import { validate,append } from "../memory/core.ts";
 import { parseSnapshot,MAX_BYTES } from "../dashboard/model.ts";
+import { readHistory,validateHistory,appendBatch,appendLegacy } from "../memory/history.ts";
+import { stageSynchronization,planRefresh } from "../synchronization/core.ts";
+import type { RefreshRequest } from "../synchronization/core.ts";
+import { queryIntelligence } from "../agent/intelligence.ts";
+import type { Query } from "../agent/intelligence.ts";
+import { exportRich } from "../dashboard/export.ts";
 type Target=Parameters<typeof openSession>[1];
 type Session=Awaited<ReturnType<typeof openSession>>;
-type Pending=Awaited<ReturnType<Session["priority"]>>["result"]["pending"];
+type LegacyPending=Awaited<ReturnType<Session["priority"]>>["result"]["pending"];
+type Pending=LegacyPending|{target:Target;base_revision:string;base_digest:string;next_digest:string;kind:"history_sync"|"history_priority";record_id:string;next:any;base_raw_sha:string};
 type Journal={pending:Pending;candidate:string|null};
-type Commit={sha:string;parents:string[];memory:unknown;changed_paths:string[]};
+type Commit={sha:string;parents:string[];memory:unknown;memory_json?:string;changed_paths:string[]};
 export type WritePort={
   // Exclusive per-installation lock, held until callback settles. No unsafe lease expiry.
   exclusive:<T>(target:Target,work:()=>Promise<T>)=>Promise<T>;
@@ -29,8 +36,28 @@ const sha=/^[0-9a-f]{40}$/;
 const canon=(v:any):any=>Array.isArray(v)?v.map(canon):v&&typeof v==="object"?Object.fromEntries(Object.keys(v).sort().map(k=>[k,canon(v[k])])):v;
 const digest=(v:unknown)=>createHash("sha256").update(JSON.stringify(canon(v))).digest("hex");
 const same=(a:unknown,b:unknown)=>digest(a)===digest(b);
+const richKind=(p:Pending)=>p.kind==="history_sync"||p.kind==="history_priority";
+const hashRaw=(s:string)=>createHash("sha256").update(s).digest("hex");
+const legacyOf=(m:any)=>m?.schema_version===2?m.legacy:m;
+function exactHistory(m:any,raw?:string){if(typeof raw!=="string"||!same(JSON.parse(raw),m))throw Error("exact canonical bytes required");return readHistory(raw);}
 const fields=["repositories","projects","relationships","observations","decisions","development","operations"] as const;
-function checkDelta(base:unknown,p:Pending,target:Target,rev:string){
+function checkDelta(base:any,p:Pending,target:Target,rev:string,raw?:string){
+  if(richKind(p)){
+    const rich=p as Extract<Pending,{base_raw_sha:string}>;
+    const h=exactHistory(base,raw);validateHistory(rich.next);
+    if(!same(rich.target,target)||rich.base_revision!==rev||rich.base_digest!==digest(base)||rich.next_digest!==digest(rich.next)||rich.base_raw_sha!==hashRaw(raw!))throw Error("history binding mismatch");
+    let next;
+    if(rich.kind==="history_sync"){
+      const item=rich.next.batches.at(-1);if(!item||item.batch.id!==rich.record_id||h.batches.some(x=>x.batch.id===rich.record_id))throw Error("invalid batch effect");
+      next=appendBatch(h,item.batch,rev,rev,item.ingested_at);
+    }else{
+      if(base?.schema_version!==2)throw Error("history priority requires v2");
+      const d=rich.next.legacy.decisions.at(-1);
+      const lp={target,base_revision:rev,base_digest:digest(h.legacy),next_digest:digest(rich.next.legacy),kind:"priority",record_id:rich.record_id,next:rich.next.legacy} as LegacyPending;
+      checkDelta(h.legacy,lp,target,rev);next=appendLegacy(h,{decisions:[d]},rev,rev);
+    }
+    if(!same(next,rich.next))throw Error("non-append history effect");return;
+  }
   validate(base);validate(p.next);
   if(!same(p.target,target)||p.base_revision!==rev||p.base_digest!==digest(base)||p.next_digest!==digest(p.next)||!same(base.installation,p.next.installation)||!same(base.scope,p.next.scope))throw Error("pending binding mismatch");
   const adds:any={};
@@ -46,53 +73,63 @@ function checkDelta(base:unknown,p:Pending,target:Target,rev:string){
   }else throw Error("unknown pending effect");
 }
 function validJournal(j:Journal,target:Target){
-  if(!j||!j.pending||!same(j.pending.target,target)||!sha.test(j.pending.base_revision)||!["refresh","priority"].includes(j.pending.kind)||!/^[0-9a-f]{64}$/.test(j.pending.base_digest)||!/^([0-9a-f]{64})$/.test(j.pending.next_digest)||!(j.candidate===null||sha.test(j.candidate)))return false;
-  try{validate(j.pending.next);const m=j.pending.next;return m.installation.id===target.installationId&&m.installation.repository===target.repository&&m.installation.ref===target.ref&&digest(m)===j.pending.next_digest;}catch{return false;}
+  if(!j||!j.pending||!same(j.pending.target,target)||!sha.test(j.pending.base_revision)||!["refresh","priority","history_sync","history_priority"].includes(j.pending.kind)||!/^[0-9a-f]{64}$/.test(j.pending.base_digest)||!/^([0-9a-f]{64})$/.test(j.pending.next_digest)||!(j.candidate===null||sha.test(j.candidate)))return false;
+  try{if(richKind(j.pending)){validateHistory(j.pending.next);if(!/^[0-9a-f]{64}$/.test((j.pending as any).base_raw_sha))return false;}else validate(j.pending.next);const m=legacyOf(j.pending.next);return m.installation.id===target.installationId&&m.installation.repository===target.repository&&m.installation.ref===target.ref&&digest(m)===j.pending.next_digest;}catch{return false;}
 }
 export async function openPortfolio(host:IntegrationHost,target:Target){
   const bound=structuredClone(target);
-  const initial=await readBoundInstallation(host,bound);
-  await openSession(host,bound,initial.revision);
   const port=host.writes;
   let busy=false;
   async function lane<T>(fn:()=>Promise<T>){if(busy)throw Error("integration lane busy");busy=true;try{return await (port?port.exclusive(structuredClone(bound),fn):fn());}finally{busy=false;}}
   async function load(){return port?await port.load(structuredClone(bound)):null;}
   async function capture(expected?:string){
-    const r=await readBoundInstallation(host,bound);
+    const actual=await host.read(structuredClone(bound));const raw=(actual as any).memory_json;
+    const m=actual.memory as any;
+    if(m?.schema_version===2){validateHistory(m);exactHistory(m,raw);}
+    else validate(m);
+    if(raw!==undefined&&!same(JSON.parse(raw),m))throw Error("canonical bytes mismatch");
+    const verified=await readBoundInstallation({read:async()=>({...actual,memory:legacyOf(m)})},bound);
+    const r={...verified,memory:structuredClone(m),memory_json:raw as string|undefined};
     if(expected!==undefined&&r.revision!==expected)throw Error("stale expected revision");
     return r;
   }
-  async function session(){const r=await capture();return openSession(host,bound,r.revision);}
+  const initial=await capture();
+  const legacyHost:Host={...host,read:async target=>{const r=await capture();return {repository:target.repository,ref:target.ref,revision:r.revision,memory:legacyOf(r.memory),grant:r.grant};}};
+  if(initial.memory.schema_version!==2)await openSession(legacyHost,bound,initial.revision);
+  async function session(){const r=await capture();return openSession(legacyHost,bound,r.revision);}
+  function requireFull(r:Awaited<ReturnType<typeof capture>>){if(!same([...r.grant.scope].sort(),[...legacyOf(r.memory).scope.repositories].sort()))throw Error("full private read scope required");}
+  function history(r:Awaited<ReturnType<typeof capture>>){requireFull(r);return exactHistory(r.memory,r.memory_json);}
+  function pendingFor(r:Awaited<ReturnType<typeof capture>>,next:any,kind:"history_sync"|"history_priority",record_id:string):Pending{return {target:bound,base_revision:r.revision,base_digest:digest(r.memory),next_digest:digest(next),kind,record_id,next,base_raw_sha:hashRaw(r.memory_json!)};}
   async function recover(){
     const r=await capture(),j=await load();
     if(!j)return {status:"none",revision:r.revision};
     if(!validJournal(j,bound))return {status:"conflict",revision:r.revision};
     const p=j.pending;
     if(r.revision===p.base_revision&&digest(r.memory)===p.base_digest){
-      try{checkDelta(r.memory,p,bound,r.revision);}catch{return {status:"conflict",revision:r.revision};}
+      try{checkDelta(r.memory,p,bound,r.revision,r.memory_json);}catch{return {status:"conflict",revision:r.revision};}
       return {status:"not_applied",revision:r.revision};
     }
     if(j.candidate&&r.revision===j.candidate&&digest(r.memory)===p.next_digest){
       const c=await port!.inspectCommit(bound,j.candidate);
-      if(c.sha===j.candidate&&same(c.parents,[p.base_revision])&&same(c.changed_paths,["state/memory.json"])&&same(c.memory,p.next)){
+      if(c.sha===j.candidate&&same(c.parents,[p.base_revision])&&same(c.changed_paths,["state/memory.json"])&&same(c.memory,p.next)&&(!richKind(p)||(typeof c.memory_json==="string"&&c.memory_json===r.memory_json&&same(JSON.parse(c.memory_json),p.next)))){
         const parent=await port!.inspectCommit(bound,p.base_revision);
-        try{if(parent.sha!==p.base_revision)throw Error("parent mismatch");checkDelta(parent.memory,p,bound,p.base_revision);}catch{return {status:"conflict",revision:r.revision};}
+        try{if(parent.sha!==p.base_revision)throw Error("parent mismatch");checkDelta(parent.memory,p,bound,p.base_revision,parent.memory_json);}catch{return {status:"conflict",revision:r.revision};}
         if(await port!.clear(bound,j))return {status:"committed",revision:r.revision,record_id:p.record_id};
       }
     }
     return {status:"conflict",revision:r.revision};
   }
-  async function apply(expected:string,approval:string,stage:(a:Session)=>Promise<Pending>){
+  async function apply(expected:string,approval:string,stage:(r:Awaited<ReturnType<typeof capture>>)=>Promise<Pending|null>){
     if(!port)throw Error("persistence unavailable");
     if(typeof approval!=="string"||!approval.trim()||!sha.test(expected))throw Error("explicit write approval and revision required");
     const r=await capture(expected);
-    if(!r.grant.stage||!["initialized","active"].includes(r.memory.installation.lifecycle)||!await port.authorize(bound,expected,approval))throw Error("write denied");
+    if(!r.grant.stage||!["initialized","active"].includes(legacyOf(r.memory).installation.lifecycle)||!await port.authorize(bound,expected,approval))throw Error("write denied");
     if(await load())throw Error("pending journal requires reconciliation");
-    const a=await openSession(host,bound,expected);
-    const p=await stage(a);
-    checkDelta(r.memory,p,bound,expected);
+    const p=await stage(r);
+    if(!p)return {status:"no_change",revision:expected};
+    checkDelta(r.memory,p,bound,expected,r.memory_json);
     const after=await capture(expected);
-    if(!same(after.memory,r.memory)||!same(after.grant,r.grant)||!await port.authorize(bound,expected,approval))throw Error("authority or base changed");
+    if(!same(after.memory,r.memory)||after.memory_json!==r.memory_json||!same(after.grant,r.grant)||!await port.authorize(bound,expected,approval))throw Error("authority or base changed");
     let j:Journal={pending:structuredClone(p),candidate:null};
     if(!await port.claim(bound,j))throw Error("journal occupied");
     // From here, errors retain the journal. No automatic retries or force updates.
@@ -100,12 +137,12 @@ export async function openPortfolio(host:IntegrationHost,target:Target){
       const candidate=await port.prepare(bound,expected,structuredClone(p.next));
       if(!sha.test(candidate)||candidate===expected)throw Error("invalid candidate");
       const c=await port.inspectCommit(bound,candidate);
-      if(c.sha!==candidate||!same(c.parents,[expected])||!same(c.changed_paths,["state/memory.json"])||!same(c.memory,p.next))throw Error("prepared commit mismatch");
+      if(c.sha!==candidate||!same(c.parents,[expected])||!same(c.changed_paths,["state/memory.json"])||!same(c.memory,p.next)||(richKind(p)&&(typeof c.memory_json!=="string"||!same(JSON.parse(c.memory_json),p.next))))throw Error("prepared commit mismatch");
       const next={pending:j.pending,candidate};
       if(!await port.replace(bound,j,next))throw Error("journal changed");
       j=next;
       const latest=await capture(expected);
-      if(!same(latest.memory,r.memory)||!same(latest.grant,r.grant)||!await port.authorize(bound,expected,approval))throw Error("authority or base changed");
+      if(!same(latest.memory,r.memory)||latest.memory_json!==r.memory_json||!same(latest.grant,r.grant)||!await port.authorize(bound,expected,approval))throw Error("authority or base changed");
       await port.advance(bound,expected,candidate);
     }catch{
       // A failed transport may have performed the update. Only exact readback resolves it.
@@ -121,20 +158,36 @@ export async function openPortfolio(host:IntegrationHost,target:Target){
       if(destination!=="private")throw Error("private destination required");
       if(await load())throw Error("pending journal requires reconciliation");
       const r=await capture();
-      const raw={format:1,classification:"private",source_revision:r.revision,generated_at:at,max_age_ms:age,memory:r.memory};
+      const raw={format:1,classification:"private",source_revision:r.revision,generated_at:at,max_age_ms:age,memory:legacyOf(r.memory)};
       const json=JSON.stringify(raw);
       if(new TextEncoder().encode(json).byteLength>MAX_BYTES)throw Error("snapshot size limit");
       parseSnapshot(json);
-      return {revision:r.revision,classification:"private",sha256:createHash("sha256").update(json).digest("hex"),json};
+      return {revision:r.revision,classification:"private",sha256:createHash("sha256").update(json).digest("hex"),json,...(r.memory.schema_version===2?{limitations:"legacy-only snapshot; use richSnapshot"}:{})};
     }),
-    refresh:(expected:string,approval:string,scope:string[],at:string,maxPages=20)=>{const requested=structuredClone(scope);return lane(()=>apply(expected,approval,async a=>(await a.refresh(requested,at,maxPages)).result.pending));},
-    priority:(expected:string,approval:string,input:Parameters<Session["priority"]>[0])=>{const request=structuredClone(input);return lane(()=>apply(expected,approval,async a=>(await a.priority(request)).result.pending));},
+    plan:(request:RefreshRequest)=>{const q=structuredClone(request);return lane(async()=>{const r=await capture();if(!r.grant.sourceRead)throw Error("source scope denied");return planRefresh(history(r),q,r.grant.scope);});},
+    sync:(expected:string,approval:string,request:RefreshRequest)=>{const q=structuredClone(request);return lane(async()=>{
+      let staged:Awaited<ReturnType<typeof stageSynchronization>>|undefined;
+      const result=await apply(expected,approval,async r=>{
+        if(!r.grant.sourceRead||typeof host.transport!=="function")throw Error("source scope denied");
+        staged=await stageSynchronization(history(r),r.revision,q,r.grant.scope,(host as any).intelligenceTransport??host.transport);
+        return staged.batch?pendingFor(r,staged.next,"history_sync",staged.batch.id):null;
+      });
+      return {...result,...(staged?{plan:staged.plan,reused:staged.reused,changes:result.status==="committed"?staged.changes:[],staged_not_committed:result.status!=="committed"&&!!staged.batch}:{})};
+    });},
+    query:(q:Query)=>{const request=structuredClone(q);return lane(async()=>{const r=await capture();return queryIntelligence(history(r),r.revision,request,await load()?"unknown":"none");});},
+    richSnapshot:(at:string,age:number,destination:"private")=>lane(async()=>{if(await load())throw Error("pending journal requires reconciliation");const r=await capture();return exportRich(history(r),r.revision,at,age,destination);}),
+    refresh:(expected:string,approval:string,scope:string[],at:string,maxPages=20)=>{const requested=structuredClone(scope);return lane(()=>apply(expected,approval,async r=>{if(r.memory.schema_version===2)throw Error("use sync for schema v2");return (await (await openSession(legacyHost,bound,r.revision)).refresh(requested,at,maxPages)).result.pending;}));},
+    priority:(expected:string,approval:string,input:Parameters<Session["priority"]>[0])=>{const request=structuredClone(input);return lane(()=>apply(expected,approval,async r=>{
+      const p=(await (await openSession(legacyHost,bound,r.revision)).priority(request)).result.pending;
+      if(r.memory.schema_version!==2)return p;
+      const h=history(r),d=p.next.decisions.at(-1);return pendingFor(r,appendLegacy(h,{decisions:[d]},r.revision,r.revision),"history_priority",p.record_id);
+    }));},
     recover:()=>lane(recover),
     discardUnapplied:(approval:string)=>lane(async()=>{
       if(!port||typeof approval!=="string"||!approval.trim())throw Error("explicit resolution required");
       const j=await load(),r=await capture();
       if(!j||!validJournal(j,bound)||r.revision!==j.pending.base_revision||digest(r.memory)!==j.pending.base_digest)throw Error("not safely discardable");
-      checkDelta(r.memory,j.pending,bound,r.revision);
+      checkDelta(r.memory,j.pending,bound,r.revision,r.memory_json);
       if(!await port.authorize(bound,r.revision,approval)||!await port.clear(bound,j))throw Error("discard denied");
       return {status:"discarded_unapplied",revision:r.revision};
     })

@@ -34,7 +34,7 @@ export function normalizeResource(repository:string,kind:Kind,x:any):Evidence|nu
   if(!key)return null;return {repository,kind,key,data,event_at,source};
 }
 function next(p:Page,url:string,page:number){const l=hdr(p,"link");if(!l)return false;const parts=l.split(","),n=parts.filter(s=>/rel="next"/.test(s));if(!n.length)return false;if(n.length!==1)throw Error("invalid_response");const m=n[0].match(/^\s*<([^>]+)>;\s*rel="next"\s*$/);if(!m)throw Error("invalid_response");const a=new URL(m[1]),b=new URL(url);b.searchParams.set("page",String(page+1));if(a.origin!==b.origin||a.pathname!==b.pathname||a.username||a.password||a.hash||a.searchParams.size!==b.searchParams.size||[...b.searchParams].some(([k,v])=>a.searchParams.getAll(k).length!==1||a.searchParams.get(k)!==v))throw Error("invalid_response");return true;}
-export async function collectIntelligence(input:{scope:string[];revision:string;at:string;resources?:Kind[];maxPages?:number;maxRequests?:number;maxBytes?:number},transport:Transport):Promise<Batch>{
+export async function collectIntelligence(input:{scope:string[];revision:string;at:string;resources?:Kind[];maxPages?:number;maxRequests?:number;maxBytes?:number},transport:Transport,reuse?:{repository:string;commit:string;tree:Evidence[];indicators:Evidence[]},onReuse?:()=>void):Promise<Batch>{
   const x=structuredClone(input),scope=[...x.scope].sort(),resources=x.resources??[...kinds],pages=x.maxPages??20,limit=x.maxRequests??100,max=x.maxBytes??8*1024*1024;
   if(!sha.test(x.revision)||!time(x.at)||scope.length>1000||scope.some(s=>!rid.test(s))||new Set(scope).size!==scope.length||!resources.includes("repository")||new Set(resources).size!==resources.length||resources.some(k=>!kinds.includes(k))||!Number.isInteger(pages)||pages<1||pages>20||!Number.isInteger(limit)||limit<1||limit>100||!Number.isInteger(max)||max<1024||max>8*1024*1024)throw Error("invalid collection request");
   const records:Evidence[]=[],coverage:Coverage[]=[];let requests=0,limited=false,retry:number|undefined,used=0;
@@ -56,6 +56,12 @@ export async function collectIntelligence(input:{scope:string[];revision:string;
     if(resources.includes("tree")||resources.includes("indicator")){
       let failure:string|null=null;
       try{const b=seen.get("branch")?.find(e=>e.key==="refs/heads/"+info.default_branch);if(b)commit=String(b.data.commit);else{const p=await get(endpoint(repository,"commits/"+encodeURIComponent(info.default_branch)));if(!hex((p.body as any)?.sha))throw Error("invalid_response");commit=(p.body as any).sha;}
+        if(reuse&&reuse.repository===repository&&reuse.commit===commit){
+          const chosen=[...(resources.includes("tree")?reuse.tree:[]),...(resources.includes("indicator")?reuse.indicators:[])];
+          if(chosen.some(e=>e.repository!==repository||e.data.commit!==commit||!["tree","indicator"].includes(e.kind)))throw Error("invalid_response");
+          const size=chosen.reduce((n,e)=>n+Buffer.byteLength(JSON.stringify(e)),0);if(used+size>max-512)throw Error("budget");
+          for(const e of chosen)push(structuredClone(e));if(resources.includes("tree"))mark(repository,"tree","complete",null);if(resources.includes("indicator"))mark(repository,"indicator","complete",null);onReuse?.();continue;
+        }
         const c=await get(endpoint(repository,"git/commits/"+commit)),tree=(c.body as any)?.tree?.sha;if(!hex(tree)||(c.body as any)?.sha!==commit)throw Error("invalid_response");
         const p=await get(endpoint(repository,"git/trees/"+tree)+"?recursive=1"),v=p.body as any;if(v?.sha!==tree||!Array.isArray(v.tree)||typeof v.truncated!=="boolean")throw Error("invalid_response");
         if(v.truncated)failure="truncated";const keys=new Set<string>();for(const raw of v.tree){const e=normalizeResource(repository,"tree",{...raw,commit});if(!e||keys.has(e.key)){failure="invalid_response";continue;}keys.add(e.key);if(resources.includes("tree"))push(e);treeRows.push(e);}
