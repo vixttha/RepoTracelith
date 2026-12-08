@@ -61,3 +61,25 @@ These exercise the pure memory module on synthetic input; no live GitHub, instal
 | MEM-012 | Memory | P0 | node test: receipt | Operation receipt scope and outcome checked; observation must reference scan and subject in scope. |
 | MEM-013 | Memory | P0 | node test: chronology | Superseding record must be later; no cycles; conflicting owner decisions remain explicit. |
 | MEM-014 | Memory | P0 | node test: hostile input | Reject prototype keys, oversized records, unsupported values, and malformed refs. |
+
+## v0.0.0.4 discovery and refresh checks
+
+Synthetic transport and pure staging only; live auth and persistence are deferred.
+
+| Case | Area | Priority | Suggested implementation | Expected outcome |
+| --- | --- | --- | --- | --- |
+| DISC-001 | Discovery | P0 | Node or Python fixture | Scoped enumeration and pagination. |
+| DISC-002 | Discovery | P0 | Node or Python fixture | Stable ID deduplication and rename. |
+| DISC-003 | Discovery | P0 | Node or Python fixture | Missing access retained as unknown. |
+| DISC-004 | Discovery | P0 | Node or Python fixture | Partial page failure preserves complete history. |
+| DISC-005 | Discovery | P0 | Node or Python fixture | HTTP authorization denial and safe errors. |
+| DISC-006 | Discovery | P0 | Node or Python fixture | Rate limit retry hints, no automatic retry. |
+| DISC-007 | Discovery | P0 | Node or Python fixture | Hostile pagination URL rejected. |
+| DISC-008 | Discovery | P0 | Node or Python fixture | Bounded pagination and conflicting duplicates. |
+| DISC-009 | Discovery | P0 | Node or Python fixture | Invalid or credential-like metadata excluded. |
+| DISC-010 | Discovery | P0 | Node or Python fixture | Revision and installation binding. |
+| DISC-011 | Discovery | P0 | Node or Python fixture | Operation receipt and readback reconciliation. |
+| DISC-012 | Discovery | P0 | Node or Python fixture | Fetch transport GET-only, redirect rejection. |
+| DISC-013 | Discovery | P0 | Node or Python fixture | Empty scope and unsupported lifecycle. |
+| DISC-014 | Discovery | P0 | Node or Python fixture | Malformed response and unsafe numeric identity. |
+| DISC-015 | Discovery | P0 | Node or Python fixture | Python/TypeScript fixture parity. |
