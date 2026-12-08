@@ -1,0 +1,38 @@
+{
+  "source": "ccfabc110a56d8ff94e514c9a53d2ee4ca26394a",
+  "run": "https://github.com/vixttha/RepoTracelith/actions/runs/48128960853",
+  "job_id": 147699593901,
+  "environment": "standard public GitHub-hosted Ubuntu, Python 3.12",
+  "outcome": "pass",
+  "catalog": {
+    "cases": 21,
+    "topics": 17,
+    "structure": "pass"
+  },
+  "executed_planning_cases": [
+    "PLAN-001",
+    "PLAN-002",
+    "PLAN-003",
+    "PLAN-004",
+    "PLAN-005"
+  ],
+  "planning_tests_passed": 5,
+  "product_cases_unexecuted": 15,
+  "provenistem": {
+    "source": "75723743b70dc6181aac2f1a7dd2f5c4339965f5",
+    "ideas": 14,
+    "features": 15,
+    "structure": "pass"
+  },
+  "previous_failures": [
+    {
+      "run": 48128547650,
+      "cause": "derived index wording"
+    },
+    {
+      "run": 48128783919,
+      "cause": "derived index Markdown escaping"
+    }
+  ],
+  "limits": "No product runtime, private access, cross-harness compatibility or release qualification."
+}
