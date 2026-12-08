@@ -1,0 +1,25 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import { fixture,id } from "./dashboard-fixture.mjs";
+import { mock,request,repo,revision,at,later } from "./intelligence-fixture.mjs";
+import { collectIntelligence } from "../src/intelligence/collector.ts";
+import { migrateV1,appendBatch,historyView } from "../src/memory/history.ts";
+import { queryIntelligence } from "../src/agent/intelligence.ts";
+import { exportRich } from "../src/dashboard/export.ts";
+import { parseRich,filterRich } from "../src/dashboard/rich-model.js";
+import { parseSnapshot } from "../src/dashboard/model.ts";
+const hash=s=>createHash("sha256").update(s).digest("hex");
+export async function state(){return appendBatch(migrateV1(JSON.stringify(fixture().memory)),await collectIntelligence(request(),mock().transport),revision,revision,at);}
+const make=h=>exportRich(h,revision,later,86400000,"private");
+const view=async h=>parseRich(make(h).json,hash);
+test("UX-001 rich revision",async()=>{const h=await state(),s=make(h),v=await parseRich(s.json,hash);assert.equal(v.source_revision,revision);assert.equal(s.sha256,hash(s.json));assert.ok(!s.json.includes("v1_json"));assert.throws(()=>exportRich(h,revision,later,0,"public" as any));const broken=JSON.parse(s.json);broken.sha256="0".repeat(64);await assert.rejects(parseRich(JSON.stringify(broken),hash));});
+test("UX-002 legacy compatibility",async()=>{assert.equal(parseSnapshot(JSON.stringify(fixture())).summary.projects,1);await assert.rejects(parseRich(JSON.stringify(fixture()),hash));await assert.rejects(parseRich('{"format":3}',hash));});
+test("UX-003 honest overview",async()=>{const v=await view(await state());assert.equal(v.metrics[0].value,2);assert.ok(v.metrics.find(m=>m.label==="Incomplete resources").value>0);assert.equal(v.views.overview.length>0,true);});
+test("UX-004 repository filter",async()=>{const v=await view(await state());assert.ok(filterRich(v.views.repositories,"alpha").length>0);assert.equal(filterRich(v.views.repositories,"missing").length,0);assert.ok(v.views.repositories.some(r=>r.title.includes("package.json")));});
+test("UX-005 project proposal",async()=>{const v=await view(await state());assert.equal(v.views.projects[0].id,id(2));assert.match(v.views.projects[0].summary,/0 confirmed members · 1 proposals/);});
+test("UX-006 development distinctions",async()=>{const v=await view(await state());assert.ok(v.views.development.some(r=>r.summary.startsWith("draft")));assert.ok(v.views.development.some(r=>r.summary.startsWith("prerelease")));assert.ok(v.views.development.some(r=>r.summary.startsWith("tag")));});
+test("UX-007 timeline",async()=>{const v=await view(await state());assert.ok(v.views.timeline.some(r=>r.summary.includes("ingested")));assert.ok(v.views.timeline.some(r=>r.title==="decisions"));});
+test("UX-008 relationship list",async()=>{const v=await view(await state());assert.equal(v.graph.edges.length,1);assert.equal(v.views.relationships[0].status,"proposed");assert.equal(v.graph.edges[0].id,v.views.relationships[0].id);});
+test("UX-009 advice separation",async()=>{const v=await view(await state());assert.ok(v.views.advice.some(r=>r.status==="owner decision"));assert.ok(v.views.advice.some(r=>r.status==="suggestion"));assert.ok(!JSON.stringify(v).includes("approval_reference"));});
+test("UX-012 parity and bounds",async()=>{const h=await state(),v=await view(h),g=historyView(h,revision,later,86400000,"private"),a=queryIntelligence(h,revision,{kind:"advice",at:later,maxAgeMs:86400000,limit:200});assert.deepEqual(v.graph.nodes.map(n=>n.id),g.graph.nodes.map(n=>n.id));assert.equal(v.views.advice.filter(r=>r.status==="suggestion").length,a.result.suggestions.items.length);const f=fixture();f.memory.scope.repositories=Array.from({length:100},(_,i)=>"github.com:"+(101+i));const large=await view(migrateV1(JSON.stringify(f.memory)));assert.equal(large.metrics[0].value,100);await assert.rejects(parseRich(" ".repeat(8*1024*1024+1),hash));const broken=JSON.parse(make(h).json),projection=JSON.parse(broken.projection);projection.graph.edges[0].target="project:unknown";broken.projection=JSON.stringify(projection);broken.sha256=hash(broken.projection);await assert.rejects(parseRich(JSON.stringify(broken),hash));});
