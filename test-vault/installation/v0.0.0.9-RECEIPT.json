@@ -1,0 +1,56 @@
+{
+  "source": "c9e1f89b46ca36858eb8df9527261ec56996419c",
+  "run": "https://github.com/vixttha/RepoTracelith/actions/runs/48171537669",
+  "job_id": 147850512729,
+  "outcome": "pass",
+  "catalog": {
+    "cases": 137,
+    "topics": 25
+  },
+  "executed_installation_cases": [
+    "PORT-001",
+    "PORT-002",
+    "PORT-003",
+    "PORT-004",
+    "PORT-005",
+    "PORT-006",
+    "PORT-007",
+    "PORT-008",
+    "PORT-009",
+    "PORT-010",
+    "PORT-011",
+    "PORT-012",
+    "PORT-013",
+    "PORT-014",
+    "PORT-015",
+    "PORT-016"
+  ],
+  "installation_passed": 16,
+  "prior_checks_passed": 105,
+  "node_total": 103,
+  "planning_passed": 5,
+  "architecture_passed": 8,
+  "adapter_pilot_passed": 1,
+  "browser_passed": 4,
+  "browser_actual_widths": [
+    1280,
+    500
+  ],
+  "total_executable_checks": 121,
+  "product_integration_cases_unexecuted": 15,
+  "environment": "standard public GitHub-hosted Ubuntu / Node 24 / Python 3.12 / installed Chromium / disposable local SHA-1 Git repositories",
+  "prior_runs": [
+    {
+      "id": 48171159227,
+      "source": "04ab13f0b164f5b4c18c1ecf3e91bc82a99a8170",
+      "outcome": "success"
+    },
+    {
+      "id": 48171343328,
+      "source": "9b47daec79fa7cdf68602ab586bc16b4e72da2dd",
+      "outcome": "failure",
+      "reason": "expanded PORT-015 fixture import absent; corrected"
+    }
+  ],
+  "limits": "Real disposable Git root creation and refresh; mock GitHub read; POSIX private journal reopen and lock tests, not crash/power-loss certification. No live GitHub installer/write port, real host authorization, cross-harness qualification or full acceptance."
+}
