@@ -1,0 +1,21 @@
+{
+  "source": "6ca70b9bc4d015275d38ddb1ae097aacd93ac797",
+  "run": "https://github.com/vixttha/RepoTracelith/actions/runs/48150138644",
+  "job_id": 147774725375,
+  "result": "pass",
+  "recommendations": 20,
+  "tracked_entries": 16,
+  "evidence_paths_bound": 5,
+  "runtime_validated": false,
+  "external_links_fetched": 0,
+  "artifact": {
+    "id": 16210227001,
+    "sha256": "ccc55b258e6f55026656a2543a18aa55ac8067db1c61b1d25d3d983b40257126",
+    "git_blob": "0e350accdc9557308c647237d349e401911c1927"
+  },
+  "outputs_sha256": {
+    "REPORT.md": "f6497ae9c110daa608f89935ff6b478906056f982b0ed7be7fad2a4a66988c7d",
+    "code-stack.json": "a00c9cba27279bbfcf7d3b0d8e21b273f84eca92afaede0158164554d1b2f3c3"
+  },
+  "decision": "TypeScript dependency-free provisional implementation; no final stack approval, compiler check or adapter comparison."
+}
