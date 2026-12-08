@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "template_version": "v0.0.8",
+  "repository": "vixttha/RepoTracelith",
+  "source_commit": "88ceb134947d5e2e83fe61ea1d55a078b25d99c8",
+  "pull_request": null,
+  "scope": "feature-evidence",
+  "graphify_version": "0.9.109",
+  "graph_sha256": "645f0ed90ca6eb640e771471be9da9b6a8be7663332691f90eb4e7169c02864f",
+  "nodes": 16,
+  "edges": 20,
+  "feature_links": {
+    "feature:portfolio-synchronization": {
+      "documented_in": 1,
+      "changed_in": 1,
+      "tested_by": 1,
+      "implemented_in": 2
+    }
+  },
+  "source_files": [
+    ".github/workflows/synchronization.yml",
+    "src/installation/github.ts",
+    "src/integration/core.ts",
+    "src/intelligence/collector.ts",
+    "src/synchronization/core.ts",
+    "synchronization/README.md",
+    "tests/experience-browser.mjs",
+    "tests/integration-git-fixture.mjs",
+    "tests/synchronization.test.ts"
+  ],
+  "source_sha256": {
+    ".github/workflows/synchronization.yml": "1fd579a9e04c13386d0c09bd6e9db7337e57d42837d00d677d8edfd8ba09da37",
+    "src/installation/github.ts": "0fc6d9bd86190980bee422007d4a50251e934aa4bc8ea7c1a478f0e0dacb2c90",
+    "src/integration/core.ts": "fc8440a2c5f52d1eba2e0963c71196177c8a649b9a656c7bf148db2595cdf55f",
+    "src/intelligence/collector.ts": "7ef4f7583e8124449618d67a4ac52b60315c718b3a06617d582c365dfae72eac",
+    "src/synchronization/core.ts": "f7e9f816ea0dcf39e498b7f9185763b115631ab0dbd520fb1cdb848a5d387187",
+    "synchronization/README.md": "98b6ab0d2695e7965594e54ebaf9255ff34b7f7e6cfd0861fa5c215651370af2",
+    "tests/experience-browser.mjs": "8a989391f876002ecdc0ddacfe1aa77021846a691a1e5dadc575589ed360347b",
+    "tests/integration-git-fixture.mjs": "0573ba6c17b528798f034ea9c951228d88096693823971e8c0f12dea8c1638b3",
+    "tests/synchronization.test.ts": "ecab58b2a00d25df91cc33a66a2daa15937c0c54162c88fe60dab5e12263519b"
+  },
+  "mcp_verified": true
+}
