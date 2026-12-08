@@ -10,7 +10,7 @@ const hash=x=>createHash("sha256").update(x).digest("hex");
 let dir,a,b,source,manifest;
 const read=(root,p)=>readFileSync(join(root,p));
 const paths=(root,p="")=>readdirSync(join(root,p),{withFileTypes:true}).flatMap(e=>e.isDirectory()?paths(root,p+e.name+"/"):[p+e.name]).sort();
-before(()=>{dir=mkdtempSync(join(tmpdir(),"rt-pack-"));a=join(dir,"a");b=join(dir,"b");source=execFileSync("git",["rev-parse","HEAD"],{encoding:"utf8"}).trim();packageCandidate(process.cwd(),a,source);packageCandidate(process.cwd(),b,source);manifest=JSON.parse(read(a,"PACKAGE.json"));});
+before(()=>{dir=mkdtempSync(join(tmpdir(),"rt-pack-"));a=join(dir,"a");b=join(dir,"b");source=execFileSync("git",["rev-parse","HEAD"],{encoding:"utf8"}).trim();packageCandidate(process.cwd(),a,source);packageCandidate(process.cwd(),b,source);manifest=JSON.parse(read(a,"package-manifest.json"));});
 after(()=>{if(dir)rmSync(dir,{recursive:true,force:true});});
 test("PACK-001 shared version authority",async()=>{
  const meta=JSON.parse(read(a,"package.json")),version=read(a,"VERSION").toString().trim();
@@ -33,7 +33,8 @@ test("PACK-004 reproducible extracted bytes",()=>{
  assert.match(read(a,"dashboard/repotracelith.html").toString(),/connect-src 'none'/);
 });
 test("PACK-005 exact allowlist and dependency isolation",()=>{
- assert.deepEqual(paths(a),[...FILES,"PACKAGE.json","dashboard/repotracelith.html"].sort());
+ assert.deepEqual(paths(a),[...FILES,"package-manifest.json","dashboard/repotracelith.html"].sort());
+ assert.equal(new Set(paths(a).map(p=>p.toLowerCase())).size,paths(a).length,"case-insensitive paths must be unique");
  const p=JSON.parse(read(a,"package.json"));assert.equal(p.private,true);assert.equal(Object.keys(p.dependencies??{}).length,0);
  assert.ok(paths(a).every(x=>!x.startsWith("tests/")&&!x.startsWith(".github/")&&!x.startsWith("state/")&&!x.startsWith("planning/")&&!x.includes("journal.json")));
  assert.ok(paths(a).every(x=>!read(a,x).includes("SYNTHETIC_PRIVATE_SENTINEL")));
