@@ -128,3 +128,26 @@ Synthetic host bindings, not live host qualification.
 | CAP-014 | Agent | P0 | Node unit test | Mapping integration. |
 | CAP-015 | Agent | P0 | Node unit test | Unsupported requests and hostile text. |
 | CAP-016 | Agent | P0 | Node unit test | Safe host failure and retry boundaries. |
+
+## v0.0.0.7 dashboard checks
+
+Synthetic private snapshots only; ordinary Chromium smoke tests, not hosted access qualification.
+
+| Case | Area | Priority | Suggested implementation | Expected outcome |
+| --- | --- | --- | --- | --- |
+| DASH-001 | Dashboard | P0 | Node unit test | Canonical snapshot projection and revision. |
+| DASH-002 | Dashboard | P0 | Node unit test | Private classification and exact envelope. |
+| DASH-003 | Dashboard | P0 | Node unit test | Malformed canonical record rejection. |
+| DASH-004 | Dashboard | P0 | Node unit test | Empty installation. |
+| DASH-005 | Dashboard | P0 | Node unit test | Incomplete scope and unknown access. |
+| DASH-006 | Dashboard | P0 | Node unit test | Stale and conflicting evidence. |
+| DASH-007 | Dashboard | P0 | Node unit test | Repository and project directory filters. |
+| DASH-008 | Dashboard | P0 | Node unit test | Graph and relationship identity. |
+| DASH-009 | Dashboard | P0 | Node unit test | Owner decision and observation separation. |
+| DASH-010 | Dashboard | P0 | Node unit test | Detached read-only data. |
+| DASH-011 | Dashboard | P0 | Node unit test | File size and invalid input handling. |
+| DASH-012 | Dashboard | P0 | Node unit test | Offline build and CSP. |
+| DASH-013 | Dashboard | P0 | Chromium smoke test | Browser load and navigation. |
+| DASH-014 | Dashboard | P0 | Chromium smoke test | Browser invalid replacement and clear. |
+| DASH-015 | Dashboard | P0 | Chromium smoke test | Browser hostile text and no network. |
+| DASH-016 | Dashboard | P0 | Chromium smoke test | Responsive viewport and accessible controls. |
