@@ -225,7 +225,9 @@ export async function openPortfolio(host:IntegrationHost,target:Target){
       return {target:bound,base_revision:r.revision,base_digest:digest(r.memory),next_digest:digest(next),kind:"history_migrate",record_id:r.revision,next,base_raw_sha:hashRaw(r.memory_json!),migration_at:at};
     })),
     recordMemory:(expected:string,approval:string,input:MemoryRecord)=>{const record=structuredClone(input);return lane(()=>apply(expected,approval,async r=>{
-      const h=history(r),next=appendAdvanced(h,record,r.revision,r.revision);
+      const h=history(r);
+      if(record?.kind==="approval"&&record.detail?.approval_reference!==approval)throw Error("historical approval reference mismatch");
+      const next=appendAdvanced(h,record,r.revision,r.revision);
       if(same(h,next))return null;
       return {target:bound,base_revision:r.revision,base_digest:digest(r.memory),next_digest:digest(next),kind:"history_record",record_id:record.id,next,base_raw_sha:hashRaw(r.memory_json!),record};
     }));},

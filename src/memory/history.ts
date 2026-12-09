@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import {validateAdvanced,rawDigest,bytes as advancedBytes,MEMORY_MAX} from "./advanced.ts";
+import {validateAdvanced,rawDigest} from "./advanced.ts";
 import type {AdvancedFields,MemoryRecord} from "./advanced.ts";
 import { validate,append,project } from "../memory/core.ts";
 import { buildMap } from "../mapping/core.ts";
@@ -151,6 +151,7 @@ export function migrateAdvanced(raw:string,expected:string,actual:string,at:stri
  assert(sha.test(expected)&&expected===actual&&time(at),"invalid migration binding");const h=readHistory(raw);
  if(h.schema_version===3)return h;
  const source=JSON.parse(raw),from=source.schema_version===2?2:1;
+ assert(h.batches.every(x=>x.ingested_at<=at),"migration clock precedes recorded evidence");
  const next={...h,schema_version:3 as const,migration:{from:from as 1|2,revision:expected,sha256:rawDigest(raw),at},records:[]};
  validateHistory(next);return structuredClone(next);
 }
