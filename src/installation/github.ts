@@ -39,7 +39,7 @@ export function githubReadHost(token:string,config:{target:Target;reference:stri
     const bytes=Buffer.from(encoded,"base64");
     if(bytes.toString("base64")!==encoded||bytes.length!==file.size||createHash("sha1").update("blob "+bytes.length+"\0").update(bytes).digest("hex")!==file.sha)throw Error("memory blob mismatch");
     let memory:any,memory_json:string;try{memory_json=new TextDecoder("utf-8",{fatal:true}).decode(bytes);memory=JSON.parse(memory_json);}catch{throw Error("invalid memory JSON");}
-    if(memory?.schema_version===2)validateHistory(memory);else validate(memory);const m=memory.schema_version===2?memory.legacy:memory;
+    const rich=memory?.schema_version===2||memory?.schema_version===3;if(rich)validateHistory(memory);else validate(memory);const m=rich?memory.legacy:memory;
     if(m.installation.id!==target.installationId||m.installation.repository!==target.repository||m.installation.ref!==target.ref||cfg.scope.some(id=>!m.scope.repositories.includes(id)))throw Error("installation binding mismatch");
     // Recheck repository identity and privacy after reads; no claim of atomic visibility.
     if(await describe()!==full)throw Error("repository changed during read");
