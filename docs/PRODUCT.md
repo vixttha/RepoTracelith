@@ -87,6 +87,8 @@ The offline demo is a small first action, not a full regression or live installa
 | ChatGPT.com | Connector-like read contract | Host dependent | Not provided | Unqualified |
 | Codex | Connector or shell contract | Host dependent | Not provided | Unqualified |
 | Claude Code | Connector or shell contract | Host dependent | Not provided | Unqualified |
+| Gemini | Authorized JSON/Markdown | Host dependent | Trusted host contract only | Unqualified |
+| Antigravity | Authorized JSON/Markdown | Host dependent | Trusted host contract only | Unqualified |
 | Other | Authorized JSON/Markdown | Node 24 optional | Trusted host contract only | Unqualified |
 
 A connector-only host can inspect the exact authorized private revision and provide a bounded read-only explanation using canonical JSON and the documented contract. It must disclose missing mechanical capabilities rather than simulate persistence or claim verified runtime behavior.
@@ -116,3 +118,7 @@ Advanced Memory & Continuity introduces schema v3, eight structured memory recor
 ## Development revision v0.0.1.4
 
 Dashboard 2.0 introduces [format 3 offline presentation](../dashboard/EXPERIENCE.md#development-revision-v0014--dashboard-20), twelve workspaces, recorded activity charts, comparisons, memory search and continuity. Format 1 and 2 remain supported. No new canonical memory schema, external dependencies or live provider writes.
+
+## Development revision v0.0.1.7
+
+See [Universal Agent Adoption](../intelligence/AGENT.md#development-revision-v0017--universal-agent-adoption) for public discovery, four modes, six context profiles and bounded private context requests. Named hosts remain unqualified; no private deployment or write authority is implied.

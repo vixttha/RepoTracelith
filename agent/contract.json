@@ -41,5 +41,52 @@
   "mandatory_cli": false,
   "mandatory_mcp": false,
   "external_writes": false,
-  "persistence": false
+  "persistence": false,
+  "historical_contract": true,
+  "current_revision": "v0.0.1.7",
+  "current_contract": "intelligence/AGENT.md",
+  "current_runtime": "src/agent/intelligence.ts",
+  "current_integration": "src/integration/core.ts",
+  "adoption_modes": [
+    "documentation",
+    "connector",
+    "runtime",
+    "trusted_integration"
+  ],
+  "context_profiles": [
+    "orientation",
+    "portfolio",
+    "project",
+    "assignment",
+    "continuation",
+    "recovery"
+  ],
+  "current_hosts": [
+    {
+      "name": "ChatGPT.com",
+      "status": "unqualified"
+    },
+    {
+      "name": "Codex",
+      "status": "unqualified"
+    },
+    {
+      "name": "Claude Code",
+      "status": "unqualified"
+    },
+    {
+      "name": "Gemini",
+      "status": "unqualified"
+    },
+    {
+      "name": "Antigravity",
+      "status": "unqualified"
+    },
+    {
+      "name": "Other",
+      "status": "unqualified"
+    }
+  ],
+  "current_persistence": "trusted host write contract only; no native remote write adapter",
+  "current_authority": "no authority from host label or recorded handoff"
 }
