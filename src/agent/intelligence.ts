@@ -1,4 +1,4 @@
-import { readHistory,historyView,searchHistory } from "../memory/history.ts";
+import { readHistory,historyView,searchHistory,validateHistory } from "../memory/history.ts";
 import type { History } from "../memory/history.ts";
 import { digest,time } from "../intelligence/collector.ts";
 import {deepResult} from "./deep.ts";
@@ -7,14 +7,14 @@ type Target={installationId:string;repository:string;ref:string};
 type Pending="none"|"not_applied"|"conflict"|"unknown";
 type Readback={repository:string;ref:string;revision:string;memory:string;grant:{target:Target;read:boolean;scope:string[];reference:string};pending:Pending};
 export type IntelligenceHost={read:(target:Target)=>Promise<Readback>};
-export const QUERY_KINDS=["overview","project","development","work","compare","resume","advice","briefing","activity","accomplishments","continuity","decisions","focus","memory_search","memory_history","checkpoint","handoff"] as const;
+export const QUERY_KINDS=Object.freeze(["overview","project","development","work","compare","resume","advice","briefing","activity","accomplishments","continuity","decisions","focus","memory_search","memory_history","checkpoint","handoff"] as const);
 export type Query={kind:typeof QUERY_KINDS[number];subjects?:string[];at:string;maxAgeMs:number;limit?:number;search?:string;since?:string};
 const sha=/^[a-f0-9]{40}$/,uuid=/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/,rid=/^github\.com:[1-9][0-9]{0,19}$/;
 const lane=["Head","Worker","Validate","Internal Auditor","Head"];
 const cmp=(a:string,b:string)=>a<b?-1:a>b?1:0;
 const same=(a:unknown,b:unknown)=>digest(a)===digest(b);
 const allowedPending=["none","not_applied","conflict","unknown"];
-const hostMatrix=["ChatGPT.com","Codex","Claude Code","Gemini","Antigravity","Other"].map(name=>({name,status:"unqualified",read:"host-native authorized canonical JSON",write:"unavailable in this interface",natural_language:"host maps intent to structured query"}));
+const hostMatrix=["ChatGPT.com","Codex","Claude Code","other"].map(name=>({name,status:"unqualified",read:"host-native authorized canonical JSON",write:"unavailable in this interface",natural_language:"host maps intent to structured query"}));
 function check(ok:unknown,msg:string):asserts ok{if(!ok)throw Error(msg);}
 function bounded<T>(rows:T[],limit:number){return {total:rows.length,items:rows.slice(0,limit),truncated:rows.length>limit};}
 function references(group:any){return (group?.records??[]).map((r:any)=>({id:r.id,kind:"owner_decision",at:r.at,stale:r.stale}));}
@@ -127,8 +127,8 @@ export function parsePortableQuery(input:unknown):PortableQuery{
   return p;
 }
 
-export const ADOPTION_HOSTS=["ChatGPT.com","Codex","Claude Code","Gemini","Antigravity","Other"] as const;
-export const CONTEXT_PROFILES=["orientation","portfolio","project","assignment","continuation","recovery"] as const;
+export const ADOPTION_HOSTS=Object.freeze(["ChatGPT.com","Codex","Claude Code","Gemini","Antigravity","Other"] as const);
+export const CONTEXT_PROFILES=Object.freeze(["orientation","portfolio","project","assignment","continuation","recovery"] as const);
 export type ContextProfile=typeof CONTEXT_PROFILES[number];
 const adoptionModes=["documentation","connector","runtime","trusted_integration"] as const;
 const packetMax=8*1024*1024;
@@ -137,9 +137,10 @@ const exactKeys=(x:unknown,required:string[],optional:string[]=[])=>!!x&&typeof 
 export function parseAdoptionRequest(input:unknown):AdoptionRequest{
  const p=structuredClone(input) as AdoptionRequest;
  check(exactKeys(p,["format","classification","host","revision","profile","at","maxAgeMs"],["subjects","limit","maxBytes"])&&p.format===1&&p.classification==="private"&&CONTEXT_PROFILES.includes(p.profile),"invalid adoption request");
+ check(typeof p.host==="string"&&p.host.trim().length>0,"invalid adoption host label");
  const q=parsePortableQuery({format:1,classification:"private",host:p.host,revision:p.revision,query:{kind:"overview",at:p.at,maxAgeMs:p.maxAgeMs,...(Object.hasOwn(p,"subjects")?{subjects:p.subjects}:{}),...(Object.hasOwn(p,"limit")?{limit:p.limit}:{})}});
  check(!Object.hasOwn(p,"maxBytes")||Number.isSafeInteger(p.maxBytes)&&p.maxBytes!>=4096&&p.maxBytes!<=packetMax,"invalid adoption byte budget");
- check(["assignment","continuation","project"].includes(p.profile)?q.query.subjects?.length===1:["orientation","recovery"].includes(p.profile)?!Object.hasOwn(p,"subjects"):true,"invalid profile subjects");
+ check(["assignment","continuation","project"].includes(p.profile)?q.query.subjects?.length===1:["orientation","recovery"].includes(p.profile)?!Object.hasOwn(p,"subjects"):!Object.hasOwn(p,"subjects")||!!q.query.subjects?.length,"invalid profile subjects");
  return p;
 }
 /** Public discovery is declarative and does not read an installation or attest a host. */
@@ -153,18 +154,18 @@ export function adoptionContext(history:History,revision:string,input:unknown,pe
  check(p.revision===revision&&allowedPending.includes(pending),"stale adoption revision or pending state");
  check(exactKeys(facilities,["runtime","sourceRead","stage","writePort","active"])&&Object.values(facilities).every(v=>typeof v==="boolean"),"invalid host facilities");
  const f=structuredClone(facilities),limit=p.limit??20,budget=p.maxBytes??262144;
- const m=history.legacy;
- // Validate through the common query engine even for orientation/recovery.
+ validateHistory(history);const m=history.legacy;
+ // Validate selected subjects against the same dated projection, without materializing a query packet.
+ if(p.subjects?.length){const v=historyView(history,revision,p.at,p.maxAgeMs,"private");const known=new Set([...v.profiles.map(x=>x.repository),...v.projects.map(x=>x.id)]);check(p.subjects.every(x=>known.has(x)),"unknown adoption subject");}
  const q=(kind:Query["kind"])=>queryIntelligence(history,revision,{kind,at:p.at,maxAgeMs:p.maxAgeMs,limit,...(p.subjects?{subjects:p.subjects}:{})},pending);
- const overview=q("overview");
  const mode=f.runtime?(f.writePort?"trusted_integration":"runtime"):"connector";
- const base={format:1,classification:"private",host:p.host,host_qualification:"unqualified",profile:p.profile,revision,generated_at:p.at,installation:{id:m.installation.id,repository:m.installation.repository,ref:m.installation.ref,source_commit:m.installation.source_commit,installed_product_version:m.installation.product_version,lifecycle:m.installation.lifecycle,schema_version:history.schema_version},product:adoptionDiscovery(),mode,capabilities:{canonical_read:true,structured_runtime:f.runtime,source_collection:f.runtime&&f.sourceRead,write_port_present:f.runtime&&f.writePort,write_eligible:f.runtime&&f.writePort&&f.stage&&f.active&&pending==="none",write_authorized:false,continuation_authority:false,recovery_required:pending!=="none"},pending,subjects:p.subjects??[],limit,max_bytes:budget,sections:[] as {query:string;result:unknown}[],omitted:[] as {query:string;reason:string}[],limitations:["Host label and facilities are not independent authentication evidence.","Context is recorded evidence, not a live source or execution authorization.","Use the existing explicitly authorized write and recovery methods; this interface is read-only.","Source pin is recorded provenance; verify the runtime distribution independently."]};
+ const base={format:1,classification:"private",host:p.host,host_qualification:"unqualified",profile:p.profile,revision,generated_at:p.at,installation:{id:m.installation.id,repository:m.installation.repository,ref:m.installation.ref,source_commit:m.installation.source_commit,installed_product_version:m.installation.product_version,lifecycle:m.installation.lifecycle,schema_version:history.schema_version},product:adoptionDiscovery(),mode,capabilities:{canonical_read:true,structured_runtime:f.runtime,source_collection:f.runtime&&f.sourceRead,write_port_present:f.runtime&&f.writePort,write_eligible:f.runtime&&f.writePort&&f.stage&&f.active&&pending==="none",write_authorized:false,continuation_authority:false,recovery_required:pending!=="none"},pending,subjects:p.subjects??[],limit,max_bytes:budget,sections:[] as {query:string;result:unknown;limitations:string[]}[],omitted:[] as {query:string;reason:string}[],limitations:["Host label and facilities are not independent authentication evidence.","Context is recorded evidence, not a live source or execution authorization.","Use the existing explicitly authorized write and recovery methods; this interface is read-only.","Source pin is recorded provenance; verify the runtime distribution independently."]};
  const requested:Query["kind"][]=p.profile==="orientation"?[]:p.profile==="portfolio"?["overview","briefing"]:p.profile==="project"?(p.subjects![0].startsWith("github.com:")?["overview","development","work"]:["project","development","work"]):p.profile==="assignment"?["work","decisions","memory_search"]:p.profile==="continuation"?["handoff","continuity","resume"]:["focus"];
  // Connector-only interpretation cannot claim execution of the structured query engine.
  if(!f.runtime){base.omitted=requested.map(query=>({query,reason:"runtime_unavailable"}));}
  else for(const kind of requested){
-  let packet;try{packet=kind==="overview"?overview:q(kind);}catch(e){if(e instanceof Error&&e.message==="context packet exceeds budget; narrow query"){base.omitted.push({query:kind,reason:"query_budget"});continue;}throw e;}
-  const section={query:kind,result:packet.result};
+  let packet;try{packet=q(kind);}catch(e){if(e instanceof Error&&e.message==="context packet exceeds budget; narrow query"){base.omitted.push({query:kind,reason:"query_budget"});continue;}throw e;}
+  const section={query:kind,result:packet.result,limitations:packet.limitations};
   base.sections.push(section);
   // Reserve bounded space for the remaining omission descriptions.
   if(Buffer.byteLength(JSON.stringify(base))+requested.length*160>budget){base.sections.pop();base.omitted.push({query:kind,reason:"context_budget"});}
