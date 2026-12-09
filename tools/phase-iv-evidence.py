@@ -53,6 +53,10 @@ def inspect_zip(path, expected, source):
         if m["source_commit"]!=source or m["adopter_data"] or m["distribution_authorized"]:
             raise ValueError("Candidate manifest mismatch")
         declared = {prefix+e["path"]:e["sha256"] for e in m["files"]+m["generated"]}
+        if m.get("license_approval") is not True or m.get("license") != "PolyForm Strict 1.0.0" or prefix+"LICENSE" not in declared:
+            raise ValueError("Selected license missing from package")
+        if json.loads(z.read(prefix+"package.json")).get("license") != "SEE LICENSE IN LICENSE":
+            raise ValueError("Package license reference mismatch")
         if set(n for n in names if n.startswith(prefix)) != set(declared)|{manifests[0]}:
             raise ValueError("Unexpected package file")
         for name, digest in declared.items():
@@ -64,7 +68,7 @@ def inspect_zip(path, expected, source):
                 raise ValueError("Credential pattern or private test sentinel in artifact")
             if not name.startswith(prefix) and not name.endswith(("/dist/repotracelith.html","/dist/synthetic-portfolio.json")) and name not in ("dist/repotracelith.html","dist/synthetic-portfolio.json"):
                 raise ValueError("Unexpected non-package artifact file")
-        print("RT_PACKAGE_RECEIPT "+json.dumps({"source":source,"sha256":sha(data),"files":len(names),"manifest_files":len(declared),"sentinel_scan":"pass","credential_pattern_scan":"pass","inventory_hashes":"pass"},separators=(",",":")))
+        print("RT_PACKAGE_RECEIPT "+json.dumps({"source":source,"sha256":sha(data),"files":len(names),"manifest_files":len(declared),"sentinel_scan":"pass","credential_pattern_scan":"pass","inventory_hashes":"pass","license":"PolyForm Strict 1.0.0"},separators=(",",":")))
 
 def lydite(log, catalog, source, output):
     expected = "INSTALL AGENT DISCOVERY GROUP MAP PROFILE TRACK ADVICE MEMORY UI SYNC PRIVACY PORTABILITY EVIDENCE STACK".split()
