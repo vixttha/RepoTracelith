@@ -15,18 +15,24 @@ export function planRefresh(h:History,request:RefreshRequest,allowed:string[]){
   const view=historyView(h,"0".repeat(40),q.at,q.maxAgeMs,"private");
   const selected:{repository:string;resources:Kind[]}[]=[],skipped:{repository:string;kind:Kind;reason:string;eligible_at?:string}[]=[];
   for(const repository of [...q.scope].sort(cmp)){
-    const profile=view.profiles.find(p=>p.repository===repository)!;
-    const retry=Math.max(0,...profile.resources.flatMap(r=>r.coverage.filter((c:any)=>c.error==="rate_limit"&&Number.isSafeInteger(c.retry_after_seconds)).map((c:any)=>Date.parse(c.observed_at)+c.retry_after_seconds*1000)));
-    const chosen:Kind[]=[];
-    for(const kind of kinds.filter(k=>resources.includes(k))){
-      const r=profile.resources.find(x=>x.kind===kind)!;
-      if(retry>Date.parse(q.at)){skipped.push({repository,kind,reason:"rate_limit",eligible_at:new Date(retry).toISOString()});continue;}
-      if(q.force||r.conflict||r.stale!==false||r.coverage.some((c:any)=>c.status!=="complete"))chosen.push(kind);else skipped.push({repository,kind,reason:"fresh"});
-    }
-    if(chosen.length){if(!chosen.includes("repository"))chosen.unshift("repository");if(chosen.some(k=>k==="tree"||k==="indicator")&&!chosen.includes("branch"))chosen.push("branch");selected.push({repository,resources:kinds.filter(k=>chosen.includes(k))});}
+    const item=selectResources(view.profiles.find(p=>p.repository===repository)!,resources,q.at,q.maxAgeMs,!!q.force);
+    if(item.resources.length)selected.push({repository,resources:item.resources});
+    skipped.push(...item.skipped);
   }
   // A mandatory identity/head check may turn a previously fresh resource into a selected prerequisite.
   return {at:q.at,selected,skipped:skipped.filter(s=>!selected.some(p=>p.repository===s.repository&&p.resources.includes(s.kind))),maxRequests:q.maxRequests??100,maxPages:q.maxPages??20};
+}
+/** Same resource selection rules for both legacy and policy planners. */
+function selectResources(profile:ReturnType<typeof historyView>["profiles"][number],resources:Kind[],at:string,age:number,force:boolean){
+  const repository=profile.repository,retry=Math.max(0,...profile.resources.flatMap(r=>r.coverage.filter((c:any)=>c.error==="rate_limit"&&Number.isSafeInteger(c.retry_after_seconds)).map((c:any)=>Date.parse(c.observed_at)+c.retry_after_seconds*1000)));
+  const chosen:Kind[]=[],skipped:{repository:string;kind:Kind;reason:string;eligible_at?:string}[]=[];
+  for(const kind of kinds.filter(k=>resources.includes(k))){
+    const r=profile.resources.find(x=>x.kind===kind)!;
+    if(retry>Date.parse(at)){skipped.push({repository,kind,reason:"rate_limit",eligible_at:new Date(retry).toISOString()});continue;}
+    if(force||r.conflict||r.last_complete===null||Date.parse(at)-Date.parse(r.last_complete)>age||r.coverage.some(c=>c.status!=="complete"))chosen.push(kind);else skipped.push({repository,kind,reason:"fresh"});
+  }
+  if(chosen.length){if(!chosen.includes("repository"))chosen.unshift("repository");if(chosen.some(k=>k==="tree"||k==="indicator")&&!chosen.includes("branch"))chosen.push("branch");}
+  return {resources:kinds.filter(k=>chosen.includes(k)),skipped:skipped.filter(s=>!chosen.includes(s.kind))};
 }
 function priorImmutable(h:History,repository:string){
   for(const {batch:b} of [...h.batches].reverse()){
@@ -119,7 +125,7 @@ export function planAutomation(h:History,policy:AutomationPolicy,trigger:Automat
     if(c.error==="rate_limit"&&Number.isSafeInteger(c.retry_after_seconds))cooldown=Math.max(cooldown,when+c.retry_after_seconds!*1000);
   }
   const selected:ReturnType<typeof planRefresh>["selected"]=[],skipped:ReturnType<typeof planRefresh>["skipped"]=[],rows:any[]=[];
-  const groups=new Map<string,ReturnType<typeof planRefresh>>();
+  const profiles=new Map(historyView(h,"0".repeat(40),t.at,0,"private").profiles.map(p=>[p.repository,p]));
   const candidates:{repository:string;resources:Kind[];last:number;priority:number}[]=[];
   for(const r of p.repositories){
     const interval=r.intervalMs??refreshIntervals[r.tier],slot=now<start?null:start+Math.floor((now-start)/interval)*interval;
@@ -129,13 +135,11 @@ export function planAutomation(h:History,policy:AutomationPolicy,trigger:Automat
     let reason=r.enabled===false?"disabled":!chosen.has(r.repository)?"outside_selection":slot===null?"not_started":cooldown>now?"rate_limit":t.mode==="event"&&eventDuplicate?"attempted":t.mode!=="manual"&&t.mode!=="event"&&attempted?"attempted":null;
     const force=t.mode==="manual"||t.mode==="event";
     if(!reason){
-      const key=interval+":"+force;
-      if(!groups.has(key))groups.set(key,planRefresh(h,{...refresh,maxAgeMs:interval,force},allowed));
-      const g=groups.get(key)!,item=g.selected.find(x=>x.repository===r.repository);
-      if(item)candidates.push({...item,last:oldest,priority:tiers.indexOf(r.tier)});
-      else reason=g.skipped.some(x=>x.repository===r.repository&&x.reason==="rate_limit")?"rate_limit":"fresh";
+      const item=selectResources(profiles.get(r.repository)!,resources,t.at,interval-1,force);
+      if(item.resources.length){candidates.push({repository:r.repository,resources:item.resources,last:oldest,priority:r.tier==="unknown"?tiers.indexOf("active"):tiers.indexOf(r.tier)});skipped.push(...item.skipped);}
+      else reason=item.skipped.some(x=>x.reason==="rate_limit")?"rate_limit":"fresh";
     }
-    const next=reason==="disabled"?null:reason==="rate_limit"?iso(Math.max(now,cooldown)):slot===null?p.startAt:reason==="attempted"||reason==="fresh"?iso(slot+interval):t.at;
+    const next=reason==="disabled"||reason==="outside_selection"?null:reason==="rate_limit"?iso(Math.max(now,cooldown)):slot===null?p.startAt:reason==="attempted"||reason==="fresh"?iso(slot+interval):t.at;
     rows.push({repository:r.repository,tier:r.tier,last_attempt:Number.isFinite(oldest)?iso(oldest):null,slot:slot===null?null:iso(slot),next_at:next,status:reason??"due"});
     if(reason)for(const kind of resources)skipped.push({repository:r.repository,kind,reason,...(reason==="rate_limit"&&cooldown>now?{eligible_at:iso(cooldown)}:{})});
   }
@@ -147,7 +151,8 @@ export function planAutomation(h:History,policy:AutomationPolicy,trigger:Automat
 export async function stageAutomation(h:History,revision:string,policy:AutomationPolicy,trigger:AutomationTrigger,allowed:string[],transport:Transport){
   const p=structuredClone(policy),t=structuredClone(trigger),automation=planAutomation(h,p,t,allowed);
   const result=await collectPlanned(h,revision,{scope:p.repositories.map(r=>r.repository),at:t.at,maxAgeMs:0},allowed,transport,automation.plan);
-  return {...result,automation};
+  const next=planAutomation(result.next,p,{mode:"scheduled",at:t.at},allowed);
+  return {...result,automation,next_at:next.next_at};
 }
 /** Health reflects recorded coverage only, never an assertion that a scheduler is installed. */
 export function synchronizationHealth(h:History,revision:string,at:string,age:number){
