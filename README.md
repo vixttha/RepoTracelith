@@ -12,7 +12,7 @@ The public source and development package contain reusable code and documentatio
 
 ## Status
 
-**v0.0.1 — First Complete Product, pre-adoption candidate.** Read `VERSION` for the authoritative product identity. This candidate is prepared from the completed Phase IV implementation; a version number is not a published release. Named-host qualification, actual GitHub write adapters and public distribution authorization remain outstanding. Live installation is outside this candidate preparation.
+**v0.0.1 — First Complete Product.** Read `VERSION` for the authoritative product identity. A pre-adoption candidate build is not a published release; consult [GitHub Releases](https://github.com/vixttha/RepoTracelith/releases) for official publication. Named-host qualification and actual GitHub write adapters remain outstanding. The product is verified for pre-adoption evaluation, not live installation.
 
 ## Architecture and use
 
@@ -22,7 +22,7 @@ See [installation and recovery](installation/README.md), [agent queries](intelli
 
 ## Offline viewer
 
-An engineering checkout uses Node.js 24 to build the standalone dashboard: `npm run build:dashboard`. A packaged candidate includes the resulting HTML in `dashboard/repotracelith.html`. Open it locally and select the separate fictional `synthetic-portfolio.json` demo supplied in the verification artifact, or an independently authorized private snapshot. No server, browser credential or network request is needed. Digest verification detects corruption, not source authenticity.
+An engineering checkout uses Node.js 24 to build the standalone dashboard: `npm run build:dashboard`. The packaged product includes the resulting HTML in `dashboard/repotracelith.html`. Open it locally and select the separate fictional `synthetic-portfolio.json` demo supplied in the verification artifact, or an independently authorized private snapshot. No server, browser credential or network request is needed. Digest verification detects corruption, not source authenticity.
 
 ## Verification and limits
 
@@ -30,4 +30,4 @@ Development checks use Node's built-in test runner, disposable Git repositories,
 
 ## Licensing
 
-RepoTracelith is licensed under the [PolyForm Strict License 1.0.0](LICENSE). It permits the noncommercial and other qualifying uses specified in its terms, but grants no general permission to modify or redistribute the software. Commercial use or other rights outside those terms require a separate grant, subject to applicable law. The candidate has not been officially published; see the rights record.
+RepoTracelith is licensed under the [PolyForm Strict License 1.0.0](LICENSE). It permits the noncommercial and other qualifying uses specified in its terms, but grants no general permission to modify or redistribute the software. Commercial use or other rights outside those terms require a separate grant, subject to applicable law. See the rights record for license scope; official publication is established by the tagged GitHub release, not by this file.
