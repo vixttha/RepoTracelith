@@ -10,6 +10,7 @@ import type { RefreshRequest,ScheduledRefresh } from "../synchronization/core.ts
 import { queryIntelligence,parsePortableQuery } from "../agent/intelligence.ts";
 import type { Query } from "../agent/intelligence.ts";
 import { exportRich } from "../dashboard/export.ts";
+import {exportDashboard} from "../dashboard/v3-export.ts";
 import { stageMetadata } from "./metadata.ts";
 import type { MetadataRequest } from "./metadata.ts";
 import type {MemoryRecord} from "../memory/advanced.ts";
@@ -207,6 +208,7 @@ export async function openPortfolio(host:IntegrationHost,target:Target){
     });},
     portableQuery:(input:unknown)=>{const p=parsePortableQuery(input);return lane(async()=>{const r=await capture(p.revision);return {format:1,classification:"private",host:p.host,host_qualification:"unqualified",packet:queryIntelligence(history(r),r.revision,p.query,!port||await load()?"unknown":"none")};});},
     query:(q:Query)=>{const request=structuredClone(q);return lane(async()=>{const r=await capture();return queryIntelligence(history(r),r.revision,request,!port||await load()?"unknown":"none");});},
+    dashboardSnapshot:(at:string,age:number,since:string,destination:"private")=>lane(async()=>{const r=await capture();return exportDashboard(history(r),r.revision,at,age,destination,since,!port||await load()?"unknown":"none");}),
     richSnapshot:(at:string,age:number,destination:"private")=>lane(async()=>{if(await load())throw Error("pending journal requires reconciliation");const r=await capture();return exportRich(history(r),r.revision,at,age,destination,port?"none":"unknown");}),
     refresh:(expected:string,approval:string,scope:string[],at:string,maxPages=20)=>{const requested=structuredClone(scope);return lane(()=>apply(expected,approval,async r=>{if(isHistory(r.memory))throw Error("use sync for rich memory");return (await (await openSession(legacyHost,bound,r.revision)).refresh(requested,at,maxPages)).result.pending;}));},
     priority:(expected:string,approval:string,input:Parameters<Session["priority"]>[0])=>{const request=structuredClone(input);return lane(()=>apply(expected,approval,async r=>{
