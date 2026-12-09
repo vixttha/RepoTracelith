@@ -7,7 +7,7 @@ import { parseSnapshot,MAX_BYTES } from "../dashboard/model.ts";
 import { readHistory,validateHistory,appendBatch,appendLegacy,migrateAdvanced,appendAdvanced } from "../memory/history.ts";
 import { stageSynchronization,planRefresh,planScheduledRefresh,planAutomation,stageAutomation,synchronizationHealth } from "../synchronization/core.ts";
 import type { RefreshRequest,ScheduledRefresh,AutomationPolicy,AutomationTrigger } from "../synchronization/core.ts";
-import { queryIntelligence,parsePortableQuery } from "../agent/intelligence.ts";
+import { queryIntelligence,parsePortableQuery,parseAdoptionRequest,adoptionContext } from "../agent/intelligence.ts";
 import type { Query } from "../agent/intelligence.ts";
 import { exportRich } from "../dashboard/export.ts";
 import {exportDashboard} from "../dashboard/v3-export.ts";
@@ -209,6 +209,7 @@ export async function openPortfolio(host:IntegrationHost,target:Target){
       });
       return {...result,...(staged?{plan:staged.plan,reused:staged.reused,changes:result.status==="committed"?staged.changes:[],staged_not_committed:result.status!=="committed"&&!!staged.batch}:{})};
     });},
+    adopt:(input:unknown)=>{const p=parseAdoptionRequest(input);return lane(async()=>{const r=await capture(p.revision),pending=!port||await load()?"unknown":"none";const h=history(r),sourceRead=r.grant.sourceRead&&typeof host.transport==="function";const result=adoptionContext(h,r.revision,p,pending,{runtime:true,sourceRead,stage:r.grant.stage,writePort:!!port,active:["initialized","active"].includes(h.legacy.installation.lifecycle)});const after=await capture(p.revision);if(!same(after.memory,r.memory)||after.memory_json!==r.memory_json||!same(after.grant,r.grant)||(!port||await load()?"unknown":"none")!==pending||host.writes!==port||sourceRead!==(after.grant.sourceRead&&typeof host.transport==="function"))throw Error("adoption authority or revision changed");return result;});},
     portableQuery:(input:unknown)=>{const p=parsePortableQuery(input);return lane(async()=>{const r=await capture(p.revision);return {format:1,classification:"private",host:p.host,host_qualification:"unqualified",packet:queryIntelligence(history(r),r.revision,p.query,!port||await load()?"unknown":"none")};});},
     query:(q:Query)=>{const request=structuredClone(q);return lane(async()=>{const r=await capture();return queryIntelligence(history(r),r.revision,request,!port||await load()?"unknown":"none");});},
     dashboardSnapshot:(at:string,age:number,since:string,destination:"private")=>lane(async()=>{const r=await capture();return exportDashboard(history(r),r.revision,at,age,destination,since,!port||await load()?"unknown":"none");}),

@@ -99,3 +99,5 @@ Report the exact revision, expected behavior and redacted output. Keep credentia
 [PolyForm Strict License 1.0.0](LICENSE) permits qualifying uses under its terms; general modification, redistribution and commercial use are not granted. See [rights and distribution](docs/RIGHTS.md) for details.
 
 Development revision v0.0.1.6 adds host-invocable automated synchronization, per-repository policy, fair budget allocation and private synchronization health. See [synchronization](synchronization/README.md).
+
+Development revision v0.0.1.7 adds [Universal Agent Adoption](intelligence/AGENT.md#development-revision-v0017--universal-agent-adoption): public discovery, capability-based adoption and bounded private continuation context. The official release is unchanged.

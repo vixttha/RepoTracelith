@@ -25,3 +25,32 @@ Activity and accomplishment queries accept optional canonical UTC `since` (defau
 ## Development revision v0.0.1.3
 
 Four new queries: `memory_search` (optional text search), `memory_history` (current groups, conflicts, superseded history), `checkpoint` and `handoff` (bounded continuation context). Existing 13 kinds remain compatible; continuity, decisions and focus expose additional advanced memory in v3. Handoffs bind to the private memory revision and never grant authority. Explicit unresolved blockers suppress a proposed continuation action. Missing or conflicting checkpoints remain unknown. Old schema queries report advanced memory unavailable. See [memory format](../history/README.md).
+
+## Development revision v0.0.1.7 — Universal Agent Adoption
+
+Use the public `adoptionDiscovery()` export in `src/agent/intelligence.ts` to locate the common runtime, modes, profiles and query names. It reports the development revision, not an installation or verified source pin. Verify the source checkout or package manifest independently; the frozen official ZIP predates this interface. Discover a private installation only from an explicitly authorized locator (stable provider repository ID, installation UUID, canonical branch, exact revision). Never enumerate an account by default.
+
+### Adoption modes
+
+| Mode | Route | Limits |
+| --- | --- | --- |
+| Documentation | Read this guide and public discovery | No private data or authority |
+| Connector | Authorized pinned canonical JSON/Markdown inspection | No claim of runtime execution, full read scope and identity must be established by trusted host |
+| Runtime | Node 24 with openPortfolio and an authorized read binding | Actual read-only queries; optional source transport |
+| Trusted integration | Same runtime with existing WritePort | Facility presence is not permission; explicit revision-bound approval and journal checks for every effect |
+
+Host labels ChatGPT.com, Codex, Claude Code, Gemini, Antigravity and Other are descriptive and unqualified. ChatGPT.com: use authorized connector inspection, or actual runtime when supplied. Codex and Claude Code: use authorized connector or Node runtime if available. Gemini and Antigravity: use the same authorized data and runtime routes if actually present. Other: same contract, no provider-specific assumptions. No mandatory CLI, custom MCP, local PC, LLM API or paid service. No activation prompt. All six paths share the same capability semantics.
+
+### Private context request
+
+Call `openPortfolio(host,target).adopt(input)` after binding the authorized installation. Input: {format:1,classification:"private",host:"Codex",revision:exactHead,profile:"continuation",at:utc,maxAgeMs:86400000,subjects:[repositoryId],limit:20,maxBytes:262144}. A caller-supplied host label is never authentication. Unknown fields, malformed values, public destinations and stale revisions are rejected. The host must provide current clock and full read authorization. The response includes recorded installation source pin, current product identity, mode, capabilities, pending state, bounded sections and omissions. It is a private read-only packet, not canonical memory or execution authority. No grant reference or token is included in the orientation metadata.
+
+Profiles: orientation (identity and facilities), portfolio (overview and briefing), project (one repository or project, development and work), assignment (one subject, work, decisions and memory search), continuation (one subject, handoff, continuity and resume), recovery (focus only). Subject selection uses the existing engine's confirmed membership rules. A profile may omit a whole query section if it exceeds the caller's byte budget; never truncate JSON or pretend omitted data is empty. Increase the bounded budget or use the existing narrower query and limit to request more evidence. Limit 1–200; byte budget 4 KiB–8 MiB, default 256 KiB. Existing per-query nested truncation is retained. Pending recovery prevents execution authority and suppresses the existing continuation action; historic records remain evidence, not commands.
+
+Connector-only hosts may read authorized canonical data without running Node, but cannot attest actual query results. The runtime helper can explicitly describe a connector fallback with no computed sections; it does not authenticate a connector. All executable adoption goes through the bound read interface. Existing portableQuery remains compatible. A new session must reacquire current revision, read grant and pending state; earlier packets and handoffs cannot grant writes. To preserve progress use the existing recordMemory or synchronization methods only with fresh explicit authorization. No canonical schema, write protocol or dashboard format change.
+
+Orientation performs no portfolio intelligence query; a connector fallback emits no computed query sections. Scoped requests validate subjects against the existing dated projection. Empty explicit subject lists are rejected rather than silently widening to the whole portfolio. Query sections retain their engine limitations, evidence references and existing nested truncation. The historical portable query packet retains its original host matrix; the new discovery interface describes all six paths. Public discovery is independent of private installation access and its enumerations cannot be mutated by consumers.
+
+For continuation, the top-level continuation.next_action is a recorded suggestion derived only from an included handoff result. It is null when the handoff is omitted, stale, conflicting or recovery blocks it; checkpoint-only next-action fallback is suppressed within this profile. Existing individual query semantics are unchanged. The public discovery version fields follow packaged product metadata rather than an independently maintained revision constant.
+
+Merge review: adoption requires the dedicated canonical installation ref; declared lifecycle must match validated canonical records. Bound adoption rechecks host write-port identity and availability of source collection before returning the capability packet. The context clock is caller-supplied as-of evidence, not live attestation. Sequential disposable Git verification now persists both the checkpoint and an explicit handoff, then confirms a new session cannot use it as write authority. Existing individual queries and persistence contracts are unchanged.
