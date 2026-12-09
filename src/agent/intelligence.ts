@@ -82,7 +82,12 @@ export function queryIntelligence(history:History,revision:string,query:Query,pe
         return {id:p.id,label:p.label,owner_priority:p.owner_priority,resources,open_issues:p.work.open_issues,open_pulls:p.work.open_pulls};});
       result={window:{since,at:q.at,basis:"recorded observation or event clock, not inferred work completed"},coverage:counts,repositories:bounded(rows,limit),projects:bounded(projectRows.map(p=>({id:p.id,title:p.title,confirmed_members:p.confirmed_members.length,proposals:p.proposals.length})),limit),recent_events:bounded([...events].reverse(),limit),suggestions:bounded(advice,limit),pending,ranking:null};break;}
     case "activity":case "accomplishments":case "continuity":case "decisions":case "focus":result=deepResult(history,v,q,profiles,projectRows,advice,pending);break;
-    case "memory_search":case "memory_history":case "checkpoint":case "handoff":result=advancedResult(history,revision,q,new Set([...all.map(p=>p.repository),...projectRows.map(p=>p.id)]),pending);break;
+    case "memory_search":case "memory_history":case "checkpoint":case "handoff":{
+      const subjects=new Set([...all.map(p=>p.repository),...projectRows.map(p=>p.id)]);
+      result=advancedResult(history,revision,q,subjects,pending);
+      if(q.kind==="memory_history")result.membership=bounded(v.graph.edges.filter(e=>e.kind==="member_of"&&e.decision&&e.decision.at<=q.at&&(subjects.has(e.source.slice(11))||subjects.has(e.target.slice(8)))).map(e=>({repository:e.source.slice(11),project:e.target.slice(8),decision:e.decision,status:e.status,relationship_id:e.id,ingestion_time:"unknown"})),limit);
+      break;
+    }
     case "advice":result={owner_priorities:bounded([...profiles.map(p=>({id:p.id,priority:p.owner_priority})),...projectRows.map(p=>({id:p.id,priority:ownerPriority(p.owner)}))],limit),suggestions:bounded(advice,limit)};break;
   }
   if(history.schema_version===3&&["continuity","decisions","focus"].includes(q.kind)){

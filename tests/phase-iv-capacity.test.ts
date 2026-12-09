@@ -51,7 +51,7 @@ test("HARD-005 explicit genesis and version authority",async()=>{
   assert.equal(v2.memory.schema_version,2);
   assert.deepEqual(v2.memory.legacy,v1.memory);
   assert.equal(v2.memory.origin.v1_json,JSON.stringify(v1.memory));
-  assert.throws(()=>initialMemory({...input,schemaVersion:3}));
+  const v3=initialMemory({...input,schemaVersion:3});assert.equal(v3.memory.schema_version,3);assert.deepEqual(v3.memory.legacy,v1.memory);assert.throws(()=>initialMemory({...input,schemaVersion:4}));
 });
 
 test("HARD-008 rich graph identity and duplicate subject rejection",async()=>{

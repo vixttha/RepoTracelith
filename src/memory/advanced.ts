@@ -71,7 +71,7 @@ export function advancedView(h:any,ids:Set<string>,at:string){
  const ordered=(rs:MemoryRecord[])=>[...rs].sort((a,b)=>cmp(b.recorded_at,a.recorded_at)||cmp(a.id,b.id));
  return {rows:ordered(rows),current:ordered(current),superseded:ordered(rows.filter(r=>replaced.has(r.id))),groups:[...groups].sort(([a],[b])=>cmp(a,b)).map(([key,records])=>({key,conflict:new Set(records.map(r=>digest([r.status,r.body,r.detail]))).size>1,records:ordered(records)}))};
 }
-export function capacity(h:any){const used=bytes(h);return {canonical_bytes:used,canonical_limit:MEMORY_MAX,github_contents_limit:1024*1024,remaining_bytes:Math.max(0,MEMORY_MAX-used),contents_compatible:used<=1024*1024};}
+export function capacity(h:any){const used=bytes(h);return {canonical_bytes:used,byte_basis:"compact JSON serialization; raw provider file can be larger",canonical_limit:MEMORY_MAX,github_contents_limit:1024*1024,remaining_bytes:Math.max(0,MEMORY_MAX-used),contents_compatible:used<=1024*1024};}
 export function advancedResult(h:any,revision:string,q:any,ids:Set<string>,pending:string){
  const v=advancedView(h,ids,q.at),limit=q.limit??50,bounded=(rows:any[])=>({total:rows.length,items:rows.slice(0,limit),truncated:rows.length>limit});
  const groupRows=(kind:string)=>v.groups.filter(g=>g.records[0].kind===kind).map(g=>({...g,records:bounded(g.records)}));
@@ -83,7 +83,13 @@ export function advancedResult(h:any,revision:string,q:any,ids:Set<string>,pendi
  }
  if(q.kind==="memory_history")return {...memory,records:bounded(v.rows),superseded:bounded(v.superseded),current:bounded(v.groups.map(g=>({...g,records:bounded(g.records)}))),membership_basis:"legacy membership clocks are declared, ingestion unknown"};
  const checkpoints=groupRows("checkpoint"),work=groupRows("work"),blockers=groupRows("blocker"),decisions=groupRows("decision"),approvals=groupRows("approval"),handoffs=groupRows("handoff");
+ const currentIds=new Set(v.current.map(r=>r.id)),workConflicts=new Set(v.groups.filter(g=>g.conflict&&g.records[0].kind==="work").flatMap(g=>g.records.map(r=>r.id)));
  const selected=checkpoints.filter(g=>!g.conflict&&g.records.items[0].status==="recorded");
+ const staleCheckpoints=selected.filter(g=>{const d=g.records.items[0].detail as any;return [...d.completed,...d.remaining].some(id=>!currentIds.has(id)||workConflicts.has(id));});
+ const available=selected.filter(g=>!staleCheckpoints.includes(g));
+ const chosen=available.length===1&&selected.length===1?available[0].records.items[0]:null;
+ const currentHandoffs=v.groups.filter(g=>g.records[0].kind==="handoff"&&!g.conflict&&g.records[0].status==="recorded"&&chosen&&g.records[0].detail.checkpoint_id===chosen.id);
+ const handoffConflict=v.groups.some(g=>g.records[0].kind==="handoff"&&g.conflict&&g.records.some(r=>r.detail.checkpoint_id===chosen?.id));
  const activeBlockers=v.groups.filter(g=>g.records[0].kind==="blocker"&&(g.conflict||g.records.some(r=>r.status!=="resolved")));
- return {...memory,revision,pending,checkpoints:bounded(checkpoints),applicable_checkpoints:bounded(selected),work:bounded(work),blockers:bounded(blockers),decisions:bounded(decisions),approvals:bounded(approvals),handoffs:bounded(handoffs),next_action:pending==="none"&&activeBlockers.length===0&&checkpoints.length===1&&selected.length===1?selected[0].records.items[0].detail.next_action:null,continuation_authority:false,limitations:["No current execution permission is granted by this packet.","Multiple checkpoint groups or conflicting records require selecting the applicable assignment; absent data stays unknown."]};
+ return {...memory,revision,pending,checkpoints:bounded(checkpoints),applicable_checkpoints:bounded(available),stale_checkpoints:bounded(staleCheckpoints),applicable_handoffs:bounded(currentHandoffs.map(g=>({...g,records:bounded(g.records)}))),work:bounded(work),blockers:bounded(blockers),decisions:bounded(decisions),approvals:bounded(approvals),handoffs:bounded(handoffs),next_action:pending==="none"&&activeBlockers.length===0&&checkpoints.length===1&&chosen&&!handoffConflict&&currentHandoffs.length<=1?(q.kind==="handoff"&&currentHandoffs.length===1?currentHandoffs[0].records[0].detail.next_action:chosen.detail.next_action):null,continuation_authority:false,limitations:["No current execution permission is granted by this packet.","Multiple checkpoint groups or conflicting records require selecting the applicable assignment; absent data stays unknown."]};
 }
