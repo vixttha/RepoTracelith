@@ -1,7 +1,7 @@
 name: v0.0.1 candidate verification
 on:
   push:
-    branches: ['checkpoint/v0.0.1', main]
+    branches: ['checkpoint/v0.0.1', 'docs/readme-v0.0.1', main]
   pull_request:
     branches: [main]
 permissions:
@@ -39,6 +39,88 @@ jobs:
           test "$(git rev-parse HEAD:.github/workflows/arch-observation.yml)" = "$(git rev-parse HEAD^1:.github/workflows/arch-observation.yml)"
           git diff --exit-code HEAD^2 HEAD -- . ':!.github/workflows/arch-observation.yml'
           echo "Merge preview preserves base observation workflow and candidate product tree"
+      - name: Replay documentation first actions and check local routes
+        if: github.ref == 'refs/heads/docs/readme-v0.0.1'
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import re, subprocess
+          text=Path("README.md").read_text()
+          def anchors(body):
+              return {re.sub(r'[^\w\- ]', '', s.lower()).replace(' ', '-') for s in re.findall(r'^#{1,6} (.+)
+        env:
+          NO_COLOR: '1'
+        run: |
+          set -o pipefail
+          npm test | tee "$RUNNER_TEMP/phase-iv-tests.log"
+      - name: Verify native catalog and actual test receipts
+        run: |
+          python lydite/test-vault/validate_catalog.py
+          python tools/phase-iv-evidence.py lydite "$RUNNER_TEMP/phase-iv-tests.log" lydite/test-vault/cases.md "$(git rev-parse HEAD)" "$RUNNER_TEMP/lydite-evidence"
+          python tools/phase-iv-evidence.py emit lydite "$RUNNER_TEMP/lydite-evidence"
+      - name: Adapter parity and browser smoke
+        run: |
+          python tests/adapter_parity.py
+          node tests/dashboard-browser.mjs
+          node tests/experience-browser.mjs
+          node tests/experience-fixture.mjs
+      - name: Build offline viewer and pinned candidate package
+        run: |
+          node tools/build-dashboard.mjs
+          node tools/package-installation.mjs "$RUNNER_TEMP/repotracelith-package" "$(git rev-parse HEAD)"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        id: upload
+        with:
+          name: repotracelith-v0.0.1-candidate
+          path: |
+            dist/
+            ${{ runner.temp }}/repotracelith-package/
+          if-no-files-found: error
+      - name: Verify downloaded candidate ZIP and every manifest file
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT_ID: ${{ steps.upload.outputs.artifact-id }}
+          ARTIFACT_DIGEST: ${{ steps.upload.outputs.artifact-digest }}
+        run: |
+          for attempt in 1 2 3 4 5; do
+            if gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$ARTIFACT_ID/zip" > "$RUNNER_TEMP/candidate.zip.part"; then
+              mv "$RUNNER_TEMP/candidate.zip.part" "$RUNNER_TEMP/candidate.zip"
+              break
+            fi
+            if [ "$attempt" = 5 ]; then exit 1; fi
+            sleep "$((attempt * 2))"
+          done
+          python tools/phase-iv-evidence.py zip "$RUNNER_TEMP/candidate.zip" "$ARTIFACT_DIGEST" "$(git rev-parse HEAD)"
+      - name: Prepare and verify release-mode asset without publishing
+        run: |
+          set -euo pipefail
+          mkdir "$RUNNER_TEMP/release-assets"
+          node tools/package-installation.mjs "$RUNNER_TEMP/release-package" "$(git rev-parse HEAD)" release
+          python tools/phase-iv-evidence.py bundle "$RUNNER_TEMP/release-package" "$RUNNER_TEMP/release-assets/repotracelith-v0.0.1.zip" "$(git rev-parse HEAD)"
+          (cd "$RUNNER_TEMP/release-assets" && sha256sum -c repotracelith-v0.0.1.zip.sha256)
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: repotracelith-v0.0.1-release-assets
+          path: ${{ runner.temp }}/release-assets/
+          if-no-files-found: error
+,body,re.M)}
+          for target in re.findall(r'\]\(([^)]+)\)',text):
+              if '://' in target:
+                  continue
+              p,sep,fragment=target.partition('#')
+              f=Path(p or "README.md")
+              assert f.is_file(), target
+              if sep: assert fragment in anchors(f.read_text()), target
+          demo=re.search(r'```js\n(.*?)\n```',text,re.S).group(1)
+          p=Path("demo.mjs")
+          assert not p.exists()
+          try:
+              p.write_text(demo)
+              result=subprocess.check_output(["node",str(p)],text=True).strip()
+              assert result=="1", result
+          finally: p.unlink()
+          print("README local navigation and synthetic first query passed")
+          PY
       - name: Execute standard and candidate regression tests
         env:
           NO_COLOR: '1'
