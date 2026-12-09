@@ -1,6 +1,6 @@
 # Rights and distribution decision
 
-Status: **unapproved; distribution blocked**. No license is granted by this document. No personal identity is inserted. No license is inferred from another project or public repository visibility.
+Status: **PolyForm Strict 1.0.0 selected by the owner on December 8, 2026.** The root LICENSE contains the controlling terms, identical to the license used by Version-Issues-Hub. This applies to the RepoTracelith product; independent tooling retains its own terms. No personal identity is inserted. License selection is not authorization to merge or publish.
 
 ## Inventory and obligations
 
@@ -11,8 +11,8 @@ Status: **unapproved; distribution blocked**. No license is granted by this docu
 - The product README is original; README HQ content is not copied.
 - The package excludes adopter records, credentials, private snapshots, tests, native engineering archives and CI configuration. This is an allowlist, not a guarantee against arbitrary secrets embedded into an allowed source file.
 
-## Owner decision options
+## Selected terms
 
-MIT (https://opensource.org/license/mit) permits broad reuse, modification, redistribution and commercial use subject to preservation of the notice. PolyForm Strict 1.0.0 (https://polyformproject.org/licenses/strict/1.0.0) is a restrictive source-available option for permitted noncommercial uses that does not grant modification or redistribution rights. The official terms control; these are descriptive alternatives, not legal advice. A separate commercial grant or another license would need explicit terms.
+The [PolyForm Strict License 1.0.0](../LICENSE) is a source-available license, not an open-source license. It permits noncommercial purposes and the specified personal and organizational uses; it does not grant modification or redistribution rights. Additional rights can be granted separately by the licensor. Statutory rights remain unaffected. See the complete LICENSE and https://polyformproject.org/licenses/strict/1.0.0 for controlling terms.
 
-No license selected. Do not include a placeholder LICENSE, issue a public release, publish an npm package, or claim distribution rights until the owner chooses terms and confirms rights and required notices.
+The development package includes the unmodified LICENSE. Official publication remains separate from license selection. The licensor must have rights to the material being licensed; the inventory above is not an independent legal ownership certification.
