@@ -33,7 +33,7 @@ def emit(name, directory):
     for i, chunk in enumerate(chunks):
         print("RT_ARCHIVE_CHUNK "+name+" "+str(i)+" "+chunk)
 
-def inspect_zip(path, expected, source):
+def inspect_zip(path, expected, source, mode="candidate"):
     data = path.read_bytes()
     if sha(data) != expected.removeprefix("sha256:"):
         raise ValueError("Uploaded artifact digest mismatch")
@@ -50,8 +50,12 @@ def inspect_zip(path, expected, source):
             raise ValueError("Missing unique package manifest")
         prefix = manifests[0].removesuffix("package-manifest.json")
         m = json.loads(z.read(manifests[0]))
-        if m["source_commit"]!=source or m["adopter_data"] or m["distribution_authorized"]:
-            raise ValueError("Candidate manifest mismatch")
+        status = "release_package" if mode == "release" else "development_candidate_not_release"
+        authority = None if mode == "release" else False
+        if m["source_commit"]!=source or m["adopter_data"] is not False or m.get("distribution_authorized", "missing") is not authority or m.get("status") != status or m.get("product_version") != "v0.0.1":
+            raise ValueError("Package manifest mismatch")
+        if mode == "release" and prefix:
+            raise ValueError("Release package must contain only root package inventory")
         declared = {prefix+e["path"]:e["sha256"] for e in m["files"]+m["generated"]}
         if m.get("license_approval") is not True or m.get("license") != "PolyForm Strict 1.0.0" or prefix+"LICENSE" not in declared:
             raise ValueError("Selected license missing from package")
@@ -68,7 +72,24 @@ def inspect_zip(path, expected, source):
                 raise ValueError("Credential pattern or private test sentinel in artifact")
             if not name.startswith(prefix) and not name.endswith(("/dist/repotracelith.html","/dist/synthetic-portfolio.json")) and name not in ("dist/repotracelith.html","dist/synthetic-portfolio.json"):
                 raise ValueError("Unexpected non-package artifact file")
-        print("RT_PACKAGE_RECEIPT "+json.dumps({"source":source,"sha256":sha(data),"files":len(names),"manifest_files":len(declared),"sentinel_scan":"pass","credential_pattern_scan":"pass","inventory_hashes":"pass","license":"PolyForm Strict 1.0.0"},separators=(",",":")))
+        print("RT_PACKAGE_RECEIPT "+json.dumps({"source":source,"sha256":sha(data),"files":len(names),"manifest_files":len(declared),"sentinel_scan":"pass","credential_pattern_scan":"pass","inventory_hashes":"pass","license":"PolyForm Strict 1.0.0","mode":mode},separators=(",",":")))
+
+def bundle(directory, output, source):
+    if output.exists():
+        raise ValueError("Release ZIP already exists")
+    with zipfile.ZipFile(output, "x", compression=zipfile.ZIP_DEFLATED) as z:
+        for p in sorted(directory.rglob("*")):
+            if p.is_symlink():
+                raise ValueError("Unexpected package symlink")
+            if p.is_file():
+                info = zipfile.ZipInfo(p.relative_to(directory).as_posix(), (1980,1,1,0,0,0))
+                info.compress_type = zipfile.ZIP_DEFLATED
+                info.create_system = 3
+                info.external_attr = 0o100644 << 16
+                z.writestr(info, p.read_bytes())
+    digest = sha(output.read_bytes())
+    inspect_zip(output, digest, source, "release")
+    output.with_suffix(output.suffix+".sha256").write_text(digest+"  "+output.name+"\n",encoding="ascii")
 
 def lydite(log, catalog, source, output):
     expected = "INSTALL AGENT DISCOVERY GROUP MAP PROFILE TRACK ADVICE MEMORY UI SYNC PRIVACY PORTABILITY EVIDENCE STACK".split()
@@ -96,10 +117,13 @@ def main():
     sub=p.add_subparsers(dest="mode",required=True)
     e=sub.add_parser("emit");e.add_argument("name");e.add_argument("directory",type=Path)
     z=sub.add_parser("zip");z.add_argument("path",type=Path);z.add_argument("digest");z.add_argument("source")
+    z.add_argument("--mode",dest="package_mode",choices=["candidate","release"],default="candidate")
+    b=sub.add_parser("bundle");b.add_argument("directory",type=Path);b.add_argument("output",type=Path);b.add_argument("source")
     l=sub.add_parser("lydite");l.add_argument("log",type=Path);l.add_argument("catalog",type=Path);l.add_argument("source");l.add_argument("output",type=Path)
     a=p.parse_args()
     if a.mode=="emit": emit(a.name,a.directory)
-    elif a.mode=="zip": inspect_zip(a.path,a.digest,a.source)
+    elif a.mode=="zip": inspect_zip(a.path,a.digest,a.source,a.package_mode)
+    elif a.mode=="bundle": bundle(a.directory,a.output,a.source)
     else: lydite(a.log,a.catalog,a.source,a.output)
 
 if __name__=="__main__":main()
