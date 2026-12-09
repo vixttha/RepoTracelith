@@ -4,7 +4,7 @@ import { openSession,readBoundInstallation } from "../agent/core.ts";
 import type { Host } from "../agent/core.ts";
 import { validate,append } from "../memory/core.ts";
 import { parseSnapshot,MAX_BYTES } from "../dashboard/model.ts";
-import { readHistory,validateHistory,appendBatch,appendLegacy } from "../memory/history.ts";
+import { readHistory,validateHistory,appendBatch,appendLegacy,migrateAdvanced,appendAdvanced } from "../memory/history.ts";
 import { stageSynchronization,planRefresh,planScheduledRefresh } from "../synchronization/core.ts";
 import type { RefreshRequest,ScheduledRefresh } from "../synchronization/core.ts";
 import { queryIntelligence,parsePortableQuery } from "../agent/intelligence.ts";
@@ -12,10 +12,11 @@ import type { Query } from "../agent/intelligence.ts";
 import { exportRich } from "../dashboard/export.ts";
 import { stageMetadata } from "./metadata.ts";
 import type { MetadataRequest } from "./metadata.ts";
+import type {MemoryRecord} from "../memory/advanced.ts";
 type Target=Parameters<typeof openSession>[1];
 type Session=Awaited<ReturnType<typeof openSession>>;
 type LegacyPending=Awaited<ReturnType<Session["priority"]>>["result"]["pending"];
-type Pending=LegacyPending|{target:Target;base_revision:string;base_digest:string;next_digest:string;kind:"history_sync"|"history_priority"|"history_metadata";record_id:string;next:any;base_raw_sha:string;request?:MetadataRequest};
+type Pending=LegacyPending|{target:Target;base_revision:string;base_digest:string;next_digest:string;kind:"history_sync"|"history_priority"|"history_metadata"|"history_migrate"|"history_record";record_id:string;next:any;base_raw_sha:string;request?:MetadataRequest; migration_at?:string; record?:MemoryRecord};
 type Journal={pending:Pending;candidate:string|null};
 type Commit={sha:string;parents:string[];memory:unknown;memory_json?:string;changed_paths:string[]};
 export type WritePort={
@@ -38,9 +39,10 @@ const sha=/^[0-9a-f]{40}$/;
 const canon=(v:any):any=>Array.isArray(v)?v.map(canon):v&&typeof v==="object"?Object.fromEntries(Object.keys(v).sort().map(k=>[k,canon(v[k])])):v;
 const digest=(v:unknown)=>createHash("sha256").update(JSON.stringify(canon(v))).digest("hex");
 const same=(a:unknown,b:unknown)=>digest(a)===digest(b);
-const richKind=(p:Pending)=>p.kind==="history_sync"||p.kind==="history_priority"||p.kind==="history_metadata";
+const richKind=(p:Pending)=>["history_sync","history_priority","history_metadata","history_migrate","history_record"].includes(p.kind);
+const isHistory=(m:any)=>m?.schema_version===2||m?.schema_version===3;
 const hashRaw=(s:string)=>createHash("sha256").update(s).digest("hex");
-const legacyOf=(m:any)=>m?.schema_version===2?m.legacy:m;
+const legacyOf=(m:any)=>isHistory(m)?m.legacy:m;
 function exactHistory(m:any,raw?:string){if(typeof raw!=="string"||!same(JSON.parse(raw),m))throw Error("exact canonical bytes required");return readHistory(raw);}
 const fields=["repositories","projects","relationships","observations","decisions","development","operations"] as const;
 function checkDelta(base:any,p:Pending,target:Target,rev:string,raw?:string){
@@ -49,7 +51,13 @@ function checkDelta(base:any,p:Pending,target:Target,rev:string,raw?:string){
     const h=exactHistory(base,raw);validateHistory(rich.next);
     if(!same(rich.target,target)||rich.base_revision!==rev||rich.base_digest!==digest(base)||rich.next_digest!==digest(rich.next)||rich.base_raw_sha!==hashRaw(raw!))throw Error("history binding mismatch");
     let next;
-    if(rich.kind==="history_sync"){
+    if(rich.kind==="history_migrate"){
+      if(h.schema_version===3||!rich.migration_at||rich.record_id!==rev)throw Error("invalid migration effect");
+      next=migrateAdvanced(raw!,rev,rev,rich.migration_at);
+    }else if(rich.kind==="history_record"){
+      if(!rich.record||rich.record.id!==rich.record_id||h.schema_version!==3||h.records.some(r=>r.id===rich.record_id))throw Error("invalid memory record effect");
+      next=appendAdvanced(h,rich.record,rev,rev);
+    }else if(rich.kind==="history_sync"){
       const item=rich.next.batches.at(-1);if(!item||item.batch.id!==rich.record_id||h.batches.some(x=>x.batch.id===rich.record_id))throw Error("invalid batch effect");
       next=appendBatch(h,item.batch,rev,rev,item.ingested_at);
     }else if(rich.kind==="history_metadata"){
@@ -58,7 +66,7 @@ function checkDelta(base:any,p:Pending,target:Target,rev:string,raw?:string){
       if(staged.recordId!==rich.record_id)throw Error("metadata record mismatch");
       next=staged.next;
     }else{
-      if(base?.schema_version!==2)throw Error("history priority requires v2");
+      if(!isHistory(base))throw Error("history priority requires rich memory");
       const d=rich.next.legacy.decisions.at(-1);
       const lp={target,base_revision:rev,base_digest:digest(h.legacy),next_digest:digest(rich.next.legacy),kind:"priority",record_id:rich.record_id,next:rich.next.legacy} as LegacyPending;
       checkDelta(h.legacy,lp,target,rev);next=appendLegacy(h,{decisions:[d]},rev,rev);
@@ -80,7 +88,7 @@ function checkDelta(base:any,p:Pending,target:Target,rev:string,raw?:string){
   }else throw Error("unknown pending effect");
 }
 function validJournal(j:Journal,target:Target){
-  if(!j||!j.pending||!same(j.pending.target,target)||!sha.test(j.pending.base_revision)||!["refresh","priority","history_sync","history_priority","history_metadata"].includes(j.pending.kind)||!/^[0-9a-f]{64}$/.test(j.pending.base_digest)||!/^([0-9a-f]{64})$/.test(j.pending.next_digest)||!(j.candidate===null||sha.test(j.candidate)))return false;
+  if(!j||!j.pending||!same(j.pending.target,target)||!sha.test(j.pending.base_revision)||!["refresh","priority","history_sync","history_priority","history_metadata","history_migrate","history_record"].includes(j.pending.kind)||!/^[0-9a-f]{64}$/.test(j.pending.base_digest)||!/^([0-9a-f]{64})$/.test(j.pending.next_digest)||!(j.candidate===null||sha.test(j.candidate)))return false;
   try{if(richKind(j.pending)){validateHistory(j.pending.next);if(!/^[0-9a-f]{64}$/.test((j.pending as any).base_raw_sha))return false;}else validate(j.pending.next);const m=legacyOf(j.pending.next);return m.installation.id===target.installationId&&m.installation.repository===target.repository&&m.installation.ref===target.ref&&digest(j.pending.next)===j.pending.next_digest;}catch{return false;}
 }
 export async function openPortfolio(host:IntegrationHost,target:Target){
@@ -92,18 +100,18 @@ export async function openPortfolio(host:IntegrationHost,target:Target){
   async function capture(expected?:string){
     const actual=await host.read(structuredClone(bound));const raw=(actual as any).memory_json;
     const m=actual.memory as any;
-    if(m?.schema_version===2){validateHistory(m);exactHistory(m,raw);}
+    if(isHistory(m)){validateHistory(m);exactHistory(m,raw);}
     else validate(m);
     if(raw!==undefined&&!same(JSON.parse(raw),m))throw Error("canonical bytes mismatch");
     const verified=await readBoundInstallation({read:async()=>({...actual,memory:legacyOf(m)})},bound);
     const r={...verified,memory:structuredClone(m),memory_json:raw as string|undefined};
-    if(m.schema_version===2&&!same([...r.grant.scope].sort(),[...m.legacy.scope.repositories].sort()))throw Error("full private read scope required");
+    if(isHistory(m)&&!same([...r.grant.scope].sort(),[...m.legacy.scope.repositories].sort()))throw Error("full private read scope required");
     if(expected!==undefined&&r.revision!==expected)throw Error("stale expected revision");
     return r;
   }
   const initial=await capture();
   const legacyHost:Host={...host,read:async target=>{const r=await capture();return {repository:target.repository,ref:target.ref,revision:r.revision,memory:legacyOf(r.memory),grant:r.grant};}};
-  if(initial.memory.schema_version!==2)await openSession(legacyHost,bound,initial.revision);
+  if(!isHistory(initial.memory))await openSession(legacyHost,bound,initial.revision);
   async function session(){const r=await capture();return openSession(legacyHost,bound,r.revision);}
   function requireFull(r:Awaited<ReturnType<typeof capture>>){if(!same([...r.grant.scope].sort(),[...legacyOf(r.memory).scope.repositories].sort()))throw Error("full private read scope required");}
   function history(r:Awaited<ReturnType<typeof capture>>){requireFull(r);return exactHistory(r.memory,r.memory_json);}
@@ -171,7 +179,7 @@ export async function openPortfolio(host:IntegrationHost,target:Target){
       const json=JSON.stringify(raw);
       if(new TextEncoder().encode(json).byteLength>MAX_BYTES)throw Error("snapshot size limit");
       parseSnapshot(json);
-      return {revision:r.revision,classification:"private",sha256:createHash("sha256").update(json).digest("hex"),json,...(r.memory.schema_version===2?{limitations:"legacy-only snapshot; use richSnapshot"}:{})};
+      return {revision:r.revision,classification:"private",sha256:createHash("sha256").update(json).digest("hex"),json,...(isHistory(r.memory)?{limitations:"legacy-only snapshot; use richSnapshot"}:{})};
     }),
     plan:(request:RefreshRequest)=>{const q=structuredClone(request);return lane(async()=>{const r=await capture();if(!r.grant.sourceRead)throw Error("source scope denied");return planRefresh(history(r),q,r.grant.scope);});},
     scheduledPlan:(request:ScheduledRefresh)=>{const q=structuredClone(request);return lane(async()=>{const r=await capture();if(!r.grant.sourceRead)throw Error("source scope denied");return {revision:r.revision,pending:!port||await load()?"unknown":"none",...planScheduledRefresh(history(r),q,r.grant.scope)};});},
@@ -200,16 +208,27 @@ export async function openPortfolio(host:IntegrationHost,target:Target){
     portableQuery:(input:unknown)=>{const p=parsePortableQuery(input);return lane(async()=>{const r=await capture(p.revision);return {format:1,classification:"private",host:p.host,host_qualification:"unqualified",packet:queryIntelligence(history(r),r.revision,p.query,!port||await load()?"unknown":"none")};});},
     query:(q:Query)=>{const request=structuredClone(q);return lane(async()=>{const r=await capture();return queryIntelligence(history(r),r.revision,request,!port||await load()?"unknown":"none");});},
     richSnapshot:(at:string,age:number,destination:"private")=>lane(async()=>{if(await load())throw Error("pending journal requires reconciliation");const r=await capture();return exportRich(history(r),r.revision,at,age,destination,port?"none":"unknown");}),
-    refresh:(expected:string,approval:string,scope:string[],at:string,maxPages=20)=>{const requested=structuredClone(scope);return lane(()=>apply(expected,approval,async r=>{if(r.memory.schema_version===2)throw Error("use sync for schema v2");return (await (await openSession(legacyHost,bound,r.revision)).refresh(requested,at,maxPages)).result.pending;}));},
+    refresh:(expected:string,approval:string,scope:string[],at:string,maxPages=20)=>{const requested=structuredClone(scope);return lane(()=>apply(expected,approval,async r=>{if(isHistory(r.memory))throw Error("use sync for rich memory");return (await (await openSession(legacyHost,bound,r.revision)).refresh(requested,at,maxPages)).result.pending;}));},
     priority:(expected:string,approval:string,input:Parameters<Session["priority"]>[0])=>{const request=structuredClone(input);return lane(()=>apply(expected,approval,async r=>{
       const p=(await (await openSession(legacyHost,bound,r.revision)).priority(request)).result.pending;
-      if(r.memory.schema_version!==2)return p;
+      if(!isHistory(r.memory))return p;
       const h=history(r),d=p.next.decisions.at(-1);return pendingFor(r,appendLegacy(h,{decisions:[d]},r.revision,r.revision),"history_priority",p.record_id);
     }));},
     metadata:(expected:string,approval:string,input:MetadataRequest)=>{const request=structuredClone(input);return lane(()=>apply(expected,approval,async r=>{
       if("approvalReference" in request&&request.approvalReference!==approval)throw Error("metadata approval mismatch");
       const staged=stageMetadata(history(r),r.revision,request);
       return {target:bound,base_revision:r.revision,base_digest:digest(r.memory),next_digest:digest(staged.next),kind:"history_metadata",record_id:staged.recordId,next:staged.next,base_raw_sha:hashRaw(r.memory_json!),request};
+    }));},
+    migrateMemory:(expected:string,approval:string,at:string)=>lane(()=>apply(expected,approval,async r=>{
+      const h=history(r);if(h.schema_version===3)return null;
+      const next=migrateAdvanced(r.memory_json!,r.revision,r.revision,at);
+      return {target:bound,base_revision:r.revision,base_digest:digest(r.memory),next_digest:digest(next),kind:"history_migrate",record_id:r.revision,next,base_raw_sha:hashRaw(r.memory_json!),migration_at:at};
+    })),
+    recordMemory:(expected:string,approval:string,input:MemoryRecord)=>{const record=structuredClone(input);return lane(()=>apply(expected,approval,async r=>{
+      const h=history(r);
+      const next=appendAdvanced(h,record,r.revision,r.revision);
+      if(same(h,next))return null;
+      return {target:bound,base_revision:r.revision,base_digest:digest(r.memory),next_digest:digest(next),kind:"history_record",record_id:record.id,next,base_raw_sha:hashRaw(r.memory_json!),record};
     }));},
     recover:()=>lane(recover),
     discardUnapplied:(approval:string)=>lane(async()=>{

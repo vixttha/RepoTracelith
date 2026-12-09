@@ -108,3 +108,7 @@ The product release remains v0.0.1. This checkpoint adds a portfolio briefing, c
 ## Development revision v0.0.1.2
 
 Deep Portfolio Intelligence adds activity, accomplishments, continuity, decisions and focus queries without changing canonical memory, the official product version or the published ZIP. See [agent query semantics](../intelligence/AGENT.md#development-revision-v0012). These queries use recorded evidence only; they cannot recover unrecorded coding tasks or approvals, infer exact event times from scans, or certify actual productivity. Provide explicit UTC window boundaries for daily/weekly reports. No live integration or named-host qualification is claimed.
+
+## Development revision v0.0.1.3
+
+Advanced Memory & Continuity introduces schema v3, eight structured memory record types, four read-only queries, explicit authorized migration and append-only persistence through the existing journal. See [memory format](../history/README.md), [agent queries](../intelligence/AGENT.md#development-revision-v0013) and [installation](../installation/README.md#development-revision-v0013). The official product release is unchanged. No live migration or host qualification is claimed.

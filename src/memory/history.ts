@@ -1,4 +1,6 @@
 import { createHash } from "node:crypto";
+import {validateAdvanced,rawDigest} from "./advanced.ts";
+import type {AdvancedFields,MemoryRecord} from "./advanced.ts";
 import { validate,append,project } from "../memory/core.ts";
 import { buildMap } from "../mapping/core.ts";
 import { canonical,digest,evidenceKey,kinds,normalizeResource,time,safe } from "../intelligence/collector.ts";
@@ -35,13 +37,14 @@ export function validateBatch(b:Batch,allowed:string[]){
   const seen=new Set<string>();for(const e of b.records){validateEvidence(e);const c=receipts.get(e.repository+":"+e.kind),k=evidenceKey(e);assert(c&&c.status!=="unknown"&&!seen.has(k)&&(!e.event_at||e.event_at<=b.observed_at),"uncovered or future evidence");seen.add(k);}
   for(const r of b.scope)assert(receipts.has(r+":repository"),"missing repository coverage");
 }
-export type History={schema_version:2;origin:{v1_json:string;sha256:string};legacy:any;batches:{batch:Batch;ingested_at:string}[]};
+type HistoryV2={schema_version:2;origin:{v1_json:string;sha256:string};legacy:any;batches:{batch:Batch;ingested_at:string}[]};
+export type History=HistoryV2| (Omit<HistoryV2,"schema_version">&{schema_version:3}&AdvancedFields);
 export function migrateV1(json:string):History{
   assert(typeof json==="string"&&Buffer.byteLength(json)<=MAX,"legacy input limit");const legacy=JSON.parse(json);validate(legacy);
   const h:History={schema_version:2,origin:{v1_json:json,sha256:rawHash(json)},legacy,batches:[]};validateHistory(h);return structuredClone(h);
 }
 export function validateHistory(h:unknown):asserts h is History{
-  const m=h as History;assert(exact(m,["schema_version","origin","legacy","batches"])&&m.schema_version===2&&exact(m.origin,["v1_json","sha256"])&&typeof m.origin.v1_json==="string"&&hex64.test(m.origin.sha256)&&rawHash(m.origin.v1_json)===m.origin.sha256&&Array.isArray(m.batches)&&m.batches.length<=1000&&bytes(m)<=MAX,"invalid history envelope");
+  const m=h as History;assert((m?.schema_version===3?exact(m,["schema_version","origin","legacy","batches","migration","records"]):exact(m,["schema_version","origin","legacy","batches"])&&m.schema_version===2)&&exact(m.origin,["v1_json","sha256"])&&typeof m.origin.v1_json==="string"&&hex64.test(m.origin.sha256)&&rawHash(m.origin.v1_json)===m.origin.sha256&&Array.isArray(m.batches)&&m.batches.length<=1000&&bytes(m)<=MAX,"invalid history envelope");
   const original=JSON.parse(m.origin.v1_json);validate(original);validate(m.legacy);
   assert(eq(original.installation,m.legacy.installation)&&eq(original.scope,m.legacy.scope),"legacy authority changed");
   for(const k of keys)assert(eq(original[k],m.legacy[k].slice(0,original[k].length)),"legacy history removed");
@@ -53,8 +56,9 @@ export function validateHistory(h:unknown):asserts h is History{
     assert(batch&&e,"missing repository bridge evidence");const expected=repositoryBridge(batch,e);
     assert(eq(o,expected.observation)&&eq(m.legacy.operations.find(x=>x.id===expected.operation.id),expected.operation),"invalid repository evidence bridge");
   }
+  if(m.schema_version===3)validateAdvanced(m);
 }
-export function readHistory(json:string):History{assert(typeof json==="string"&&Buffer.byteLength(json)<=MAX,"history size limit");const parsed=JSON.parse(json);if(parsed?.schema_version===2){validateHistory(parsed);return structuredClone(parsed);}if(parsed?.installation?.schema_version===1&&parsed.schema_version===undefined)return migrateV1(json);throw Error("unsupported memory schema");}
+export function readHistory(json:string):History{assert(typeof json==="string"&&Buffer.byteLength(json)<=MAX,"history size limit");const parsed=JSON.parse(json);if(parsed?.schema_version===2||parsed?.schema_version===3){validateHistory(parsed);return structuredClone(parsed);}if(parsed?.installation?.schema_version===1&&parsed.schema_version===undefined)return migrateV1(json);throw Error("unsupported memory schema");}
 export function appendBatch(h:History,b:Batch,expected:string,actual:string,ingested_at:string):History{
   validateHistory(h);validateBatch(b,h.legacy.scope.repositories);assert(sha.test(expected)&&expected===actual,"stale history revision");
   const prior=h.batches.find(x=>x.batch.id===b.id);if(prior){assert(eq(prior.batch,b),"replay mismatch");return structuredClone(h);}
@@ -137,4 +141,22 @@ export function searchHistory(view:ReturnType<typeof historyView>,query:string,l
   assert(typeof query==="string"&&query.length<=200&&Number.isInteger(limit)&&limit>=1&&limit<=200,"invalid search");const q=query.trim().toLowerCase();
   const all=view.profiles.filter(p=>!q||[p.repository,p.label].some(x=>String(x).toLowerCase().includes(q)));
   return structuredClone({total:all.length,rows:all.slice(0,limit),truncated:all.length>limit});
+}
+
+export function initialAdvanced(h:History):History{
+ validateHistory(h);assert(h.schema_version===2&&h.batches.length===0&&["repositories","projects","relationships","observations","decisions","development","operations"].every(k=>h.legacy[k].length===0),"fresh genesis required");
+ const next={...structuredClone(h),schema_version:3 as const,migration:null,records:[]};validateHistory(next);return next;
+}
+export function migrateAdvanced(raw:string,expected:string,actual:string,at:string):History{
+ assert(sha.test(expected)&&expected===actual&&time(at),"invalid migration binding");const h=readHistory(raw);
+ if(h.schema_version===3)return h;
+ const source=JSON.parse(raw),from=source.schema_version===2?2:1;
+ assert(h.batches.every(x=>x.ingested_at<=at),"migration clock precedes recorded evidence");
+ const next={...h,schema_version:3 as const,migration:{from:from as 1|2,revision:expected,sha256:rawDigest(raw),at},records:[]};
+ validateHistory(next);return structuredClone(next);
+}
+export function appendAdvanced(h:History,record:MemoryRecord,expected:string,actual:string):History{
+ validateHistory(h);assert(h.schema_version===3&&sha.test(expected)&&expected===actual,"v3 and exact revision required");
+ const old=h.records.find(r=>r.id===record.id);if(old){assert(eq(old,record),"memory record identity conflict");return structuredClone(h);}
+ const next={...structuredClone(h),records:[...h.records,structuredClone(record)]};validateHistory(next);return next;
 }

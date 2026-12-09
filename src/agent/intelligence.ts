@@ -2,11 +2,12 @@ import { readHistory,historyView,searchHistory } from "../memory/history.ts";
 import type { History } from "../memory/history.ts";
 import { digest,time } from "../intelligence/collector.ts";
 import {deepResult} from "./deep.ts";
+import {advancedResult} from "../memory/advanced.ts";
 type Target={installationId:string;repository:string;ref:string};
 type Pending="none"|"not_applied"|"conflict"|"unknown";
 type Readback={repository:string;ref:string;revision:string;memory:string;grant:{target:Target;read:boolean;scope:string[];reference:string};pending:Pending};
 export type IntelligenceHost={read:(target:Target)=>Promise<Readback>};
-const kinds=["overview","project","development","work","compare","resume","advice","briefing","activity","accomplishments","continuity","decisions","focus"] as const;
+const kinds=["overview","project","development","work","compare","resume","advice","briefing","activity","accomplishments","continuity","decisions","focus","memory_search","memory_history","checkpoint","handoff"] as const;
 export type Query={kind:typeof kinds[number];subjects?:string[];at:string;maxAgeMs:number;limit?:number;search?:string;since?:string};
 const sha=/^[a-f0-9]{40}$/,uuid=/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/,rid=/^github\.com:[1-9][0-9]{0,19}$/;
 const lane=["Head","Worker","Validate","Internal Auditor","Head"];
@@ -58,6 +59,7 @@ export function queryIntelligence(history:History,revision:string,query:Query,pe
   const q=structuredClone(query),limit=q.limit??50;
   check(kinds.includes(q.kind)&&sha.test(revision)&&time(q.at)&&Number.isSafeInteger(q.maxAgeMs)&&q.maxAgeMs>=0&&Number.isInteger(limit)&&limit>=1&&limit<=200&&allowedPending.includes(pending),"invalid intelligence query");
   check(q.since===undefined||(["briefing","activity","accomplishments"].includes(q.kind)&&time(q.since)&&q.since<=q.at),"invalid briefing window");
+  if(q.kind==="memory_search")check(q.search===undefined||(typeof q.search==="string"&&q.search.length<=200),"invalid memory search");
   const v=historyView(history,revision,q.at,q.maxAgeMs,"private"),ids=q.subjects??[];
   check(Array.isArray(ids)&&ids.length<=200&&new Set(ids).size===ids.length&&ids.every(id=>v.profiles.some(p=>p.repository===id)||v.projects.some(p=>p.id===id)),"unknown or duplicate subject");
   const chosenProjects=v.projects.filter(p=>ids.includes(p.id)),repoIds=new Set([...ids.filter(id=>rid.test(id)),...chosenProjects.flatMap(p=>p.confirmed_members)]);
@@ -80,9 +82,22 @@ export function queryIntelligence(history:History,revision:string,query:Query,pe
         return {id:p.id,label:p.label,owner_priority:p.owner_priority,resources,open_issues:p.work.open_issues,open_pulls:p.work.open_pulls};});
       result={window:{since,at:q.at,basis:"recorded observation or event clock, not inferred work completed"},coverage:counts,repositories:bounded(rows,limit),projects:bounded(projectRows.map(p=>({id:p.id,title:p.title,confirmed_members:p.confirmed_members.length,proposals:p.proposals.length})),limit),recent_events:bounded([...events].reverse(),limit),suggestions:bounded(advice,limit),pending,ranking:null};break;}
     case "activity":case "accomplishments":case "continuity":case "decisions":case "focus":result=deepResult(history,v,q,profiles,projectRows,advice,pending);break;
+    case "memory_search":case "memory_history":case "checkpoint":case "handoff":{
+      const subjects=new Set([...all.map(p=>p.repository),...projectRows.map(p=>p.id)]);
+      result=advancedResult(history,revision,q,subjects,pending);
+      if(q.kind==="memory_history")result.membership=bounded(v.graph.edges.filter(e=>e.kind==="member_of"&&e.decision&&e.decision.at<=q.at&&(subjects.has(e.source.slice(11))||subjects.has(e.target.slice(8)))).map(e=>({repository:e.source.slice(11),project:e.target.slice(8),decision:e.decision,status:e.status,relationship_id:e.id,ingestion_time:"unknown"})),limit);
+      break;
+    }
     case "advice":result={owner_priorities:bounded([...profiles.map(p=>({id:p.id,priority:p.owner_priority})),...projectRows.map(p=>({id:p.id,priority:ownerPriority(p.owner)}))],limit),suggestions:bounded(advice,limit)};break;
   }
-  const packet={classification:"private",schema_version:2,revision,installation_id:v.installation_id,generated_at:q.at,query:q.kind,pending,phases:[...lane],host_qualification:"unqualified",capabilities:{structured_query:true,read_only:true,write:false,live_authentication:false,hosts:hostMatrix},result,limitations:[...v.limitations,"Evidence is recorded, not independently verified provider truth.","No actual LLM or automatic source writes."]};
+  if(history.schema_version===3&&["continuity","decisions","focus"].includes(q.kind)){
+    result.advanced_memory=advancedResult(history,revision,{...q,kind:q.kind==="decisions"?"memory_history":"checkpoint"},new Set([...all.map(p=>p.repository),...projectRows.map(p=>p.id)]),pending);
+    if(q.kind==="focus"&&pending==="none"){
+      const groups=result.advanced_memory.active_blockers,items=groups.items.map(g=>({kind:"review_recorded_blocker",subject:g.records.items[0].subject.id,reason:"Review explicitly recorded blocker or disputed resolution",evidence:g.records.items.map(r=>({id:r.id,kind:"memory_record",at:r.recorded_at})),evidence_total:g.records.total,evidence_truncated:g.records.truncated,uncertainty:"Recorded blocker, not independently verified",status:"suggestion",priority:1}));
+      const previous=result.suggestions;result.suggestions={total:previous.total+groups.total,items:[...items,...previous.items].slice(0,limit),truncated:previous.total+groups.total>limit};
+    }
+  }
+  const packet={classification:"private",schema_version:history.schema_version,revision,installation_id:v.installation_id,generated_at:q.at,query:q.kind,pending,phases:[...lane],host_qualification:"unqualified",capabilities:{structured_query:true,read_only:true,write:false,live_authentication:false,hosts:hostMatrix},result,limitations:[...v.limitations,"Evidence is recorded, not independently verified provider truth.","No actual LLM or automatic source writes."]};
   check(Buffer.byteLength(JSON.stringify(packet))<=8*1024*1024,"context packet exceeds budget; narrow query");return structuredClone(packet);
 }
 export async function openIntelligence(host:IntelligenceHost,target:Target,expectedRevision:string){
@@ -107,7 +122,7 @@ export function parsePortableQuery(input:unknown):PortableQuery{
   check(Object.hasOwn(q,"kind")&&Object.hasOwn(q,"at")&&Object.hasOwn(q,"maxAgeMs")&&kinds.includes(q.kind)&&time(q.at)&&Number.isSafeInteger(q.maxAgeMs)&&q.maxAgeMs>=0,"invalid portable query values");
   check(!Object.hasOwn(q,"limit")||(Number.isInteger(q.limit)&&q.limit!>=1&&q.limit!<=200),"invalid portable limit");
   check(!Object.hasOwn(q,"subjects")||(Array.isArray(q.subjects)&&q.subjects.length<=200&&new Set(q.subjects).size===q.subjects.length&&q.subjects.every(s=>typeof s==="string"&&(rid.test(s)||uuid.test(s)))),"invalid portable subjects");
-  check(!Object.hasOwn(q,"search")||(q.kind==="overview"&&typeof q.search==="string"&&q.search.length<=200),"invalid portable search");
+  check(!Object.hasOwn(q,"search")||(["overview","memory_search"].includes(q.kind)&&typeof q.search==="string"&&q.search.length<=200),"invalid portable search");
   check(!Object.hasOwn(q,"since")||(["briefing","activity","accomplishments"].includes(q.kind)&&time(q.since)&&q.since!<=q.at),"invalid portable window");
   return p;
 }
