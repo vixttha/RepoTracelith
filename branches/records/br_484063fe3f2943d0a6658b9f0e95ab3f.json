@@ -1,0 +1,22 @@
+{
+  "activity": "Unknown",
+  "completion": "Unknown",
+  "disposition": "Unknown",
+  "first_seen": "2026-12-09T23:27:10.064162+00:00",
+  "historical_role": "Unknown",
+  "id": "br_484063fe3f2943d0a6658b9f0e95ab3f",
+  "identity_state": "observed",
+  "integration": "Unknown",
+  "last_observation": "obs_e3b0b342f2544d6ea723fbeeba1a22e1",
+  "last_seen": "2026-12-09T23:27:10.064162+00:00",
+  "name": "review/provenistem-032-legacy-qualified",
+  "possible_predecessors": [],
+  "presence": "present",
+  "previous_names": [],
+  "purpose": "Unknown",
+  "repository_id": "repo_f56c7272cdf54bb4bab90d131478bb5a",
+  "restrictions": "Unknown",
+  "schema_version": 1,
+  "system_branch": false,
+  "tip": "69deb7b9877208703e64dbc17f99bc5f51aae4ff"
+}

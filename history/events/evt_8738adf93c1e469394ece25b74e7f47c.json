@@ -1,0 +1,15 @@
+{
+  "after": {
+    "name": "checkpoint/v0.0.1.8",
+    "presence": "present",
+    "tip": "e95d7e9036de10f2139165417770216e094ecfd1"
+  },
+  "before": null,
+  "branch_id": "br_93c06e371d1d41d9927338f71e6b32c8",
+  "id": "evt_8738adf93c1e469394ece25b74e7f47c",
+  "kind": "discovered",
+  "observation_id": "obs_e3b0b342f2544d6ea723fbeeba1a22e1",
+  "recorded_at": "2026-12-09T23:27:10.064162+00:00",
+  "repository_id": "repo_f56c7272cdf54bb4bab90d131478bb5a",
+  "schema_version": 1
+}
