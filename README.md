@@ -12,7 +12,7 @@ The public source and development package contain reusable code and documentatio
 
 ## Status
 
-Read `VERSION` for the exact development checkpoint. This is a **pre-adoption candidate**, not an approved release. Named-host qualification, actual GitHub write adapters and public distribution authorization are not established. Do not install into a real repository before v0.0.1 and owner authorization.
+**v0.0.1 — First Complete Product, pre-adoption candidate.** Read `VERSION` for the authoritative product identity. This candidate is prepared from the completed Phase IV implementation; a version number is not a published release. Named-host qualification, actual GitHub write adapters and public distribution authorization remain outstanding. Live installation is outside this candidate preparation.
 
 ## Architecture and use
 
@@ -22,7 +22,7 @@ See [installation and recovery](installation/README.md), [agent queries](intelli
 
 ## Offline viewer
 
-An engineering checkout uses Node.js 24 to build the standalone dashboard: `npm run build:dashboard`. A packaged candidate includes the resulting HTML in `dashboard/repotracelith.html`. Open it locally and select a synthetic or independently authorized private snapshot. No server, browser credential or network request is needed. Digest verification detects corruption, not source authenticity.
+An engineering checkout uses Node.js 24 to build the standalone dashboard: `npm run build:dashboard`. A packaged candidate includes the resulting HTML in `dashboard/repotracelith.html`. Open it locally and select the separate fictional `synthetic-portfolio.json` demo supplied in the verification artifact, or an independently authorized private snapshot. No server, browser credential or network request is needed. Digest verification detects corruption, not source authenticity.
 
 ## Verification and limits
 
