@@ -11,8 +11,8 @@ export function validateV3(p){
  validateProjection(p.base);ok([1,2,3].includes(p.schema_version)&&p.memory_available===(p.schema_version===3));
  ok(exact(p.window,["since","at","event_total","event_exported","gap_total","gap_exported"])&&clock(p.window.since)&&p.window.at===p.base.generated_at&&p.window.since<=p.window.at&&["event_total","event_exported","gap_total","gap_exported"].every(k=>num(p.window[k]))&&p.window.event_exported<=p.window.event_total&&p.window.gap_exported<=p.window.gap_total);
  const projects=new Set(p.base.views.projects.map(r=>r.id)),repos=new Set(p.base.scope),subjects=new Set([...projects,...repos]);
- ok(Array.isArray(p.members)&&p.members.length===projects.size);const seen=new Set();
- for(const m of p.members){ok(exact(m,["project","repositories"])&&projects.has(m.project)&&!seen.has(m.project)&&Array.isArray(m.repositories)&&new Set(m.repositories).size===m.repositories.length&&m.repositories.every(r=>repos.has(r)&&p.base.graph.edges.some(e=>e.kind==="member_of"&&e.status==="owner_confirmed"&&e.source==="repository:"+r&&e.target==="project:"+m.project)));seen.add(m.project);}
+ ok(subjects.size<=200&&Array.isArray(p.members)&&p.members.length===projects.size);const seen=new Set();
+ for(const m of p.members){ok(exact(m,["project","repositories"])&&projects.has(m.project)&&!seen.has(m.project)&&Array.isArray(m.repositories)&&new Set(m.repositories).size===m.repositories.length&&m.repositories.every(r=>repos.has(r)&&p.base.graph.edges.some(e=>e.kind==="member_of"&&e.status==="owner_confirmed"&&e.source==="repository:"+r&&e.target==="project:"+m.project)));const confirmed=new Set(p.base.graph.edges.filter(e=>e.kind==="member_of"&&e.status==="owner_confirmed"&&e.target==="project:"+m.project).map(e=>e.source.slice(11)));ok(confirmed.size===m.repositories.length&&m.repositories.every(r=>confirmed.has(r)));seen.add(m.project);}
  ok(exact(p.views,["activity","comparison","memory","continuity"]));
  for(const [tab,rows] of Object.entries(p.views)){
   ok(Array.isArray(rows)&&rows.length<=10000);const ids=new Set();

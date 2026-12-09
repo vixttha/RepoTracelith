@@ -13,12 +13,14 @@ const make=(id:string,title:string,summary:string,status:string,subjects:string[
 type Pending="none"|"not_applied"|"conflict"|"unknown";
 export function exportDashboard(h:History,revision:string,at:string,age:number,destination:"private",since:string,pending:Pending="none"){
  if(destination!=="private"||!time(since)||!time(at)||since>at)throw Error("invalid private dashboard window");
+ const v=historyView(h,revision,at,age,destination);
+ if(v.profiles.length+v.projects.length>200)throw Error("Dashboard 2.0 supports up to 200 subjects per export; use format 2 for larger portfolios");
  const base=JSON.parse(JSON.parse(exportRich(h,revision,at,age,destination,pending).json).projection);
- const v=historyView(h,revision,at,age,destination),members=v.projects.map(p=>({project:p.id,repositories:unique<string>(p.confirmed_members)}));
+ const members=v.projects.map(p=>({project:p.id,repositories:unique<string>(p.confirmed_members)}));
  const query=(kind:any,extra:any={})=>queryIntelligence(h,revision,{kind,at,maxAgeMs:age,limit:200,...extra},pending).result;
  const a=query("activity",{since}),ac=query("accomplishments",{since}),focus=query("focus");
  const labels=new Map<string,string>([...v.profiles.map(p=>[p.repository,p.label] as [string,string]),...v.projects.map(p=>[p.id,p.title] as [string,string])]);
- const ids=new Set(labels.keys());if(ids.size>200)throw Error("Dashboard 2.0 supports up to 200 subjects per export; use format 2 for larger portfolios");const memory=advancedView(h,ids,at),groups=new Map(memory.groups.flatMap(g=>g.records.map(r=>[r.id,g] as const))),superseded=new Set(memory.superseded.map(r=>r.id));
+ const ids=new Set(labels.keys()),memory=advancedView(h,ids,at),groups=new Map(memory.groups.flatMap(g=>g.records.map(r=>[r.id,g] as const))),superseded=new Set(memory.superseded.map(r=>r.id));
  const views:any={activity:[],comparison:[],memory:[],continuity:[]};
  for(const r of memory.rows){
   const status=superseded.has(r.id)?"superseded":groups.get(r.id)?.conflict?"conflict":r.status;
@@ -29,6 +31,11 @@ export function exportDashboard(h:History,revision:string,at:string,age:number,d
  for(const g of a.uncertain_collections.items)if(g.observed_at>since&&g.observed_at<=at)views.activity.push(make("gap:"+hash(JSON.stringify(g)),(labels.get(g.subject)??g.subject)+" / "+g.resource,g.status+" · "+g.observed_at,"uncertain",[g.subject],g,"uncertainty",g.observed_at,g.receipts??[]));
  // A disputed provider event may have a later/earlier observation than its event window.
  // Uncertainty outside the observation window is retained as a limitation, not charted.
+ // Timeline uses stable advanced record IDs and retains occurrence/recorded clocks.
+ for(const r of memory.rows)base.views.timeline.push({id:"memory:"+r.id,title:r.kind+" / "+r.title,summary:r.occurred_at+" · recorded "+r.recorded_at,status:superseded.has(r.id)?"superseded":groups.get(r.id)?.conflict?"conflict":r.status,subjects:[r.subject.id],detail:JSON.stringify(scrub(r),null,2)});
+ const timelineClock=(r:any)=>{const x=JSON.parse(r.detail);return x.recorded_at??x.at??"";};
+ const timelineClocks=new Map(base.views.timeline.map(r=>[r.id,timelineClock(r)]));
+ base.views.timeline.sort((a,b)=>String(timelineClocks.get(b.id)).localeCompare(String(timelineClocks.get(a.id)))||a.id.localeCompare(b.id));
  const comparison:any[]=[];
  const workAll=query("work"),continuityAll=query("continuity");const repoWork=new Map(workAll.repositories.items.map(p=>[p.id,p])),continuityById=new Map(continuityAll.subjects.items.map(p=>[p.id,p]));
  const resources=(p:any)=>p.resources.reduce((acc,r)=>{const k=r.conflict?"conflict":r.coverage.some(c=>c.status!=="complete")?"incomplete":r.stale?"stale":"complete";acc[k]++;return acc;},{complete:0,incomplete:0,stale:0,conflict:0});
@@ -58,7 +65,7 @@ export function exportDashboard(h:History,revision:string,at:string,age:number,d
  // Replace the format-2 advice projection with the authoritative focus result, preserving priority rows.
  base.views.advice=base.views.advice.filter(r=>r.status!=="suggestion");
  for(const [i,s] of focus.suggestions.items.entries())base.views.advice.push({id:"focus:"+i,title:s.kind.replaceAll("_"," "),summary:s.reason,status:"suggestion",subjects:s.subject==="installation"?[]:[s.subject],detail:JSON.stringify(scrub(s),null,2)});
- base.views.overview=base.views.overview.filter(r=>r.status!=="suggestion");
+ base.views.overview=base.views.timeline.slice(0,10).map(r=>({...r,id:"latest:"+r.id}));
  base.views.overview.push(...base.views.advice.filter(r=>r.status==="suggestion").slice(0,5).map(r=>({...r,id:"focus:"+r.id})));
  base.metrics.push({label:"Advanced memory records",value:h.schema_version===3?memory.rows.length:null},{label:"Recorded activity events",value:a.events.total},{label:"Explicit blocker groups",value:h.schema_version===3?focus.advanced_memory.active_blockers.total:null});
  const activity_totals=Object.fromEntries(["reported_merges","reported_releases","reported_prereleases","observed_issue_closures","accepted_decisions","recorded_delivered_milestones","recorded_released_milestones"].map(k=>[k,ac.counts[k]]));

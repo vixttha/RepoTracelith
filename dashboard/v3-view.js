@@ -1,11 +1,22 @@
 const v3Names={overview:"Command center",projects:"Projects",repositories:"Repositories",development:"Development",activity:"Activity",timeline:"Timeline",relationships:"Ecosystem map",comparison:"Comparison",memory:"Memory library",continuity:"Continuity",advice:"Focus",coverage:"Coverage"};
-let v3=null,windowStart=null,windowEnd=null,graphState={scale:1,x:0,y:0};
+let v3=null,windowStart=null,windowEnd=null,referenceIndex=new Map(),graphState={scale:1,x:0,y:0};
 const resetGraph=()=>{graphState={scale:1,x:0,y:0};};
-function clearV3(){v3=null;windowStart=windowEnd=null;resetGraph();$("v3Controls").hidden=true;$("dbExtras").replaceChildren();$("dbSubjects").replaceChildren();$("dbKind").replaceChildren();$("dbSince").value=$("dbUntil").value="";$("dbWindow").textContent="";$("dbTheme").value="dark";$("dbDensity").value="comfortable";$("dbPanels").value="all";delete document.documentElement.dataset.theme;delete document.documentElement.dataset.density;$("richMetrics").hidden=false;$("richRows").hidden=false;}
+function clearV3(){v3=null;referenceIndex.clear();windowStart=windowEnd=null;resetGraph();$("v3Controls").hidden=true;$("dbExtras").replaceChildren();$("dbSubjects").replaceChildren();$("dbKind").replaceChildren();$("dbSince").value=$("dbUntil").value="";$("dbWindow").textContent="";$("dbTheme").value="dark";$("dbDensity").value="comfortable";$("dbPanels").value="all";delete document.documentElement.dataset.theme;delete document.documentElement.dataset.density;$("richMetrics").hidden=false;$("richRows").hidden=false;}
 function showV3(p){
  v3=p;windowStart=p.window.since;windowEnd=p.window.at;$("v3Controls").hidden=false;
  $("dbSubjects").replaceChildren(...p.comparison.map(c=>{const o=el("option",c.label+" · "+c.id);o.value=c.id;return o;}));
- resetDates();showRich({...p.base,views:{...p.base.views,...p.views}});
+ resetDates();const combined={...p.base.views,...p.views};referenceIndex.clear();
+ for(const tab of ["memory","development","repositories","coverage","relationships","timeline"]){for(const row of combined[tab]){
+  const keys=[row.id,...(row.id.startsWith("recorded:")?[row.id.slice(9)]:[]),...(row.id.startsWith("memory:")?[row.id.slice(7)]:[])];
+  try{const x=JSON.parse(row.detail),record=x?.record??x;
+   if(typeof record?.id==="string")keys.push(record.id);
+   if(typeof record?.evidence?.id==="string")keys.push(record.evidence.id);
+   if(typeof record?.evidence?.batch_id==="string")keys.push(record.evidence.batch_id);
+   for(const receipt of [...(x?.coverage??[]),...(x?.last_complete_receipts??[])])if(typeof receipt?.batch_id==="string")keys.push(receipt.batch_id);
+  }catch{}
+  for(const key of keys)if(!referenceIndex.has(key))referenceIndex.set(key,{tab,row});
+ }}
+ showRich({...p.base,views:combined});
 }
 function subjectsV3(){const id=$("richSubject").value;if(id==="all")return null;return new Set([id,...(v3.members.find(m=>m.project===id)?.repositories??[])]);}
 function filteredV3(){const selected=$("richSubject").value,rows=richTab==="projects"&&v3.members.some(m=>m.project===selected)?rich.views[richTab].filter(r=>r.id===selected):rich.views[richTab];return V3.filterV3(rows,$("richQuery").value,$("richFilter").value,subjectsV3(),richTab==="memory"||richTab==="continuity"?$("dbKind").value:"all",richTab==="activity"?windowStart:null,richTab==="activity"?windowEnd:null);}
@@ -41,9 +52,9 @@ function renderV3Extras(rows){
 function detailV3(r){
  const panel=$("richDetail");panel.replaceChildren(el("h2",r.title),el("p",r.status+" · "+r.summary));let value;try{value=JSON.parse(r.detail);}catch{value=r.detail;}
  if(value&&typeof value==="object"&&!Array.isArray(value)){for(const [k,x] of Object.entries(value)){const d=el("details");d.open=["body","detail","next_action","checkpoint_state","source","evidence","status"].includes(k);d.append(el("summary",k.replaceAll("_"," ")),el("pre",typeof x==="string"?x:JSON.stringify(x,null,2)));panel.append(d);}}else panel.append(el("pre",r.detail));
- const links=el("div");for(const s of r.subjects){const b=el("button","Inspect "+(v3.comparison.find(c=>c.id===s)?.label??s));b.addEventListener("click",()=>{$("richSubject").value=s;switchRich(v3.base.scope.includes(s)?"repositories":"projects");});links.append(b);}
+ const links=el("div");if(richTab==="projects"){const project=v3.members.find(m=>m.project===r.id);if(project){for(const tab of ["development","activity","memory","continuity","coverage"]){const b=el("button",v3Names[tab]);b.addEventListener("click",()=>{$("richSubject").value=project.project;switchRich(tab);});links.append(b);}}}for(const s of r.subjects){const b=el("button","Inspect "+(v3.comparison.find(c=>c.id===s)?.label??s));b.addEventListener("click",()=>{$("richSubject").value=s;switchRich(v3.base.scope.includes(s)?"repositories":"projects");});links.append(b);}
  const suggested=Array.isArray(value?.evidence)?value.evidence.map(x=>x?.id).filter(x=>typeof x==="string"):[];
- for(const id of new Set([...(r.links??[]),...suggested])){const tab=["memory","timeline","development","repositories","coverage","relationships"].find(k=>rich.views[k].some(x=>x.id===id||x.id.startsWith(id+":")||x.id==="recorded:"+id));const b=el("button",(tab?"Inspect ":"Reference not exported: ")+id);b.disabled=!tab;if(tab)b.addEventListener("click",()=>{const target=rich.views[tab].find(x=>x.id===id||x.id.startsWith(id+":")||x.id==="recorded:"+id);$("richSubject").value="all";switchRich(tab);detailV3(target);});links.append(b);}panel.append(links);
+ for(const id of new Set([...(r.links??[]),...suggested])){const target=referenceIndex.get(id);const b=el("button",(target?"Inspect ":"Reference not exported: ")+id);b.disabled=!target;if(target)b.addEventListener("click",()=>{$("richSubject").value="all";switchRich(target.tab);detailV3(target.row);});links.append(b);}panel.append(links);
 }
 function graphV3(){
  const root=$("richGraph");root.replaceChildren();if(richTab!=="relationships")return;
