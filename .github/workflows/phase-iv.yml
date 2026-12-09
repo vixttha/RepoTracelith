@@ -109,8 +109,12 @@ jobs:
             sleep "$((attempt * 2))"
           done
           python tools/phase-iv-evidence.py zip "$RUNNER_TEMP/candidate.zip" "$ARTIFACT_DIGEST" "$(git rev-parse HEAD)"
+      - name: Determine whether source is a development revision
+        id: release_mode
+        run: |
+          node --input-type=module -e 'import {readFileSync} from "node:fs";const p=JSON.parse(readFileSync("package.json","utf8"));console.log("allowed="+String(!Object.hasOwn(p,"development_revision")));' >> "$GITHUB_OUTPUT"
       - name: Prepare and verify release-mode asset without publishing
-        if: ${{ !contains(github.ref, 'checkpoint/v0.0.1.1') && github.head_ref != 'checkpoint/v0.0.1.1' }}
+        if: steps.release_mode.outputs.allowed == 'true'
         run: |
           set -euo pipefail
           mkdir "$RUNNER_TEMP/release-assets"
@@ -118,7 +122,7 @@ jobs:
           python tools/phase-iv-evidence.py bundle "$RUNNER_TEMP/release-package" "$RUNNER_TEMP/release-assets/repotracelith-v0.0.1.zip" "$(git rev-parse HEAD)"
           (cd "$RUNNER_TEMP/release-assets" && sha256sum -c repotracelith-v0.0.1.zip.sha256)
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        if: ${{ !contains(github.ref, 'checkpoint/v0.0.1.1') && github.head_ref != 'checkpoint/v0.0.1.1' }}
+        if: steps.release_mode.outputs.allowed == 'true'
         with:
           name: repotracelith-v0.0.1-release-assets
           path: ${{ runner.temp }}/release-assets/

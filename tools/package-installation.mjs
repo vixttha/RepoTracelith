@@ -18,7 +18,7 @@ export function packageCandidate(root,out,source,mode="candidate"){
   if(mode==="release"&&checkpoint)throw Error("release packaging requires product version");
   const npmVersion=checkpoint?"0.0.0-"+checkpoint[1]:"0.0.1";
   const meta=JSON.parse(git(["show",source+":package.json"]).toString("utf8"));
-  if(meta.development_revision!==undefined&&(!/^v0\.0\.1\.[1-9][0-9]*$/.test(meta.development_revision)||version!=="v0.0.1"))throw Error("invalid development revision");
+  if(meta.development_revision!==undefined&&(typeof meta.development_revision!=="string"||!/^v0\.0\.1\.[1-9][0-9]*$/.test(meta.development_revision)||version!=="v0.0.1"))throw Error("invalid development revision");
   if(mode==="release"&&meta.development_revision)throw Error("development revision cannot be release packaged");
   if(meta.version!==npmVersion||meta.product_version!==version||meta.private!==true||meta.license!=="SEE LICENSE IN LICENSE"||Object.keys(meta.dependencies??{}).length||Object.keys(meta.devDependencies??{}).length)throw Error("package metadata or dependencies mismatch");
   mkdirSync(out,{recursive:false,mode:0o700});const inventory=[];

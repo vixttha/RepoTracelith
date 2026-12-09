@@ -72,13 +72,14 @@ export type ScheduledRefresh=RefreshRequest&{startAt:string;intervalMs:number};
 export function planScheduledRefresh(h:History,request:ScheduledRefresh,allowed:string[]){
   const q=structuredClone(request),{startAt,intervalMs,...refresh}=q;
   check(time(startAt)&&time(q.at)&&Number.isSafeInteger(intervalMs)&&intervalMs>=60000&&intervalMs<=30*86400000,"invalid schedule");
-  planRefresh(h,refresh,allowed);
+  const full=planRefresh(h,refresh,allowed);
   const now=Date.parse(q.at),start=Date.parse(startAt);
   if(now<start)return {slot:null,next_at:startAt,attempted:[],eligible:[],plan:null};
   const slot=new Date(start+Math.floor((now-start)/intervalMs)*intervalMs).toISOString();
   const resources=q.resources??[...kinds];
   const attempted=q.scope.filter(repository=>resources.every(kind=>h.batches.some(i=>i.ingested_at<=q.at&&i.batch.observed_at>=slot&&i.batch.observed_at<=q.at&&i.batch.coverage.some(c=>c.repository===repository&&c.kind===kind))));
   const eligible=q.scope.filter(r=>!attempted.includes(r));
-  const plan=planRefresh(h,{...refresh,scope:eligible},allowed);
+  const ids=new Set(eligible);
+  const plan={...full,selected:full.selected.filter(x=>ids.has(x.repository)),skipped:full.skipped.filter(x=>ids.has(x.repository))};
   return {slot,next_at:new Date(Date.parse(slot)+intervalMs).toISOString(),attempted,eligible,plan};
 }
