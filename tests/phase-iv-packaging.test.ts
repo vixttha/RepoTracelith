@@ -15,7 +15,9 @@ after(()=>{if(dir)rmSync(dir,{recursive:true,force:true});});
 test("PACK-001 shared version authority",async()=>{
  const meta=JSON.parse(read(a,"package.json")),version=read(a,"VERSION").toString().trim();
  assert.equal(meta.product_version,version);assert.equal(manifest.product_version,version);assert.equal(manifest.npm_version,meta.version);
+ assert.equal(meta.version,version==="v0.0.1"?"0.0.1":"0.0.0-"+version.split(".").at(-1));
  const {VERSION}=await import("../src/installation/core.ts");assert.equal(VERSION,version);
+ const {initialMemory}=await import("../src/installation/core.ts");const plan=initialMemory({repository:"github.com:999",sourceRepository:"github.com:888",sourceCommit:source,scope:[],approvalReference:"synthetic",schemaVersion:2});assert.equal(plan.memory.legacy.installation.product_version,version);assert.equal(plan.memory.legacy.installation.source_commit,source);
 });
 test("PACK-002 pinned inventory and usable scripts",()=>{
  assert.deepEqual(manifest.files.map(x=>x.path),FILES);
