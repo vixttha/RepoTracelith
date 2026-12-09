@@ -4,7 +4,7 @@ import { createHash } from "node:crypto";
 import { join,resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 // Explicit pinned inventory. No adopter tree recursion and no release switch.
-export const FILES=["VERSION","package.json","src/memory/core.ts","src/memory/schema.json","src/discovery/github.ts","src/discovery/refresh.ts","src/mapping/core.ts","src/agent/core.ts","src/dashboard/model.ts","src/integration/core.ts","src/integration/metadata.ts","src/installation/core.ts","src/installation/github.ts","src/installation/journal.ts","dashboard/viewer.html","dashboard/viewer.css","dashboard/viewer.js","tools/build-dashboard.mjs","installation/README.md","src/intelligence/collector.ts","intelligence/README.md","src/memory/history.ts","history/README.md","src/agent/intelligence.ts","intelligence/AGENT.md","src/dashboard/rich-model.js","src/dashboard/export.ts","dashboard/rich-view.js","dashboard/EXPERIENCE.md","src/synchronization/core.ts","synchronization/README.md","README.md","docs/PRODUCT.md","docs/RIGHTS.md","docs/STACK.md"];
+export const FILES=["VERSION","package.json","LICENSE","src/memory/core.ts","src/memory/schema.json","src/discovery/github.ts","src/discovery/refresh.ts","src/mapping/core.ts","src/agent/core.ts","src/dashboard/model.ts","src/integration/core.ts","src/integration/metadata.ts","src/installation/core.ts","src/installation/github.ts","src/installation/journal.ts","dashboard/viewer.html","dashboard/viewer.css","dashboard/viewer.js","tools/build-dashboard.mjs","installation/README.md","src/intelligence/collector.ts","intelligence/README.md","src/memory/history.ts","history/README.md","src/agent/intelligence.ts","intelligence/AGENT.md","src/dashboard/rich-model.js","src/dashboard/export.ts","dashboard/rich-view.js","dashboard/EXPERIENCE.md","src/synchronization/core.ts","synchronization/README.md","README.md","docs/PRODUCT.md","docs/RIGHTS.md","docs/STACK.md"];
 const hash=body=>createHash("sha256").update(body).digest("hex");
 export function packageCandidate(root,out,source){
   if(!/^[0-9a-f]{40}$/.test(source))throw Error("source pin required");
@@ -16,7 +16,7 @@ export function packageCandidate(root,out,source){
   if(!checkpoint&&version!=="v0.0.1")throw Error("source version mismatch");
   const npmVersion=checkpoint?"0.0.0-"+checkpoint[1]:"0.0.1";
   const meta=JSON.parse(git(["show",source+":package.json"]).toString("utf8"));
-  if(meta.version!==npmVersion||meta.product_version!==version||meta.private!==true||Object.keys(meta.dependencies??{}).length||Object.keys(meta.devDependencies??{}).length)throw Error("package metadata or dependencies mismatch");
+  if(meta.version!==npmVersion||meta.product_version!==version||meta.private!==true||meta.license!=="SEE LICENSE IN LICENSE"||Object.keys(meta.dependencies??{}).length||Object.keys(meta.devDependencies??{}).length)throw Error("package metadata or dependencies mismatch");
   mkdirSync(out,{recursive:false,mode:0o700});const inventory=[];
   for(const path of FILES){
     const entry=git(["ls-tree",source,"--",path]).toString().trim();if(!/^100644 blob [0-9a-f]{40}\t/.test(entry))throw Error("package input must be regular tracked file");
@@ -29,7 +29,7 @@ export function packageCandidate(root,out,source){
   const viewer="dashboard/repotracelith.html";
   execFileSync(process.execPath,[join(out,"tools/build-dashboard.mjs"),join(out,viewer)],{cwd:out,stdio:["ignore","pipe","pipe"]});
   const generated=[{path:viewer,sha256:hash(readFileSync(join(out,viewer)))}];
-  writeFileSync(join(out,"package-manifest.json"),JSON.stringify({source_commit:source,product_version:version,npm_version:npmVersion,status:"development_candidate_not_release",adopter_data:false,license_approval:false,distribution_authorized:false,files:inventory,generated},null,2)+"\n",{flag:"wx"});
+  writeFileSync(join(out,"package-manifest.json"),JSON.stringify({source_commit:source,product_version:version,npm_version:npmVersion,status:"development_candidate_not_release",adopter_data:false,license:"PolyForm Strict 1.0.0",license_approval:true,distribution_authorized:false,files:inventory,generated},null,2)+"\n",{flag:"wx"});
   return inventory;
 }
 if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url)packageCandidate(process.cwd(),process.argv[2],process.argv[3]);
