@@ -112,3 +112,7 @@ Deep Portfolio Intelligence adds activity, accomplishments, continuity, decision
 ## Development revision v0.0.1.3
 
 Advanced Memory & Continuity introduces schema v3, eight structured memory record types, four read-only queries, explicit authorized migration and append-only persistence through the existing journal. See [memory format](../history/README.md), [agent queries](../intelligence/AGENT.md#development-revision-v0013) and [installation](../installation/README.md#development-revision-v0013). The official product release is unchanged. No live migration or host qualification is claimed.
+
+## Development revision v0.0.1.4
+
+Dashboard 2.0 introduces [format 3 offline presentation](../dashboard/EXPERIENCE.md#development-revision-v0014--dashboard-20), twelve workspaces, recorded activity charts, comparisons, memory search and continuity. Format 1 and 2 remain supported. No new canonical memory schema, external dependencies or live provider writes.

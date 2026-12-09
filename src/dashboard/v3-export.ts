@@ -4,7 +4,7 @@ import {validateV3} from "./v3-model.js";
 import {historyView} from "../memory/history.ts";
 import type {History} from "../memory/history.ts";
 import {queryIntelligence} from "../agent/intelligence.ts";
-import {advancedView} from "../memory/advanced.ts";
+import {advancedView,advancedResult} from "../memory/advanced.ts";
 import {time} from "../intelligence/collector.ts";
 const hash=(s:string)=>createHash("sha256").update(s).digest("hex");
 const unique=<T>(a:T[])=>[...new Set(a)];
@@ -30,23 +30,24 @@ export function exportDashboard(h:History,revision:string,at:string,age:number,d
  // A disputed provider event may have a later/earlier observation than its event window.
  // Uncertainty outside the observation window is retained as a limitation, not charted.
  const comparison:any[]=[];
+ const workAll=query("work"),continuityAll=query("continuity");const repoWork=new Map(workAll.repositories.items.map(p=>[p.id,p])),continuityById=new Map(continuityAll.subjects.items.map(p=>[p.id,p]));
  const resources=(p:any)=>p.resources.reduce((acc,r)=>{const k=r.conflict?"conflict":r.coverage.some(c=>c.status!=="complete")?"incomplete":r.stale?"stale":"complete";acc[k]++;return acc;},{complete:0,incomplete:0,stale:0,conflict:0});
  // Per-subject engine queries avoid treating a globally truncated list as complete.
  for(const id of ids){
-  const p=v.profiles.find(p=>p.repository===id),pr=v.projects.find(p=>p.id===id),memberIds=p?[id]:members.find(m=>m.project===id)!.repositories;
-  const work=query("work",{subjects:[id]}),continuity=query("continuity",{subjects:[id]}),handoff=query("handoff",{subjects:[id]});
-  const rows=work.repositories.items,known=memberIds.length>0&&rows.length===memberIds.length&&!work.repositories.truncated;
+  const p=v.profiles.find(p=>p.repository===id),memberIds=p?[id]:members.find(m=>m.project===id)!.repositories;
+  const handoff=advancedResult(h,revision,{kind:"handoff",at,maxAgeMs:age,limit:200},new Set([id,...memberIds]),pending);
+  const rows=memberIds.map(id=>repoWork.get(id)).filter(Boolean),known=memberIds.length>0&&rows.length===memberIds.length&&!workAll.repositories.truncated;
   const sum=(key:string)=>known&&rows.every(r=>r.work[key]!==null)?rows.reduce((n,r)=>n+r.work[key],0):null;
-  const own=continuity.subjects.items.find(s=>s.id===id);
+  const own=continuityById.get(id);
   const relevant=handoff.checkpoints.items.filter(g=>g.records.items.some(r=>r.subject.id===id));
   const stale=handoff.stale_checkpoints.items.some(g=>g.records.items.some(r=>r.subject.id===id));
-  const checkpoint=relevant.some(g=>g.conflict)?"conflict":stale?"stale":relevant.length===1&&handoff.applicable_checkpoints.items.some(g=>g.key===relevant[0].key)?"recorded":relevant.length>1||handoff.checkpoints.truncated?"conflict":own?.checkpoint_state??"unknown";
+  const checkpoint=relevant.some(g=>g.conflict)?"conflict":stale?"stale":relevant.length===1&&handoff.applicable_checkpoints.items.some(g=>g.key===relevant[0].key)?"recorded":relevant.length>1||handoff.checkpoints.truncated?"conflict":relevant.length?"unknown":own?.checkpoint_state??"unknown";
   const cov=memberIds.map(r=>v.profiles.find(p=>p.repository===r)).filter(Boolean).map(resources).reduce((a,b)=>{for(const k of Object.keys(a))a[k]+=b[k];return a;},{complete:0,incomplete:0,stale:0,conflict:0});
   const versions=unique<string>([...v.timeline.filter(e=>e.kind==="development"&&(e.record.subject.id===id||memberIds.includes(e.record.subject.id))&&e.record.version).map(e=>e.record.version),...memory.current.filter(r=>r.kind==="checkpoint"&&(r.subject.id===id||memberIds.includes(r.subject.id))).map(r=>String(r.detail.version))]).sort();
   if(versions.length>200)throw Error("dashboard version list exceeds bound; narrow source scope");
   const c={id,label:labels.get(id)!,open_issues:sum("open_issues"),open_pulls:sum("open_pulls"),active_blockers:h.schema_version===3?handoff.active_blockers.total:null,checkpoint,coverage:cov,versions};comparison.push(c);
   views.comparison.push(make(id,c.label,"Recorded versions: "+(versions.join(", ")||"unknown").slice(0,1500),cov.conflict?"conflict":cov.incomplete?"incomplete":cov.stale?"stale":"recorded",[id],c,"comparison"));
-  const s=handoff.next_action,detail={subject:id,legacy_checkpoint:own?.checkpoint??null,checkpoint_state:checkpoint,advanced_memory_available:handoff.available,applicable_checkpoints:handoff.applicable_checkpoints,stale_checkpoints:handoff.stale_checkpoints,stale_handoffs:handoff.stale_handoffs,active_blockers:handoff.active_blockers,work:handoff.work,unfinished:own?.unfinished??null,decisions:handoff.decisions,approvals:handoff.approvals,next_action:s,continuation_authority:false,pending};
+  const s=handoff.next_action,detail={subject:id,legacy_checkpoint:own?.checkpoint??null,checkpoint_state:checkpoint,advanced_memory_available:handoff.available,applicable_checkpoints:handoff.applicable_checkpoints,stale_checkpoints:handoff.stale_checkpoints,stale_handoffs:handoff.stale_handoffs,active_blockers:handoff.active_blockers,work:handoff.work,unfinished:own?.unfinished??null,decisions:handoff.decisions,approvals:handoff.approvals,next_action:s,continuation_authority:false,pending,reference_limit:"First 1000 distinct record references available as links; inspect memory library for remaining records."};
   // Full group detail can exceed row budget; expose bounded IDs and totals rather than duplicate memory bodies.
   const refs=(x:any)=>({total:x.total,truncated:x.truncated,groups:x.items.map(g=>({key:g.key,conflict:g.conflict,records:{total:g.records.total,truncated:g.records.truncated,ids:g.records.items.map(r=>r.id)}}))});
   const links:string[]=[];for(const k of ["applicable_checkpoints","stale_checkpoints","stale_handoffs","active_blockers","work","decisions","approvals"]){detail[k]=refs(detail[k]);links.push(...detail[k].groups.flatMap(g=>g.records.ids));}
