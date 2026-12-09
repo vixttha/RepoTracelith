@@ -100,3 +100,7 @@ The optional POSIX journal requires a trusted private persistent volume. Distrib
 ## Upgrade
 
 Retain the original installation version and source pin as provenance. The first authorized v2 sync migrates exact original v1 bytes, not an inferred reconstruction. Preserve old commits, verify a proposed migration against the exact head, and reconcile lost responses before retrying. No automatic live upgrade is provided. The v0.0.1 release does not establish live adoption. The read-only adapter and host-neutral installer remain available for authorized evaluation.
+
+## Development revision v0.0.1.1
+
+The product release remains v0.0.1. This checkpoint adds a portfolio briefing, cross-view dashboard subject filtering, explicit schedule-slot orchestration and a private portable query envelope. See [agent intelligence](../intelligence/AGENT.md), [dashboard](../dashboard/EXPERIENCE.md) and [synchronization](../synchronization/README.md). These are development additions, not contents of the original official release. Named-host qualification, live GitHub writes and actual scheduler installation remain unverified. The original 107-technique README design is retained; README HQ installation is pending its authorized distribution.

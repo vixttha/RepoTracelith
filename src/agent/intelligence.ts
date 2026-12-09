@@ -5,8 +5,8 @@ type Target={installationId:string;repository:string;ref:string};
 type Pending="none"|"not_applied"|"conflict"|"unknown";
 type Readback={repository:string;ref:string;revision:string;memory:string;grant:{target:Target;read:boolean;scope:string[];reference:string};pending:Pending};
 export type IntelligenceHost={read:(target:Target)=>Promise<Readback>};
-const kinds=["overview","project","development","work","compare","resume","advice"] as const;
-export type Query={kind:typeof kinds[number];subjects?:string[];at:string;maxAgeMs:number;limit?:number;search?:string};
+const kinds=["overview","project","development","work","compare","resume","advice","briefing"] as const;
+export type Query={kind:typeof kinds[number];subjects?:string[];at:string;maxAgeMs:number;limit?:number;search?:string;since?:string};
 const sha=/^[a-f0-9]{40}$/,uuid=/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/,rid=/^github\.com:[1-9][0-9]{0,19}$/;
 const lane=["Head","Worker","Validate","Internal Auditor","Head"];
 const cmp=(a:string,b:string)=>a<b?-1:a>b?1:0;
@@ -56,6 +56,7 @@ function suggestions(view:ReturnType<typeof historyView>,profiles:any[],pending:
 export function queryIntelligence(history:History,revision:string,query:Query,pending:Pending="none"){
   const q=structuredClone(query),limit=q.limit??50;
   check(kinds.includes(q.kind)&&sha.test(revision)&&time(q.at)&&Number.isSafeInteger(q.maxAgeMs)&&q.maxAgeMs>=0&&Number.isInteger(limit)&&limit>=1&&limit<=200&&allowedPending.includes(pending),"invalid intelligence query");
+  check(q.since===undefined||(q.kind==="briefing"&&time(q.since)&&q.since<=q.at),"invalid briefing window");
   const v=historyView(history,revision,q.at,q.maxAgeMs,"private"),ids=q.subjects??[];
   check(Array.isArray(ids)&&ids.length<=200&&new Set(ids).size===ids.length&&ids.every(id=>v.profiles.some(p=>p.repository===id)||v.projects.some(p=>p.id===id)),"unknown or duplicate subject");
   const chosenProjects=v.projects.filter(p=>ids.includes(p.id)),repoIds=new Set([...ids.filter(id=>rid.test(id)),...chosenProjects.flatMap(p=>p.confirmed_members)]);
@@ -70,6 +71,13 @@ export function queryIntelligence(history:History,revision:string,query:Query,pe
     case "work":result={repositories:bounded(profiles.map(p=>({id:p.id,label:p.label,work:p.work,coverage:p.coverage})),limit),suggestions:bounded(advice,limit)};break;
     case "compare":{check(ids.length>=2,"at least two subjects required");const rows=ids.map(id=>{const ps=rid.test(id)?profiles.filter(p=>p.id===id):profiles.filter(p=>v.projects.find(x=>x.id===id)?.confirmed_members.includes(p.id));const reliable=ps.length>0&&ps.every(p=>p.work.open_issues!==null&&p.work.open_pulls!==null);return {id,repositories:ps.map(p=>p.id),open_issues:reliable?ps.reduce((n,p)=>n+p.work.open_issues,0):null,open_pulls:reliable?ps.reduce((n,p)=>n+p.work.open_pulls,0):null,comparable:reliable};});result={subjects:bounded(rows,limit),comparable:rows.every(r=>r.comparable),ranking:null,reason:"Counts alone do not rank progress or productivity."};break;}
     case "resume":{const timeline=v.timeline.filter(x=>!ids.length||(x.kind==="evidence"?repoIds.has(x.record.repository):x.record.subject?ids.includes(x.record.subject.id)||repoIds.has(x.record.subject.id):x.kind==="operations"&&x.record.scope?.some((r:string)=>repoIds.has(r))));result={pending,latest_events:bounded([...timeline].reverse(),limit),owner_priorities:bounded(profiles.map(p=>({id:p.id,priority:p.owner_priority})),limit),suggestions:bounded(advice,limit)};break;}
+    case "briefing":{
+      const since=q.since??new Date(Math.max(-8640000000000000,Date.parse(q.at)-86400000)).toISOString();
+      const events=v.timeline.filter(e=>e.at>=since&&(!ids.length||(e.kind==="evidence"?repoIds.has(e.record.repository):e.record.subject?ids.includes(e.record.subject.id)||repoIds.has(e.record.subject.id):e.kind==="operations"&&e.record.scope?.some((r:string)=>repoIds.has(r)))));
+      const counts={fresh:0,stale:0,incomplete:0,conflict:0};
+      const rows=profiles.map(p=>{const resources={fresh:0,stale:0,incomplete:0,conflict:0};for(const c of p.coverage){const state=c.conflict?"conflict":c.coverage.some((x:any)=>x.status!=="complete")||!c.last_complete?"incomplete":c.stale?"stale":"fresh";resources[state]++;counts[state]++;}
+        return {id:p.id,label:p.label,owner_priority:p.owner_priority,resources,open_issues:p.work.open_issues,open_pulls:p.work.open_pulls};});
+      result={window:{since,at:q.at,basis:"recorded observation or event clock, not inferred work completed"},coverage:counts,repositories:bounded(rows,limit),projects:bounded(projectRows.map(p=>({id:p.id,title:p.title,confirmed_members:p.confirmed_members.length,proposals:p.proposals.length})),limit),recent_events:bounded([...events].reverse(),limit),suggestions:bounded(advice,limit),pending,ranking:null};break;}
     case "advice":result={owner_priorities:bounded([...profiles.map(p=>({id:p.id,priority:p.owner_priority})),...projectRows.map(p=>({id:p.id,priority:ownerPriority(p.owner)}))],limit),suggestions:bounded(advice,limit)};break;
   }
   const packet={classification:"private",schema_version:2,revision,installation_id:v.installation_id,generated_at:q.at,query:q.kind,pending,phases:[...lane],host_qualification:"unqualified",capabilities:{structured_query:true,read_only:true,write:false,live_authentication:false,hosts:hostMatrix},result,limitations:[...v.limitations,"Evidence is recorded, not independently verified provider truth.","No actual LLM or automatic source writes."]};
@@ -85,4 +93,19 @@ export async function openIntelligence(host:IntelligenceHost,target:Target,expec
   }
   const initial=await read();let busy=false;
   return {query:async(q:Query)=>{const request=structuredClone(q);check(!busy,"single lane busy");busy=true;try{const r=await read();check(r.digest===initial.digest,"stale readback; reopen");return queryIntelligence(r.h,expectedRevision,request,r.pending);}finally{busy=false;}}};
+}
+
+/** Transport-neutral read-only request. A host label is not authentication. */
+export type PortableQuery={format:1;classification:"private";host:string;revision:string;query:Query};
+export function parsePortableQuery(input:unknown):PortableQuery{
+  const p=structuredClone(input) as PortableQuery;
+  check(p&&typeof p==="object"&&!Array.isArray(p)&&Object.keys(p).length===5&&["format","classification","host","revision","query"].every(k=>Object.hasOwn(p,k))&&p.format===1&&p.classification==="private"&&typeof p.host==="string"&&/^[A-Za-z0-9 ._-]{1,80}$/.test(p.host)&&typeof p.revision==="string"&&sha.test(p.revision),"invalid portable query");
+  check(p.query&&typeof p.query==="object"&&!Array.isArray(p.query)&&Object.keys(p.query).every(k=>["kind","subjects","at","maxAgeMs","limit","search","since"].includes(k)),"invalid portable query fields");
+  const q=p.query;
+  check(Object.hasOwn(q,"kind")&&Object.hasOwn(q,"at")&&Object.hasOwn(q,"maxAgeMs")&&kinds.includes(q.kind)&&time(q.at)&&Number.isSafeInteger(q.maxAgeMs)&&q.maxAgeMs>=0,"invalid portable query values");
+  check(!Object.hasOwn(q,"limit")||(Number.isInteger(q.limit)&&q.limit!>=1&&q.limit!<=200),"invalid portable limit");
+  check(!Object.hasOwn(q,"subjects")||(Array.isArray(q.subjects)&&q.subjects.length<=200&&new Set(q.subjects).size===q.subjects.length&&q.subjects.every(s=>typeof s==="string"&&(rid.test(s)||uuid.test(s)))),"invalid portable subjects");
+  check(!Object.hasOwn(q,"search")||(q.kind==="overview"&&typeof q.search==="string"&&q.search.length<=200),"invalid portable search");
+  check(!Object.hasOwn(q,"since")||(q.kind==="briefing"&&time(q.since)&&q.since!<=q.at),"invalid portable window");
+  return p;
 }

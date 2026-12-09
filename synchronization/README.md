@@ -8,3 +8,7 @@ openPortfolio retains the v1 transaction interface and adds plan, sync, query an
 
 ## Verification
 SYNCV2-001–012 plus prior cases. Synthetic transport, actual disposable Git CAS, journal reopening, agent and rich snapshot matching the confirmed revision. No adoption or release. Provisional TypeScript/Node and dependency-free UI. Phase IV completed hardening, installer version/package reconciliation and ordinary pre-adoption acceptance. The v0.0.1 candidate retains the same runtime and deferred named-host qualification.
+
+## Development revision v0.0.1.1
+
+`scheduledPlan` and `scheduledSync(expected,approval,request)` use an explicit UTC startAt, intervalMs (one minute to thirty days), at, scope, freshness and budget. Only the current slot is considered. A repository with a recorded attempt for every requested resource in the current slot is skipped, even if incomplete; this is not success. Deduplication is repository-level for the requested resource set, not exactly-once delivery. If a later request includes an unattempted resource, that repository remains eligible and previously attempted resources or mandatory identity/head checks may be collected again. Freshness/rate-limit rules remain active. Execution uses the original journaled exact-head write path and requires explicit authority and a trusted host. This is callable orchestration, not an installed cron job or a live GitHub write adapter. No public runner handles real private memory.

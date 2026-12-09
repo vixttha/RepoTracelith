@@ -5,9 +5,9 @@ import type { Host } from "../agent/core.ts";
 import { validate,append } from "../memory/core.ts";
 import { parseSnapshot,MAX_BYTES } from "../dashboard/model.ts";
 import { readHistory,validateHistory,appendBatch,appendLegacy } from "../memory/history.ts";
-import { stageSynchronization,planRefresh } from "../synchronization/core.ts";
-import type { RefreshRequest } from "../synchronization/core.ts";
-import { queryIntelligence } from "../agent/intelligence.ts";
+import { stageSynchronization,planRefresh,planScheduledRefresh } from "../synchronization/core.ts";
+import type { RefreshRequest,ScheduledRefresh } from "../synchronization/core.ts";
+import { queryIntelligence,parsePortableQuery } from "../agent/intelligence.ts";
 import type { Query } from "../agent/intelligence.ts";
 import { exportRich } from "../dashboard/export.ts";
 import { stageMetadata } from "./metadata.ts";
@@ -174,6 +174,20 @@ export async function openPortfolio(host:IntegrationHost,target:Target){
       return {revision:r.revision,classification:"private",sha256:createHash("sha256").update(json).digest("hex"),json,...(r.memory.schema_version===2?{limitations:"legacy-only snapshot; use richSnapshot"}:{})};
     }),
     plan:(request:RefreshRequest)=>{const q=structuredClone(request);return lane(async()=>{const r=await capture();if(!r.grant.sourceRead)throw Error("source scope denied");return planRefresh(history(r),q,r.grant.scope);});},
+    scheduledPlan:(request:ScheduledRefresh)=>{const q=structuredClone(request);return lane(async()=>{const r=await capture();if(!r.grant.sourceRead)throw Error("source scope denied");return {revision:r.revision,pending:!port||await load()?"unknown":"none",...planScheduledRefresh(history(r),q,r.grant.scope)};});},
+    scheduledSync:(expected:string,approval:string,request:ScheduledRefresh)=>{const q=structuredClone(request);return lane(async()=>{
+      let schedule:ReturnType<typeof planScheduledRefresh>|undefined;
+      let staged:Awaited<ReturnType<typeof stageSynchronization>>|undefined;
+      const result=await apply(expected,approval,async r=>{
+        if(!r.grant.sourceRead||typeof host.transport!=="function")throw Error("source scope denied");
+        const h=history(r);schedule=planScheduledRefresh(h,q,r.grant.scope);
+        if(!schedule.plan?.selected.length)return null;
+        const {startAt,intervalMs,...refresh}=q;
+        staged=await stageSynchronization(h,r.revision,{...refresh,scope:schedule.eligible},r.grant.scope,(host as any).intelligenceTransport??host.transport);
+        return staged.batch?pendingFor(r,staged.next,"history_sync",staged.batch.id):null;
+      });
+      return {...result,schedule,changes:result.status==="committed"?staged?.changes??[]:[]};
+    });},
     sync:(expected:string,approval:string,request:RefreshRequest)=>{const q=structuredClone(request);return lane(async()=>{
       let staged:Awaited<ReturnType<typeof stageSynchronization>>|undefined;
       const result=await apply(expected,approval,async r=>{
@@ -183,6 +197,7 @@ export async function openPortfolio(host:IntegrationHost,target:Target){
       });
       return {...result,...(staged?{plan:staged.plan,reused:staged.reused,changes:result.status==="committed"?staged.changes:[],staged_not_committed:result.status!=="committed"&&!!staged.batch}:{})};
     });},
+    portableQuery:(input:unknown)=>{const p=parsePortableQuery(input);return lane(async()=>{const r=await capture(p.revision);return {format:1,classification:"private",host:p.host,host_qualification:"unqualified",packet:queryIntelligence(history(r),r.revision,p.query,!port||await load()?"unknown":"none")};});},
     query:(q:Query)=>{const request=structuredClone(q);return lane(async()=>{const r=await capture();return queryIntelligence(history(r),r.revision,request,!port||await load()?"unknown":"none");});},
     richSnapshot:(at:string,age:number,destination:"private")=>lane(async()=>{if(await load())throw Error("pending journal requires reconciliation");const r=await capture();return exportRich(history(r),r.revision,at,age,destination,port?"none":"unknown");}),
     refresh:(expected:string,approval:string,scope:string[],at:string,maxPages=20)=>{const requested=structuredClone(scope);return lane(()=>apply(expected,approval,async r=>{if(r.memory.schema_version===2)throw Error("use sync for schema v2");return (await (await openSession(legacyHost,bound,r.revision)).refresh(requested,at,maxPages)).result.pending;}));},
