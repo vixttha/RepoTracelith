@@ -1,8 +1,8 @@
 import test,{before,after} from "node:test";
 import assert from "node:assert/strict";
-import {mkdtempSync,rmSync,readFileSync,readdirSync,existsSync} from "node:fs";
+import {mkdtempSync,rmSync,readFileSync,readdirSync,existsSync,writeFileSync} from "node:fs";
 import {tmpdir} from "node:os";
-import {join} from "node:path";
+import {join,dirname} from "node:path";
 import {execFileSync} from "node:child_process";
 import {createHash} from "node:crypto";
 import {packageCandidate,FILES} from "../tools/package-installation.mjs";
@@ -57,4 +57,19 @@ test("PACK-008 candidate manifest and separate authorization",()=>{
  assert.match(read(a,"docs/STACK.md").toString(),/owner selection unrecorded/);
  const dev=JSON.parse(read(a,"package.json")).development_revision;if(dev){assert.equal(manifest.development_revision,dev);assert.throws(()=>packageCandidate(process.cwd(),join(dir,"release"),source,"release"),/development revision/);return;}
  const release=join(dir,"release");packageCandidate(process.cwd(),release,source,"release");const m=JSON.parse(read(release,"package-manifest.json"));assert.equal(m.status,"release_package");assert.equal(m.distribution_authorized,null);assert.equal(m.product_version,"v0.0.1");assert.equal(m.source_commit,source);assert.equal(m.adopter_data,false);assert.deepEqual(m.files,manifest.files);assert.deepEqual(m.generated,manifest.generated);assert.deepEqual(paths(release),paths(a));for(const p of paths(a).filter(p=>p!=="package-manifest.json"))assert.deepEqual(read(release,p),read(a,p));assert.throws(()=>packageCandidate(process.cwd(),join(dir,"invalid"),source,"invalid"));
+});
+
+test("DEC-01 packaged Markdown navigation and version distinction",()=>{
+ const anchors=text=>new Set([...text.matchAll(/^#{1,6} (.+)$/gm)].map(m=>m[1].toLowerCase().replace(/[^\w\- ]/g,"").replaceAll(" ","-")));
+ let count=0;for(const path of FILES.filter(x=>x.endsWith(".md")))for(const m of read(a,path).toString().matchAll(/\]\(([^)]+)\)/g)){
+  if(m[1].includes("://"))continue;const [target,fragment]=m[1].split("#"),dest=target?join(dirname(join(a,path)),target):join(a,path);
+  assert.ok(existsSync(dest),path+" -> "+m[1]);if(fragment)assert.ok(anchors(readFileSync(dest,"utf8")).has(fragment),path+" -> "+m[1]);count++;
+ }
+ assert.ok(count>=15);assert.match(read(a,"README.md").toString(),/Current source: development revision v0\.0\.1\.9/);assert.equal(manifest.development_revision,"v0.0.1.9");
+});
+test("DEC-02 exact documented current candidate example from extracted package",()=>{
+ const doc=read(a,"docs/PRODUCT.md").toString(),section=doc.split("## Current candidate walkthrough")[1],script=section.match(/\x60\x60\x60js\n([\s\S]*?)\n\x60\x60\x60/)[1];
+ const demo=join(a,"candidate-demo.mjs"),snapshot=join(a,"candidate-demo.json");
+ try{writeFileSync(demo,script,{flag:"wx"});assert.equal(execFileSync(process.execPath,[demo],{cwd:a,encoding:"utf8"}).trim(),"Candidate demo: 17 queries, 1 scoped repository, format 3, no write authority");const parsed=JSON.parse(readFileSync(snapshot,"utf8"));assert.equal(parsed.format,3);assert.equal(parsed.classification,"private");}
+ finally{rmSync(demo,{force:true});rmSync(snapshot,{force:true});}
 });

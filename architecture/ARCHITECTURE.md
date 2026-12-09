@@ -1,4 +1,7 @@
 # RepoTracelith Product Architecture — Revision 1
+
+> Historical proposal preserved below. [Current product architecture](../docs/PRODUCT.md#current-product-architecture) describes the implemented canonical-only root, exact-head CAS and approved native browser stack replacing provisional React/Vite. The historical architecture/contract.json remains a proposal.
+
 Version v0.0.0.2 | Proposed design, no product runtime or release.
 
 ## Product boundary

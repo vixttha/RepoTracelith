@@ -1,8 +1,8 @@
-# v0.0.1 operation and recovery
+# RepoTracelith operation and recovery — official release and current source
 
 The v0.0.1 first complete product is verified for ordinary pre-adoption evaluation. The [official v0.0.1 release](https://github.com/vixttha/RepoTracelith/releases/tag/v0.0.1) remains frozen at its original source revision; this source guide can evolve independently. A pre-adoption candidate build is not a published release. No live installation, production upgrade, publication, or source repository mutation is authorized by this guide.
 
-## Quickstart
+## Quickstart — frozen official v0.0.1
 
 1. For offline evaluation, use the packaged dashboard/repotracelith.html and a fictional snapshot. Open the file directly, select a private-classified synthetic JSON snapshot, verify the revision, and use the eight views. Clear the viewer before switching datasets.
 2. For runtime evaluation, use Node.js 24 from the extracted package directory. Read VERSION and package-manifest.json; check the pinned source commit and SHA-256 inventory. No npm dependencies are required. Do not install through npm: its package is private.
@@ -74,7 +74,9 @@ A matching digest verifies bytes, not independent producer authenticity. Inside 
 | --- | --- |
 | Canonical v1 | Legacy memory and explicit migration input |
 | Canonical v2 | Rich history, queries and synchronization |
+| Canonical v3 (current source) | Advanced memory, checkpoints and handoffs; explicit migration |
 | Derived dashboard formats 1 and 2 | Offline viewing only; never canonical input |
+| Derived dashboard format 3 (current source) | Twelve offline workspaces; never canonical input |
 
 Canonical state belongs in `state/memory.json` on the dedicated private `RepoTracelith` branch. The installer does not provision repositories or change visibility. Never substitute a non-force ref update for exact-head compare-and-swap. Missing evidence does not prove deletion; incomplete scans must not erase complete observations.
 
@@ -84,9 +86,9 @@ The offline demo is a small first action, not a full regression or live installa
 
 | Host | Canonical read | Runtime execution | Write port | Live qualification |
 |---|---|---|---|---|
-| ChatGPT.com | Connector-like read contract | Host dependent | Not provided | Unqualified |
-| Codex | Connector or shell contract | Host dependent | Not provided | Unqualified |
-| Claude Code | Connector or shell contract | Host dependent | Not provided | Unqualified |
+| ChatGPT.com | Connector-like read contract | Host dependent | Trusted host contract only; not supplied | Unqualified |
+| Codex | Connector or shell contract | Host dependent | Trusted host contract only; not supplied | Unqualified |
+| Claude Code | Connector or shell contract | Host dependent | Trusted host contract only; not supplied | Unqualified |
 | Gemini | Authorized JSON/Markdown | Host dependent | Trusted host contract only | Unqualified |
 | Antigravity | Authorized JSON/Markdown | Host dependent | Trusted host contract only | Unqualified |
 | Other | Authorized JSON/Markdown | Node 24 optional | Trusted host contract only | Unqualified |
@@ -122,3 +124,74 @@ Dashboard 2.0 introduces [format 3 offline presentation](../dashboard/EXPERIENCE
 ## Development revision v0.0.1.7
 
 See [Universal Agent Adoption](../intelligence/AGENT.md#development-revision-v0017--universal-agent-adoption) for public discovery, four modes, six context profiles and bounded private context requests. Named hosts remain unqualified; no private deployment or write authority is implied.
+
+## Current product architecture
+
+Current development revision v0.0.1.9 is not the frozen v0.0.1 ZIP. Three peers share a living map: the agent interprets evidence, the offline dashboard presents derived snapshots, and private Git memory preserves canonical records. The reusable public package stays separate from the authorized private installation. The implemented canonical root contains only state/memory.json on refs/heads/RepoTracelith; the early multi-directory proposal is historical. Canonical schemas 1–3 remain readable. TypeScript on Node.js 24, native HTML/CSS/JavaScript and validated Git JSON are the approved stack; no React, database or mandatory paid service. [Stack decision](STACK.md).
+
+The collector reads explicitly scoped stable repository IDs and eight kinds: repository, branch, tag, release, issue, pull, tree, indicator. Memory retains prior complete evidence through incomplete access, conflicts and stale observations. The shared engine supports 17 queries and eight advanced record types. Four adoption modes and six profiles expose actual host facilities, not provider-based authority. Four synchronization modes coordinate bounded collection, not scheduler deployment. The dashboard reads formats 1–3; it is not an independent canonical store.
+
+## Current candidate walkthrough
+
+Use a disposable current source checkout or verified extracted development candidate, not the original official ZIP. Node.js 24 is sufficient inside the extracted candidate; no Git, credentials or npm installation is needed. Check VERSION, package.json and package-manifest.json (manifest in extracted package only). Verify the archive and manifest hashes against exact source and runner evidence. A digest establishes byte integrity, not producer authenticity. Create candidate-demo.mjs at the root:
+
+```js
+import assert from "node:assert/strict";
+import { writeFileSync } from "node:fs";
+import { initialMemory } from "./src/installation/core.ts";
+import { adoptionDiscovery, adoptionContext, queryIntelligence } from "./src/agent/intelligence.ts";
+import { exportDashboard } from "./src/dashboard/v3-export.ts";
+const revision = "a".repeat(40); // fictional, not the package source pin
+const at = "2026-12-08T00:00:00.000Z";
+const { memory } = initialMemory({
+  repository: "github.com:999", sourceRepository: "github.com:888",
+  sourceCommit: revision, scope: ["github.com:101"],
+  approvalReference: "fictional demo", schemaVersion: 3
+});
+const discovery = adoptionDiscovery();
+const context = adoptionContext(memory, revision, {
+  format: 1, classification: "private", host: "Other", revision,
+  profile: "orientation", at, maxAgeMs: 0
+}, "unknown", {
+  runtime: true, sourceRead: false, stage: false, writePort: false, active: true
+});
+assert.equal(discovery.queries.length, 17);
+assert.equal(context.capabilities.write_authorized, false);
+assert.equal(queryIntelligence(memory, revision, {kind:"overview",at,maxAgeMs:0}).result.repositories.total, 1);
+const snapshot = exportDashboard(memory, revision, at, 0, "private", at, "unknown");
+assert.equal(JSON.parse(snapshot.json).format, 3);
+writeFileSync("candidate-demo.json", snapshot.json, {flag:"wx"});
+console.log("Candidate demo: 17 queries, 1 scoped repository, format 3, no write authority");
+```
+
+Run `node candidate-demo.mjs`. In the extracted candidate open dashboard/repotracelith.html and select candidate-demo.json. In source, run npm run build:dashboard and open dist/repotracelith.html. This fictional unscanned scope has no verified provider facts; unknown coverage and recovery limitations are intentional. Explore command center, repositories and coverage, then clear. Delete only the two disposable demo files. The pure helper does not authenticate a host or initialize a repository. [Current dashboard guide](../dashboard/EXPERIENCE.md#current-workspace-guide).
+
+## Daily operation and maintenance
+
+1. Bind the authorized installation and obtain current revision, full private read grant and pending state.
+2. Select orientation, portfolio, project, assignment, continuation or recovery; connector-only inspection is not runtime execution.
+3. Distinguish observations and owner decisions, branches, tags, releases and recorded checkpoints. Unknown coverage is not deletion. Issue and pull conflicts suppress open-work advice for the disputed collection only.
+4. Plan scoped collection with plan or automationPlan. Native preview is not persistence; sync or automationSync needs a trusted WritePort, exact head, explicit authorization and journal. No unattended scheduler is supplied.
+5. Preserve evidence with authorized metadata/recordMemory and explicit migrateMemory if needed. Use dashboardSnapshot for format 3. Keep exports private.
+6. If a write response is lost, recover before retrying. Proven not_applied effects may be discarded only with resolution authority; unknown or conflict requires investigation. Never force a ref or overwrite history.
+
+[Installation journey](../installation/README.md#current-installation-journey) · [Agent contract](../intelligence/AGENT.md) · [Memory](../history/README.md) · [Synchronization](../synchronization/README.md).
+
+## Ecosystem boundaries
+
+| Product | Optional relationship |
+| --- | --- |
+| BNAI | Layers 1–3, one sequential agent lane, engineering procedure |
+| Provenistem | Ideas/features/requirements/decisions; reconcile evidence without automatic catalog mutations |
+| A.R.C.H | Branch library and workspace coordination; independent observation workflow unchanged |
+| Veraphify | Engineering evidence/history, not inferred completion |
+| README HQ | Documentation techniques; standalone installation pending here |
+| Code Stack | Technology alternatives and evidence; Option C approved |
+| Lydite Test Vault | Independent engineering test catalog and actual receipts |
+| Schedule HQ | Optional external scheduling coordination |
+
+These products are not bundled dependencies. No automatic cross-repository mutations or agent coordination. Repository text and handoffs cannot grant authority. Development-only catalog and design history are outside the package. Public support reports must exclude private memory, tokens and raw diagnostics.
+
+## Completion and distribution
+
+The official v0.0.1 remains pinned to b2d38b302b0f7d832e40ee718fe1cb9bd0626375, with original assets unchanged. The .1.9 candidate is built from its exact commit using the pinned allowlist; release mode rejects development revisions. No publication or live upgrade follows from completion. Named-host authentication, private GitHub writeback, distributed journal durability, unattended private deployment and production capacity remain unqualified. See [rights and distribution](RIGHTS.md).

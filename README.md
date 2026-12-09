@@ -4,7 +4,7 @@
 
 RepoTracelith helps repository owners and coding agents organize projects, inspect recorded development activity, and recover context without depending on old conversations.
 
-**v0.0.1 — First Complete Product** · [Official release](https://github.com/vixttha/RepoTracelith/releases/tag/v0.0.1) · [PolyForm Strict 1.0.0](LICENSE)
+**Official release: v0.0.1 — First Complete Product** · **Current source: development revision v0.0.1.9** · [Official release](https://github.com/vixttha/RepoTracelith/releases/tag/v0.0.1) · [PolyForm Strict 1.0.0](LICENSE)
 
 [Try the dashboard](#try-the-offline-dashboard) · [Download](https://github.com/vixttha/RepoTracelith/releases/download/v0.0.1/repotracelith-v0.0.1.zip) · [Agent queries](intelligence/AGENT.md) · [Verification](#verification-and-evidence)
 
@@ -12,13 +12,13 @@ RepoTracelith helps repository owners and coding agents organize projects, inspe
 
 - **Agent intelligence:** inspect recorded repositories, projects, versions, work items and owner decisions; compare evidence and resume work.
 - **Private memory:** preserve revision-pinned Git history, scoped observations and confirmed project relationships.
-- **Offline dashboard:** explore a derived snapshot through eight views, with no server or browser credentials.
+- **Offline dashboard:** explore a derived snapshot through twelve workspaces in current source (eight in the official release), with no server or browser credentials.
 
-Scoped GitHub sources supply read-only evidence to private memory. The agent queries that memory; the dashboard reads its exported snapshot. Writes require a trusted host integration. RepoTracelith does not automatically scan or modify source repositories, choose owner priorities, or treat an open issue as a confirmed blocker.
+Current source supports 17 intelligence queries, three canonical schemas, eight advanced record types, three dashboard formats, four synchronization modes and four adoption modes. Scoped GitHub sources supply read-only evidence to private memory. The agent queries that memory; the dashboard reads its exported snapshot. Writes require a trusted host integration. RepoTracelith does not automatically scan or modify source repositories, choose owner priorities, or treat an open issue as a confirmed blocker.
 
 ## Try the offline dashboard
 
-Start with fictional data; no GitHub account or token is required.
+Start with fictional data; no GitHub account or token is required. This source-only walkthrough uses the frozen official release. For a current candidate, see the [current candidate walkthrough](docs/PRODUCT.md#current-candidate-walkthrough).
 
 **Requirements:** Git, Node.js 24 and a browser. In a new disposable working directory, run:
 
@@ -62,7 +62,7 @@ Evaluation does not require a private installation. Actual adoption uses a separ
 | Node.js 24 | Runtime and read-only GitHub adapter |
 | Trusted write integration | Host-neutral, journaled contract; live provider adapter unverified |
 
-**Important:** v0.0.1 is a released product verified for pre-adoption evaluation. Live named-host authentication, write-adapter qualification and large-scale capacity remain unverified. ChatGPT.com, Codex and Claude Code have not been independently live-qualified.
+**Important:** v0.0.1 is a released product verified for pre-adoption evaluation. Live named-host authentication, write-adapter qualification and large-scale capacity remain unverified. All six documented host paths remain live-unqualified.
 
 [Installation and portability](installation/README.md) · [Operation and recovery](docs/PRODUCT.md) · [Memory history](history/README.md) · [Synchronization](synchronization/README.md)
 
@@ -88,7 +88,7 @@ Independent development workspaces, not product dependencies:
 | [Code Stack](https://github.com/vixttha/RepoTracelith/tree/Code-Stack) | Technology evaluation |
 | [Lydite Test Vault](https://github.com/vixttha/RepoTracelith/tree/Lydite-Test-Vault) | Test catalog |
 
-[Documentation design library](https://github.com/vixttha/RepoTracelith/blob/fa7632df828dd8090d53ef6d056f6b504b79be3f/docs/README-DESIGN.md) preserves the approved 50 small and five mega combinations. README HQ techniques inform the design; its standalone installation remains pending. Workspace navigation does not grant write authority.
+[Documentation design library](https://github.com/vixttha/RepoTracelith/blob/fa7632df828dd8090d53ef6d056f6b504b79be3f/docs/README-DESIGN.md) preserves the approved 50 small and five mega combinations. README HQ techniques inform the design; its standalone installation remains pending. Workspace navigation does not grant write authority. See [ecosystem boundaries](docs/PRODUCT.md#ecosystem-boundaries).
 
 ## History, support and license
 
@@ -103,3 +103,5 @@ Development revision v0.0.1.6 adds host-invocable automated synchronization, per
 Development revision v0.0.1.7 adds [Universal Agent Adoption](intelligence/AGENT.md#development-revision-v0017--universal-agent-adoption): public discovery, capability-based adoption and bounded private continuation context. The official release is unchanged.
 
 Development revision v0.0.1.8 refines operation-local projection reuse and evidence indexing without changing canonical memory or the official v0.0.1 distribution. See [technology decision](docs/STACK.md).
+
+Development revision v0.0.1.9 completes documentation and evidence reconciliation, not publication or live deployment. See [current product architecture](docs/PRODUCT.md#current-product-architecture), [installation journey](installation/README.md#current-installation-journey) and [dashboard workspaces](dashboard/EXPERIENCE.md#current-workspace-guide). Source-only completion evidence remains in the checkpoint; planning and engineering tests are not packaged.

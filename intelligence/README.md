@@ -1,5 +1,8 @@
 # GitHub intelligence — WP-10
 
+> Historical WP-10 follows. Current native GET collection is verified on public product only; [installation](../installation/README.md#current-installation-journey) and [synchronization](../synchronization/README.md).
+
+
 ## Collection
 Read-only scoped collection using the existing metadata normalizer and injected transport. Numeric repository endpoints bind identity; list pagination is checked against the requested route. Branch/tag evidence is distinct from published releases; issue closure and PR closure are not delivery. Structure is pinned to the resolved commit/tree, selected regular root blobs are verified by Git SHA-1. README heading and manifest claims are inference, not runtime proof. No adopter installation. Synthetic fixtures only.
 

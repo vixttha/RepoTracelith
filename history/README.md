@@ -19,3 +19,7 @@ Historical membership projection exposes only declared decision clocks and marks
 The current host authorization reference and the historical approval record's reference are independent: recording a historical approval does not authenticate the original event or authorize future effects. The focus query counts all active blocker groups before applying result limits.
 
 Merge review: advanced IDs are disjoint from all canonical legacy IDs; v1 migration digest must match preserved origin bytes, and null migration denotes empty original genesis. Compatibility bridge references retain the underlying batch ingestion clock. Checkpoint work must match its recorded branch and version. Blocker supersession must refer to the same logical work identity. Stale handoffs are explicit and suppress handoff next-action selection until reconciled; checkpoint-only queries remain independently available.
+
+## Current memory operation
+
+The current candidate supports v1 legacy, v2 evidence, v3 advanced memory; original ZIP predates v3. Eight advanced kinds: knowledge, requirement, decision, approval, work, blocker, checkpoint, handoff. Preserve originals, conflicts, supersession and as-of clocks. Explicit migrateMemory and recordMemory require authorized exact-head journal operations; pure projections do not persist. [Installation journey](../installation/README.md#current-installation-journey).

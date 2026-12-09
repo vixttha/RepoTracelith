@@ -1,4 +1,7 @@
 # Product integration — v0.0.0.8
+
+> Historical v0.0.0.8 checkpoint preserved below. Current integration supports v1–v3, 17 queries, four sync modes, adoption and format 3; [operation](../docs/PRODUCT.md) and src/integration/core.ts describe the trusted WritePort. No live private writeback supplied.
+
 ## Shared product interface
 openPortfolio connects agent inspection, advice, relationship map and private dashboard export to the same validated installation readback. Export uses the existing v1 snapshot contract and 8 MiB limit, binds exact reported revision and returns SHA-256 of JSON; no export during unresolved journal. The caller must keep the exported file private. No new database, browser write API, remote hosting or live authentication. Read-only hosts can inspect and export without a write port.
 ## Write and recovery contract

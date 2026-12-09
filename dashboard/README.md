@@ -1,4 +1,7 @@
 # Dashboard foundation — v0.0.0.7
+
+> Historical format 1 foundation preserved below. [Current dashboard guide](EXPERIENCE.md#current-workspace-guide) covers formats 1–3.
+
 ## Snapshot contract
 The initial dashboard is a standalone offline browser viewer, as described in architecture/contract.json. Explicitly choose a private JSON snapshot with exactly format:1, classification:"private", source_revision (40 lowercase hex), generated_at (UTC ISO milliseconds), max_age_ms (nonnegative integer), and memory (canonical schema v1). The browser runs the same canonical validator, project and buildMap code, not a second database. The caller must obtain the canonical records through authorized private access and verify their actual revision; the envelope's revision and classification are declarations, not authentication or proof. No embedded adopter data in the viewer. The viewer rejects malformed envelopes and canonical records, limits inputs to 8 MiB, clears previous content on invalid replacement, and retains data only in memory. Clearing removes rendered state, not guaranteed physical memory erasure. No local storage, remote reads, writes, telemetry or hosted service. CSP hashes bind scripts/styles; network and remote resources are blocked by policy. Use only on a trusted browser/device.
 ## Directory and relationship views

@@ -1,4 +1,7 @@
 # Canonical portfolio memory — v0.0.0.3
+
+> Historical v1 foundation preserved below; [history](../history/README.md) covers v2/v3 append-only records.
+
 This checkpoint implements the pure in-memory canonical record contract, not a deployed installation. The owner authorized .3 work; architecture selections remain provisional and no distribution license or release is asserted. TypeScript on Node 24 native type stripping, no npm dependencies. No static compiler or browser build yet. Synthetic fixtures only.
 ## Canonical records
 Ten logical types: installation, scope, repository, project, relationship, observation, decision, development event, operation receipt and derived projection. JSON schema v1 describes the bundle containing nine canonical categories (installation/scope plus seven record arrays); projection is a derived read-only view. Private Git branch is intended authoritative persistence; JSON UTF-8 files and Markdown views may be committed by an authorized host later. This module consumes/returns bundles and performs no filesystem or Git operations. A single canonical state/memory.json is the initial proposed storage shape; no public installation state is created. Future splitting or migrations require explicit schema/version review; unknown versions rejected.
