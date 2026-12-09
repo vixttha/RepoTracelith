@@ -1,7 +1,7 @@
 name: v0.0.1 candidate verification
 on:
   push:
-    branches: ['checkpoint/v0.0.1', 'docs/readme-v0.0.1', 'checkpoint/v0.0.1.1', 'checkpoint/v0.0.1.2', 'checkpoint/v0.0.1.3', 'checkpoint/v0.0.1.4', 'checkpoint/v0.0.1.5', 'checkpoint/v0.0.1.6', 'checkpoint/v0.0.1.7', main]
+    branches: ['checkpoint/v0.0.1', 'docs/readme-v0.0.1', 'checkpoint/v0.0.1.1', 'checkpoint/v0.0.1.2', 'checkpoint/v0.0.1.3', 'checkpoint/v0.0.1.4', 'checkpoint/v0.0.1.5', 'checkpoint/v0.0.1.6', 'checkpoint/v0.0.1.7', 'checkpoint/v0.0.1.8', main]
   pull_request:
     branches: [main]
 permissions:
@@ -41,6 +41,12 @@ jobs:
           test "$(git rev-parse HEAD:.github/workflows/arch-observation.yml)" = "$(git rev-parse HEAD^1:.github/workflows/arch-observation.yml)"
           git diff --exit-code HEAD^2 HEAD -- . ':!.github/workflows/arch-observation.yml'
           echo "Merge preview preserves base observation workflow and candidate product tree"
+      - name: Compare exact engineering baseline and candidate
+        run: |
+          git fetch --no-tags origin 55171b89b165c365d97b4f7ff4fed35863143f0c
+          mkdir "$RUNNER_TEMP/erf-baseline"
+          git archive 55171b89b165c365d97b4f7ff4fed35863143f0c | tar -x -C "$RUNNER_TEMP/erf-baseline"
+          node tests/refinement-benchmark.mjs "$RUNNER_TEMP/erf-baseline"
       - name: Replay documentation first actions and check local routes
         run: |
           python - <<'PY'

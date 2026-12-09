@@ -101,3 +101,5 @@ Report the exact revision, expected behavior and redacted output. Keep credentia
 Development revision v0.0.1.6 adds host-invocable automated synchronization, per-repository policy, fair budget allocation and private synchronization health. See [synchronization](synchronization/README.md).
 
 Development revision v0.0.1.7 adds [Universal Agent Adoption](intelligence/AGENT.md#development-revision-v0017--universal-agent-adoption): public discovery, capability-based adoption and bounded private continuation context. The official release is unchanged.
+
+Development revision v0.0.1.8 refines operation-local projection reuse and evidence indexing without changing canonical memory or the official v0.0.1 distribution. See [technology decision](docs/STACK.md).

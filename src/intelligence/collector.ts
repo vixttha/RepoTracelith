@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { discover,normalize } from "../discovery/github.ts";
 import type { Transport,Page } from "../discovery/github.ts";
-export const kinds=["repository","branch","tag","release","issue","pull","tree","indicator"] as const;
+export const kinds=Object.freeze(["repository","branch","tag","release","issue","pull","tree","indicator"] as const);
 export type Kind=typeof kinds[number];
 export type Evidence={repository:string;kind:Kind;key:string;data:Record<string,unknown>;event_at:string|null;source:string};
 export type Coverage={repository:string;kind:Kind;status:"complete"|"partial"|"unknown";error:string|null;retry_after_seconds?:number};

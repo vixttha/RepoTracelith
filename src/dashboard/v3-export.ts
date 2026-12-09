@@ -1,12 +1,11 @@
 import {createHash} from "node:crypto";
-import {exportRich} from "./export.ts";
+import {exportRichContext} from "./export.ts";
 import {validateV3} from "./v3-model.js";
-import {historyView} from "../memory/history.ts";
 import type {History} from "../memory/history.ts";
-import {queryIntelligence} from "../agent/intelligence.ts";
+import {createIntelligenceContext} from "../agent/intelligence.ts";
 import {advancedView,advancedResult} from "../memory/advanced.ts";
 import {time} from "../intelligence/collector.ts";
-import {synchronizationHealth} from "../synchronization/core.ts";
+import {healthFromProjection} from "../synchronization/core.ts";
 const hash=(s:string)=>createHash("sha256").update(s).digest("hex");
 const unique=<T>(a:T[])=>[...new Set(a)];
 const scrub=(v:any):any=>Array.isArray(v)?v.map(scrub):v&&typeof v==="object"?Object.fromEntries(Object.entries(v).filter(([k])=>!["approval_reference","authority_reference","v1_json"].includes(k)).map(([k,x])=>[k,scrub(x)])):v;
@@ -14,11 +13,11 @@ const make=(id:string,title:string,summary:string,status:string,subjects:string[
 type Pending="none"|"not_applied"|"conflict"|"unknown";
 export function exportDashboard(h:History,revision:string,at:string,age:number,destination:"private",since:string,pending:Pending="none"){
  if(destination!=="private"||!time(since)||!time(at)||since>at)throw Error("invalid private dashboard window");
- const v=historyView(h,revision,at,age,destination);
+ const context=createIntelligenceContext(h,revision,at,age,pending),v=context.projection();
  if(v.profiles.length+v.projects.length>200)throw Error("Dashboard 2.0 supports up to 200 subjects per export; use format 2 for larger portfolios");
- const base=JSON.parse(JSON.parse(exportRich(h,revision,at,age,destination,pending).json).projection);
+ const base=JSON.parse(JSON.parse(exportRichContext(context,at,age).json).projection);
  const members=v.projects.map(p=>({project:p.id,repositories:unique<string>(p.confirmed_members)}));
- const query=(kind:any,extra:any={})=>queryIntelligence(h,revision,{kind,at,maxAgeMs:age,limit:200,...extra},pending).result;
+ const query=(kind:any,extra:any={})=>context.query({kind,at,maxAgeMs:age,limit:200,...extra}).result;
  const a=query("activity",{since}),ac=query("accomplishments",{since}),focus=query("focus");
  const labels=new Map<string,string>([...v.profiles.map(p=>[p.repository,p.label] as [string,string]),...v.projects.map(p=>[p.id,p.title] as [string,string])]);
  const ids=new Set(labels.keys()),memory=advancedView(h,ids,at),groups=new Map(memory.groups.flatMap(g=>g.records.map(r=>[r.id,g] as const))),superseded=new Set(memory.superseded.map(r=>r.id));
@@ -38,7 +37,7 @@ export function exportDashboard(h:History,revision:string,at:string,age:number,d
  const timelineClocks=new Map(base.views.timeline.map(r=>[r.id,timelineClock(r)]));
  base.views.timeline.sort((a,b)=>String(timelineClocks.get(b.id)).localeCompare(String(timelineClocks.get(a.id)))||a.id.localeCompare(b.id));
  const comparison:any[]=[];
- const syncHealth=new Map(synchronizationHealth(h,revision,at,age).map(r=>[r.repository,r]));
+ const syncHealth=new Map(healthFromProjection(v).map(r=>[r.repository,r]));
  const workAll=query("work"),continuityAll=query("continuity");const repoWork=new Map(workAll.repositories.items.map(p=>[p.id,p])),continuityById=new Map(continuityAll.subjects.items.map(p=>[p.id,p]));
  const resources=(p:any)=>p.resources.reduce((acc,r)=>{const k=r.conflict?"conflict":r.coverage.some(c=>c.status!=="complete")?"incomplete":r.stale?"stale":"complete";acc[k]++;return acc;},{complete:0,incomplete:0,stale:0,conflict:0});
  // Per-subject engine queries avoid treating a globally truncated list as complete.

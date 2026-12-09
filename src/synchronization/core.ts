@@ -17,14 +17,15 @@ function validatedRefresh(h:History,request:RefreshRequest,allowed:string[]){
 export function planRefresh(h:History,request:RefreshRequest,allowed:string[]){
   const {q,resources}=validatedRefresh(h,request,allowed);
   const view=historyView(h,"0".repeat(40),q.at,q.maxAgeMs,"private");
+  const byRepository=new Map(view.profiles.map(p=>[p.repository,p]));
   const selected:{repository:string;resources:Kind[]}[]=[],skipped:{repository:string;kind:Kind;reason:string;eligible_at?:string}[]=[];
   for(const repository of [...q.scope].sort(cmp)){
-    const item=selectResources(view.profiles.find(p=>p.repository===repository)!,resources,q.at,q.maxAgeMs,!!q.force);
+    const item=selectResources(byRepository.get(repository)!,resources,q.at,q.maxAgeMs,!!q.force);
     if(item.resources.length)selected.push({repository,resources:item.resources});
     skipped.push(...item.skipped);
   }
   // A mandatory identity/head check may turn a previously fresh resource into a selected prerequisite.
-  return {at:q.at,selected,skipped:skipped.filter(s=>!selected.some(p=>p.repository===s.repository&&p.resources.includes(s.kind))),maxRequests:q.maxRequests??100,maxPages:q.maxPages??20};
+  return {at:q.at,selected,skipped,maxRequests:q.maxRequests??100,maxPages:q.maxPages??20};
 }
 /** Same resource selection rules for both legacy and policy planners. */
 function selectResources(profile:ReturnType<typeof historyView>["profiles"][number],resources:Kind[],at:string,age:number,force:boolean){
@@ -50,12 +51,13 @@ function priorImmutable(h:History,repository:string){
 }
 export function summarizeChanges(h:History,b:Batch){
   validateHistory(h);validateBatch(b,h.legacy.scope.repositories);
-  const v=historyView(h,b.base_revision,b.observed_at,0,"private"),out:any[]=[];
+  const v=historyView(h,b.base_revision,b.observed_at,0,"private"),out:any[]=[],profiles=new Map(v.profiles.map(p=>[p.repository,p])),records=new Map<string,Evidence[]>();
+  for(const e of b.records){const k=e.repository+":"+e.kind,rows=records.get(k);if(rows)rows.push(e);else records.set(k,[e]);}
   const loc=(e:Evidence)=>digest([b.id,evidenceKey(e)]);
   for(const c of b.coverage){
-    const r=v.profiles.find(p=>p.repository===c.repository)?.resources.find(x=>x.kind===c.kind);
+    const r=profiles.get(c.repository)?.resources.find(x=>x.kind===c.kind);
     const old=new Map<string,any>();for(const e of r?.current??[])old.set(e.key,e);
-    const fresh=b.records.filter(e=>e.repository===c.repository&&e.kind===c.kind),seen=new Set(fresh.map(e=>e.key));
+    const fresh=records.get(c.repository+":"+c.kind)??[],seen=new Set(fresh.map(e=>e.key));
     if(c.status!=="complete"||r?.conflict){out.push({repository:c.repository,kind:c.kind,status:"uncertain",receipt:b.id,reason:c.status!=="complete"?c.status:"prior_conflict"});continue;}
     for(const e of fresh){const before=old.get(e.key);if(!before||digest([before.data,before.event_at])!==digest([e.data,e.event_at]))out.push({repository:c.repository,kind:c.kind,key:e.key,status:before?"changed":"observed_new",prior:before?.evidence.id??null,evidence:loc(e),receipt:b.id});}
     if(r?.last_complete)for(const e of old.values())if(!seen.has(e.key))out.push({repository:c.repository,kind:c.kind,key:e.key,status:"not_observed_in_complete_scan",prior:e.evidence.id,receipt:b.id});
@@ -97,7 +99,7 @@ export function planScheduledRefresh(h:History,request:ScheduledRefresh,allowed:
   return {slot,next_at:new Date(Date.parse(slot)+intervalMs).toISOString(),attempted,eligible,plan};
 }
 
-export const refreshIntervals={high:1800000,active:7200000,maintained:43200000,inactive:86400000,historical:604800000,retired:2592000000,unknown:7200000} as const;
+export const refreshIntervals=Object.freeze({high:1800000,active:7200000,maintained:43200000,inactive:86400000,historical:604800000,retired:2592000000,unknown:7200000} as const);
 export type RefreshTier=keyof typeof refreshIntervals;
 export type AutomationPolicy={startAt:string;repositories:{repository:string;tier:RefreshTier;intervalMs?:number;enabled?:boolean}[];maxRequests:number;maxPages:number;resources?:Kind[]};
 export type AutomationTrigger={mode:"manual"|"scheduled"|"intelligent"|"event";at:string;scope?:string[];event?:{repository:string;observedAt:string;id:string}};
@@ -161,6 +163,8 @@ export async function stageAutomation(h:History,revision:string,policy:Automatio
 }
 /** Health reflects recorded coverage only, never an assertion that a scheduler is installed. */
 export function synchronizationHealth(h:History,revision:string,at:string,age:number){
-  const v=historyView(h,revision,at,age,"private");
+  return healthFromProjection(historyView(h,revision,at,age,"private"));
+}
+export function healthFromProjection(v:ReturnType<typeof historyView>){
   return v.profiles.map(p=>({repository:p.repository,resources:p.resources.map(r=>({kind:r.kind,last_attempt:r.latest_attempt,last_complete:r.last_complete,status:r.conflict?"conflict":!r.latest_attempt?"unknown":r.coverage.some(c=>c.status!=="complete")?"incomplete":r.stale?"stale":"current",receipts:r.coverage.flatMap(c=>"batch_id" in c?[c.batch_id]:[])}))}));
 }
