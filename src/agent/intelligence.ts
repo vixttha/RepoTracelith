@@ -1,3 +1,4 @@
+import productMetadata from "../../package.json" with {type:"json"};
 import { readHistory,historyView,searchHistory,validateHistory } from "../memory/history.ts";
 import type { History } from "../memory/history.ts";
 import { digest,time } from "../intelligence/collector.ts";
@@ -145,7 +146,7 @@ export function parseAdoptionRequest(input:unknown):AdoptionRequest{
 }
 /** Public discovery is declarative and does not read an installation or attest a host. */
 export function adoptionDiscovery(){
- return {format:1,product:"RepoTracelith",product_version:"v0.0.1",development_revision:"v0.0.1.7",canonical_path:"state/memory.json",canonical_ref:"refs/heads/RepoTracelith",source_pin:"verify package manifest or exact source checkout",hosts:ADOPTION_HOSTS.map(name=>({name,qualification:"unqualified"})),modes:[...adoptionModes],profiles:[...CONTEXT_PROFILES],queries:[...QUERY_KINDS],authority:"none",mandatory_cli:false,mandatory_mcp:false};
+ return {format:1,product:"RepoTracelith",product_version:productMetadata.product_version,development_revision:productMetadata.development_revision??null,canonical_path:"state/memory.json",canonical_ref:"refs/heads/RepoTracelith",source_pin:"verify package manifest or exact source checkout",hosts:ADOPTION_HOSTS.map(name=>({name,qualification:"unqualified"})),modes:[...adoptionModes],profiles:[...CONTEXT_PROFILES],queries:[...QUERY_KINDS],authority:"none",mandatory_cli:false,mandatory_mcp:false};
 }
 /** Facilities are supplied only by a bound runtime, not by the portable request or a host label. */
 export type AdoptionFacilities={runtime:boolean;sourceRead:boolean;stage:boolean;writePort:boolean;active:boolean};
@@ -159,16 +160,18 @@ export function adoptionContext(history:History,revision:string,input:unknown,pe
  if(p.subjects?.length){const v=historyView(history,revision,p.at,p.maxAgeMs,"private");const known=new Set([...v.profiles.map(x=>x.repository),...v.projects.map(x=>x.id)]);check(p.subjects.every(x=>known.has(x)),"unknown adoption subject");}
  const q=(kind:Query["kind"])=>queryIntelligence(history,revision,{kind,at:p.at,maxAgeMs:p.maxAgeMs,limit,...(p.subjects?{subjects:p.subjects}:{})},pending);
  const mode=f.runtime?(f.writePort?"trusted_integration":"runtime"):"connector";
- const base={format:1,classification:"private",host:p.host,host_qualification:"unqualified",profile:p.profile,revision,generated_at:p.at,installation:{id:m.installation.id,repository:m.installation.repository,ref:m.installation.ref,source_commit:m.installation.source_commit,installed_product_version:m.installation.product_version,lifecycle:m.installation.lifecycle,schema_version:history.schema_version},product:adoptionDiscovery(),mode,capabilities:{canonical_read:true,structured_runtime:f.runtime,source_collection:f.runtime&&f.sourceRead,write_port_present:f.runtime&&f.writePort,write_eligible:f.runtime&&f.writePort&&f.stage&&f.active&&pending==="none",write_authorized:false,continuation_authority:false,recovery_required:pending!=="none"},pending,subjects:p.subjects??[],limit,max_bytes:budget,sections:[] as {query:string;result:unknown;limitations:string[]}[],omitted:[] as {query:string;reason:string}[],limitations:["Host label and facilities are not independent authentication evidence.","Context is recorded evidence, not a live source or execution authorization.","Use the existing explicitly authorized write and recovery methods; this interface is read-only.","Source pin is recorded provenance; verify the runtime distribution independently."]};
+ const base={format:1,classification:"private",host:p.host,host_qualification:"unqualified",profile:p.profile,revision,generated_at:p.at,installation:{id:m.installation.id,repository:m.installation.repository,ref:m.installation.ref,source_commit:m.installation.source_commit,installed_product_version:m.installation.product_version,lifecycle:m.installation.lifecycle,schema_version:history.schema_version},product:adoptionDiscovery(),mode,capabilities:{canonical_read:true,structured_runtime:f.runtime,source_collection:f.runtime&&f.sourceRead,write_port_present:f.runtime&&f.writePort,write_eligible:f.runtime&&f.writePort&&f.stage&&f.active&&pending==="none",write_authorized:false,continuation_authority:false,recovery_required:pending!=="none"},pending,continuation:p.profile==="continuation"?{next_action:null as string|null,basis:"handoff_only",authority:false}:null,subjects:p.subjects??[],limit,max_bytes:budget,sections:[] as {query:string;result:unknown;limitations:string[]}[],omitted:[] as {query:string;reason:string}[],limitations:["Host label and facilities are not independent authentication evidence.","Context is recorded evidence, not a live source or execution authorization.","Use the existing explicitly authorized write and recovery methods; this interface is read-only.","Source pin is recorded provenance; verify the runtime distribution independently."]};
  const requested:Query["kind"][]=p.profile==="orientation"?[]:p.profile==="portfolio"?["overview","briefing"]:p.profile==="project"?(p.subjects![0].startsWith("github.com:")?["overview","development","work"]:["project","development","work"]):p.profile==="assignment"?["work","decisions","memory_search"]:p.profile==="continuation"?["handoff","continuity","resume"]:["focus"];
  // Connector-only interpretation cannot claim execution of the structured query engine.
  if(!f.runtime){base.omitted=requested.map(query=>({query,reason:"runtime_unavailable"}));}
  else for(const kind of requested){
   let packet;try{packet=q(kind);}catch(e){if(e instanceof Error&&e.message==="context packet exceeds budget; narrow query"){base.omitted.push({query:kind,reason:"query_budget"});continue;}throw e;}
   const section={query:kind,result:packet.result,limitations:packet.limitations};
+  if(p.profile==="continuation"&&kind==="continuity"){const a=section.result.advanced_memory;if(a){a.next_action=null;a.continuation_authority=false;}section.limitations=[...section.limitations,"For this context profile only the handoff section can supply a recorded next-action suggestion; checkpoint-only fallback is suppressed."]; }
   base.sections.push(section);
+  if(kind==="handoff"&&base.continuation&&typeof packet.result.next_action==="string")base.continuation.next_action=packet.result.next_action;
   // Reserve bounded space for the remaining omission descriptions.
-  if(Buffer.byteLength(JSON.stringify(base))+requested.length*160>budget){base.sections.pop();base.omitted.push({query:kind,reason:"context_budget"});}
+  if(Buffer.byteLength(JSON.stringify(base))+requested.length*160>budget){base.sections.pop();if(kind==="handoff"&&base.continuation)base.continuation.next_action=null;base.omitted.push({query:kind,reason:"context_budget"});}
  }
  check(Buffer.byteLength(JSON.stringify(base))<=budget,"adoption context exceeds budget");
  return base;
