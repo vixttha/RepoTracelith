@@ -48,7 +48,7 @@ function collectEvents(h:History,v:View,repoIds:Set<string>,subjectIds:Set<strin
   p.event.after.push(...locs);p.event.receipts=unique([...p.event.receipts,...receipts]);
  };
  for(const [group,times] of [...indexed].sort(([a],[b])=>cmp(a,b))){
-  let prior:Frame|undefined;
+  let prior:Frame|undefined,disputedBaseline=false;
   for(const [clock,scans] of [...times].sort(([a],[b])=>cmp(a,b))){
    const ordered=[...scans].sort((a,b)=>cmp(a.batch.id,b.batch.id)),complete=ordered.filter(s=>s.coverage.status==="complete"),receipts=ordered.map(s=>s.batch.id);
    const sample=ordered[0].coverage;
@@ -60,7 +60,7 @@ function collectEvents(h:History,v:View,repoIds:Set<string>,subjectIds:Set<strin
    if(conflict||!complete.length||ordered.some(s=>s.coverage.status!=="complete")){
     if(clock>since)gaps.push({subject:sample.repository,resource:sample.kind,observed_at:clock,status:conflict?"conflict":"incomplete",receipts});
     // Do not bridge disputed clocks as if an unambiguous transition occurred.
-    if(conflict)prior=undefined;
+    if(conflict){prior=undefined;disputedBaseline=true;}
     for(const s of ordered)for(const e of s.records){const p=provider.get(evidenceKey(e));if(p){const f=providerFact(e);if(conflict||!f||f.kind!==p.event.kind||f.at!==p.event.at)corroborate(p,e,[loc(s.batch,e)],[s.batch.id],conflict);}}
     continue;
    }
@@ -68,7 +68,7 @@ function collectEvents(h:History,v:View,repoIds:Set<string>,subjectIds:Set<strin
    for(const s of complete)for(const e of s.records){const old=current.records.get(e.key);if(old)old.locs.push(loc(s.batch,e));else current.records.set(e.key,{record:e,locs:[loc(s.batch,e)]});}
    for(const [k,state] of current.records){
     const e=state.record,before=prior?.records.get(k);
-    const kind=before?classify(before.record,e):prior?"newly_observed":"first_observation";
+    const kind=before?classify(before.record,e):prior?"newly_observed":disputedBaseline?"baseline_reestablished":"first_observation";
     if(kind&&clock>since)emit({subject:e.repository,kind,key:k,at:clock,clock:"observation",observed_at:clock,event_at:e.event_at,before:before?.locs??[],after:state.locs,receipts:unique([...(prior?.receipts??[]),...receipts]),record_ids:[],detail:{resource:e.kind,previous_complete_at:prior?.clock??null,before:before?.record.data??null,after:e.data,interpretation:"observed state, not exact change time"}});
     const pk=evidenceKey(e),existing=provider.get(pk);
     const fact=providerFact(e);
@@ -77,7 +77,7 @@ function collectEvents(h:History,v:View,repoIds:Set<string>,subjectIds:Set<strin
     else if(fact&&clock>since)gaps.push({subject:e.repository,resource:e.kind,observed_at:clock,status:"invalid_provider_event_clock",receipts,key:k,evidence:state.locs});
    }
    if(prior&&clock>since)for(const [k,state] of prior.records)if(!current.records.has(k))emit({subject:state.record.repository,kind:"not_observed_in_complete_scan",key:k,at:clock,clock:"observation",observed_at:clock,event_at:null,before:state.locs,after:[],receipts:unique([...prior.receipts,...receipts]),record_ids:[],detail:{resource:state.record.kind,previous_complete_at:prior.clock,interpretation:"absence in complete scan, not confirmed deletion"}});
-   prior=current;
+   prior=current;disputedBaseline=false;
   }
  }
  for(const {event,disputed} of provider.values())if(event.at>since&&event.at<=at){
@@ -102,7 +102,7 @@ function decisions(v:View,ids:Set<string>,limit:number){
  const record=(d:any)=>({id:d.id,subject:d.subject,field:d.field,value:d.value,actor:d.actor,status:d.status,at:d.at,rationale:d.rationale,supersedes:d.supersedes});
  return {current:bounded([...groups].sort(([a],[b])=>cmp(a,b)).map(([k,rows])=>({key:k,conflict:new Set(rows.map(d=>digest(d.value))).size>1,records:bounded(ordered(rows).map(record),limit)})),limit),superseded:bounded(ordered(accepted.filter(d=>replaced.has(d.id))).map(record),limit),proposals:bounded(ordered(proposed).map(d=>({...record(d),superseded:replacedProposals.has(d.id)})),limit),fields:["lifecycle","priority","membership"],limitation:"General architectural approvals and conversation decisions are not represented."};
 }
-const meaningful=(e:Event)=>!["first_observation","not_observed_in_complete_scan","newly_observed","proposed_decision"].includes(e.kind)&&!e.kind.endsWith("_proposed")&&!e.kind.endsWith("_unknown");
+const meaningful=(e:Event)=>!["first_observation","baseline_reestablished","not_observed_in_complete_scan","newly_observed","proposed_decision"].includes(e.kind)&&!e.kind.endsWith("_proposed")&&!e.kind.endsWith("_unknown");
 function counts(events:Event[]){
  const by_kind:Record<string,number>={};for(const e of events)by_kind[e.kind]=(by_kind[e.kind]??0)+1;
  return {repositories_with_recorded_changes:new Set(events.filter(e=>e.subject.startsWith("github.com:")&&meaningful(e)).map(e=>e.subject)).size,reported_merges:by_kind.reported_merge??0,reported_releases:by_kind.reported_release??0,reported_prereleases:by_kind.reported_prerelease??0,observed_issue_closures:by_kind.issue_closed_observed??0,accepted_decisions:by_kind.accepted_decision??0,recorded_delivered_milestones:events.filter(e=>e.clock==="record"&&e.kind.endsWith("_delivered")).length,recorded_released_milestones:by_kind.recorded_release_released??0,by_kind};
@@ -122,7 +122,7 @@ export function deepResult(h:History,v:View,q:{kind:string;at:string;since?:stri
    const latest=checkpoints.filter(d=>d.at===clock).sort((a,b)=>cmp(a.id,b.id));
    const conflict=new Set(checkpoints.map(d=>digest([d.status,d.version??null,d.commit??null,d.ref??null,d.source??null]))).size>1;
    const work=p.work?[...p.work.issues.map(e=>({...e,resource:"issue"})),...p.work.pulls.map(e=>({...e,resource:"pull"}))].filter(e=>e.data.state==="open"&&!p.coverage.some(c=>c.kind===e.resource&&c.conflict)):[];
-   return {id:p.id,label:p.label,kind:p.kind,owner_priority:p.owner,checkpoint:conflict?null:latest[0]??null,checkpoint_state:conflict?"conflict":latest.length?"recorded":"unknown",checkpoint_candidates:bounded(checkpoints.sort((a,b)=>cmp(b.at,a.at)||cmp(a.id,b.id)),limit),milestones:bounded(ds.filter(d=>["delivered","released"].includes(d.status)).sort((a,b)=>cmp(b.at,a.at)||cmp(a.id,b.id)),limit),unfinished:bounded(work,limit),proposed_development:bounded(current.filter(d=>d.status==="proposed").sort((a,b)=>cmp(b.at,a.at)||cmp(a.id,b.id)),limit),coverage:bounded(p.coverage,limit),confirmed_blockers:[],blocker_limit:"No structured blocker declaration; open items do not establish blockers.",exact_next_coding_task:null};
+   return {id:p.id,label:p.label,kind:p.kind,owner_priority:p.owner,checkpoint:conflict?null:latest[0]??null,checkpoint_state:conflict?"conflict":latest.length?"recorded":"unknown",checkpoint_candidates:bounded(checkpoints.sort((a,b)=>cmp(b.at,a.at)||cmp(a.id,b.id)),limit),milestones:bounded(ds.filter(d=>["delivered","released"].includes(d.status)).sort((a,b)=>cmp(b.at,a.at)||cmp(a.id,b.id)).map(d=>({...d,superseded:replaced.has(d.id),interpretation:"recorded milestone, not independent verification"})),limit),unfinished:bounded(work,limit),proposed_development:bounded(current.filter(d=>d.status==="proposed").sort((a,b)=>cmp(b.at,a.at)||cmp(a.id,b.id)),limit),coverage:bounded(p.coverage,limit),confirmed_blockers:[],blocker_limit:"No structured blocker declaration; open items do not establish blockers.",exact_next_coding_task:null};
   });
  };
  if(q.kind==="decisions")return decisionData();
@@ -135,6 +135,7 @@ export function deepResult(h:History,v:View,q:{kind:string;at:string;since?:stri
    else if(p.checkpoint&&["proposed","observed"].includes(p.checkpoint.status))extra.push({kind:"review_checkpoint",subject:p.id,reason:"Review last recorded checkpoint before continuing",evidence:[{id:p.checkpoint.id,kind:"development",at:p.checkpoint.at}],uncertainty:"Recorded checkpoint is not proof of unfinished implementation.",status:"suggestion",priority:3});
    if(p.kind==="project"&&p.owner_priority?.conflict)extra.push({kind:"reconcile_owner_priority",subject:p.id,reason:"Conflicting project priority records",evidence:p.owner_priority.records.map(d=>({id:d.id,kind:"owner_decision",at:d.at})),uncertainty:"No project priority selected.",status:"suggestion",priority:1});
   }
+  for(const p of [...v.profiles.filter(p=>repoIds.has(p.repository)),...v.projects.filter(p=>subjectIds.has(p.id))])for(const g of p.owner.filter(g=>g.conflict&&!g.key.endsWith(":priority")))extra.push({kind:"reconcile_owner_decision",subject:p.repository??p.id,field:g.key.split(":").at(-1),reason:"Conflicting accepted owner decisions",evidence:g.records.map(d=>({id:d.id,kind:"owner_decision",at:d.at})),uncertainty:"No applicable value selected.",status:"suggestion",priority:1});
   const rank=(p:any)=>{const g=p?.owner_priority,values=g?.records?.map(r=>r.value)??[];return !g?.conflict&&values.length&&values.every(x=>x===values[0])?({high:0,medium:1,low:2}[values[0]]??3):3;};
   const suggestions=[...advice,...extra].map(a=>({...a,owner_priority:byId.get(a.subject)?.owner_priority??null})).sort((a,b)=>a.priority===1||b.priority===1?a.priority-b.priority||cmp(digest(a),digest(b)):rank(byId.get(a.subject))-rank(byId.get(b.subject))||a.priority-b.priority||cmp(digest(a),digest(b)));
   return {suggestions:bounded(suggestions,limit),owner_priorities:bounded(rows.map(p=>({id:p.id,priority:p.owner_priority})),limit),pending,ranking:null,ordering:"Reconcile owner/checkpoint conflicts first; then explicit subject priority and action category. Project priority is not inherited by repositories."};
