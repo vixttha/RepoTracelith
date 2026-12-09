@@ -84,7 +84,7 @@ jobs:
           node tests/experience-browser.mjs
           node tests/experience-fixture.mjs
       - name: Authenticated native GitHub public-product smoke
-        if: github.event_name == 'push'
+        if: github.event_name == 'push' && github.event.repository.private == false
         env:
           RT_NATIVE_TOKEN: ${{ github.token }}
         run: node tests/native-github-live.mjs

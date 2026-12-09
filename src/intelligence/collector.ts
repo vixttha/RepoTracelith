@@ -103,7 +103,7 @@ export function nativeSourceTransport(token:string,scope:string[],fetcher:typeof
       if(!exact(state?["per_page","page","state"]:["per_page","page"])||p.get("per_page")!=="100"||!/^(?:[1-9]|1[0-9]|20)$/.test(p.get("page")??"")||(state&&p.get("state")!=="all"))throw Error("native query denied");
     }else if(/^git\/trees\/[a-f0-9]{40}$/.test(route)){
       if(!exact(["recursive"])||p.get("recursive")!=="1")throw Error("native query denied");
-    }else if(p.size!==0||!(route===""||/^git\/(?:commits|blobs)\/[a-f0-9]{40}$/.test(route)||/^commits\/[A-Za-z0-9._%/-]+$/.test(route)))throw Error("native endpoint denied");
+    }else if(p.size!==0||!(route===""||/^git\/(?:commits|blobs)\/[a-f0-9]{40}$/.test(route)||/^commits\/(?:[A-Za-z0-9._-]|%2F)+$/i.test(route)))throw Error("native endpoint denied");
     // The existing transport also rejects redirects, unsafe paths and excess response bytes.
     return send(url);
   };
