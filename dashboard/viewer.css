@@ -19,3 +19,5 @@ svg g[role=button]{cursor:pointer}svg g[role=button]:focus rect{stroke-width:4}
 #dbExtras button{margin:4px}
 #richDetail details{border-bottom:1px solid var(--line);padding:7px 0}
 #richDetail summary{cursor:pointer}
+
+#v3Controls>* ,#dbExtras{min-width:0;max-width:100%;overflow-wrap:anywhere}#dbExtras .dbScroll{min-width:0}#richDetail button{max-width:100%}
