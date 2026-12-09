@@ -1,0 +1,34 @@
+[
+  {
+    "id": 101,
+    "full_name": "demo/one",
+    "archived": false,
+    "visibility": "private",
+    "description": null,
+    "default_branch": "main"
+  },
+  {
+    "id": 102,
+    "full_name": "demo/two",
+    "archived": true,
+    "visibility": "public",
+    "description": "synthetic",
+    "default_branch": "dev"
+  },
+  {
+    "id": 103,
+    "full_name": "bad name",
+    "archived": false,
+    "visibility": "public",
+    "description": null,
+    "default_branch": "main"
+  },
+  {
+    "id": 9007199254740992,
+    "full_name": "demo/unsafe",
+    "archived": false,
+    "visibility": "public",
+    "description": null,
+    "default_branch": "main"
+  }
+]

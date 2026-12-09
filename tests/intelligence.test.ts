@@ -1,0 +1,15 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { collectIntelligence,intelligenceTransport } from "../src/intelligence/collector.ts";
+import { mock,request,repo,repo2,head } from "./intelligence-fixture.mjs";
+const scan=async(options={},extra={})=>collectIntelligence(request(extra),mock(options).transport);
+test("INTEL-001 scope identity",async()=>{const f=mock();const b=await collectIntelligence(request(),f.transport);assert.ok(b.records.every(e=>e.repository===repo));assert.ok(f.calls.every(x=>x.startsWith("https://api.github.com/repositories/101")));await assert.rejects(collectIntelligence(request({scope:[repo,repo]}),f.transport));});
+test("INTEL-002 pagination dedup",async()=>{const b=await scan({paginate:true});assert.equal(b.records.filter(e=>e.kind==="branch").length,1);assert.equal(b.coverage.find(e=>e.kind==="branch").status,"complete");});
+test("INTEL-003 branch head",async()=>{const b=await scan(),c=await scan({head:"d".repeat(40)});assert.equal(b.records.find(e=>e.kind==="branch").key,c.records.find(e=>e.kind==="branch").key);assert.notEqual(b.id,c.id);});
+test("INTEL-004 version evidence",async()=>{const b=await scan();assert.equal(b.records.find(e=>e.kind==="tag").key,"refs/tags/v0.0.0.10");assert.ok(b.records.some(e=>e.kind==="release"&&e.data.draft));assert.ok(b.records.some(e=>e.kind==="release"&&e.data.prerelease));});
+test("INTEL-005 issue and pull",async()=>{const b=await scan();assert.equal(b.records.filter(e=>e.kind==="issue").length,1);assert.equal(b.records.find(e=>e.kind==="pull").data.merge_evidence,"unknown");});
+test("INTEL-006 tree coverage",async()=>{const b=await scan({truncated:true});assert.equal(b.coverage.find(e=>e.kind==="tree").status,"partial");assert.ok(b.records.filter(e=>e.kind==="tree").every(e=>e.data.commit===head));});
+test("INTEL-007 indicator provenance",async()=>{const b=await scan();const e=b.records.find(e=>e.kind==="indicator");assert.deepEqual(e.data.dependencies,["alpha"]);assert.equal(e.data.classification,"declared_or_inferred");});
+test("INTEL-008 rate limit",async()=>{const b=await scan({rate:true});assert.equal(b.coverage.find(e=>e.kind==="branch").error,"rate_limit");assert.equal(b.coverage.find(e=>e.kind==="branch").retry_after_seconds,120);assert.equal(b.requests,2);});
+test("INTEL-009 unsafe links and transport",async()=>{const f=mock({unsafe:true});const b=await collectIntelligence(request(),f.transport);assert.equal(b.coverage.find(e=>e.kind==="branch").status,"partial");assert.ok(f.calls.every(x=>!x.includes("evil")));let calls=0;const t=intelligenceTransport("synthetic-token",async(u,o)=>{calls++;assert.equal(o.method,"GET");assert.equal(o.redirect,"error");return new Response("{}");});await assert.rejects(t("https://evil.invalid/"));await t("https://api.github.com/repositories/101");assert.equal(calls,1);});
+test("INTEL-010 deterministic budget",async()=>{const b=await scan(),c=await scan();assert.deepEqual(b,c);b.records.pop();assert.notDeepEqual(b,c);const d=await scan({}, {maxRequests:2});assert.equal(d.requests,2);assert.ok(d.coverage.some(x=>x.error==="budget"));});

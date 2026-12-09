@@ -1,0 +1,45 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { createFixture,target,id,r,r2,t2,t3 } from "./integration-git-fixture.mjs";
+import { openPortfolio } from "../src/integration/core.ts";
+import { historyView } from "../src/memory/history.ts";
+const approval="synthetic";
+const run=(name,fn)=>test(name,async()=>{const f=createFixture();try{await fn(f,await openPortfolio(f.host,target));}finally{f.cleanup();}});
+run("HARD-002 metadata lifecycle, grouping and membership",async(f,a)=>{
+  const change=async input=>{const prev=f.head();const x=await a.metadata(prev,approval,input);assert.equal(x.status,"committed");const c=await f.host.writes.inspectCommit(target,f.head());assert.deepEqual(c.parents,[prev]);assert.deepEqual(c.changed_paths,["state/memory.json"]);return c.memory;};
+  await change({kind:"create_project",id:id(50),title:"Synthetic grouping"});
+  await change({kind:"propose_membership",id:id(51),repository:r,project:id(50),evidence:[id(10)],rationale:"Synthetic owner-authorized proposal",at:t2});
+  const before=f.readMemory(f.head());
+  const pending=historyView(before,f.head(),t3,86400000,"private");
+  assert.deepEqual(pending.projects.find(x=>x.id===id(50)).confirmed_members,[]);
+  const accepted=await change({kind:"accept_membership",proposalId:id(51),decisionId:id(52),relationshipId:id(53),approvalReference:approval,at:t2,supersedes:[]});
+  assert.deepEqual(historyView(accepted,f.head(),t3,86400000,"private").projects.find(x=>x.id===id(50)).confirmed_members,[r]);
+  await change({kind:"lifecycle",id:id(54),subject:{kind:"repository",id:r},value:"active",at:t2,approvalReference:approval,supersedes:[]});
+  const latest=await change({kind:"lifecycle",id:id(55),subject:{kind:"repository",id:r},value:"retired",at:t3,approvalReference:approval,supersedes:[id(54)]});
+  assert.equal(latest.legacy.decisions.filter(d=>d.field==="lifecycle").length,2);
+  assert.ok(latest.legacy.relationships.some(x=>x.id===id(51)));
+  assert.ok(latest.legacy.relationships.some(x=>x.id===id(53)));
+  assert.deepEqual(latest.legacy.scope,before.legacy.scope);
+  assert.equal(latest.origin.v1_json,before.origin.v1_json);
+});
+run("HARD-003 registration scope and stable identity",async(f,a)=>{
+  const root=f.head();
+  await assert.rejects(a.metadata(root,approval,{kind:"register_repository",repository:"github.com:500"}));
+  assert.equal(f.head(),root);
+  const x=await a.metadata(root,approval,{kind:"register_repository",repository:r2});
+  assert.equal(x.status,"committed");const h=f.readMemory(f.head());
+  assert.ok(h.legacy.repositories.some(x=>x.id===r2));
+  assert.equal(h.legacy.scope.repositories.length,2);
+  await assert.rejects(a.metadata(f.head(),approval,{kind:"register_repository",repository:r2}));
+  await assert.rejects(a.metadata(root,approval,{kind:"create_project",id:id(60),title:"Stale"}));
+});
+run("HARD-006 metadata authorization and lost-response recovery",async(f,a)=>{
+  const input={kind:"create_project",id:id(60),title:"Synthetic recovery"};
+  f.flags.authorize=false;await assert.rejects(a.metadata(f.root,approval,input));assert.equal(f.advanceCalls(),0);
+  f.flags.authorize=true;f.flags.advance="after";assert.equal((await a.metadata(f.root,approval,input)).status,"committed");
+  const before=f.head();f.flags.advance="before";
+  assert.equal((await a.metadata(before,approval,{kind:"create_project",id:id(61),title:"Synthetic unapplied"})).status,"not_applied");
+  const reopened=await openPortfolio(f.host,target);
+  assert.equal((await reopened.recover()).status,"not_applied");assert.equal(f.head(),before);
+  assert.equal((await reopened.discardUnapplied(approval)).status,"discarded_unapplied");
+});

@@ -1,0 +1,39 @@
+{
+  "version": "v0.0.0.5",
+  "predecessor": "a4880c7bcf3debfef81de905d472bbf491fb545e",
+  "status": "implementation_candidate",
+  "scope": "WP-05 grouping and graph data",
+  "release_asserted": false,
+  "features": {
+    "FEAT-000004": [
+      "GRAPH-001",
+      "GRAPH-002",
+      "GRAPH-003",
+      "GRAPH-004",
+      "GRAPH-005",
+      "GRAPH-006",
+      "GRAPH-007"
+    ],
+    "FEAT-000005": [
+      "GRAPH-008",
+      "GRAPH-009",
+      "GRAPH-010",
+      "GRAPH-011",
+      "GRAPH-012",
+      "GRAPH-013",
+      "GRAPH-014",
+      "GRAPH-015"
+    ]
+  },
+  "limits": [
+    "No browser rendering",
+    "No live authorization or persistence",
+    "Full acceptance remains unexecuted"
+  ],
+  "tools": {
+    "Provenistem": "75723743b70dc6181aac2f1a7dd2f5c4339965f5",
+    "Lydite-Test-Vault": "49d7bd91908d14972d9ffe2c3c2accb247f5012b",
+    "Code-Stack": "a765aaa914e0d68287585831459a5c1a8fb2a0d7",
+    "Veraphify": "cca0ecc4974e3b7e65586e896a3e852d44388bbd"
+  }
+}

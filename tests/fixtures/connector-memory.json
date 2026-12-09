@@ -1,0 +1,75 @@
+{
+  "installation": {
+    "id": "00000000-0000-4000-8000-000000000001",
+    "repository": "github.com:999",
+    "ref": "refs/heads/RepoTracelith",
+    "source_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "product_version": "v0.0.0.17",
+    "schema_version": 1,
+    "visibility": "private",
+    "lifecycle": "initialized"
+  },
+  "scope": {
+    "repositories": [
+      "github.com:101"
+    ],
+    "authority_reference": "fictional connector evaluation only"
+  },
+  "repositories": [
+    {
+      "id": "github.com:101"
+    }
+  ],
+  "projects": [],
+  "relationships": [],
+  "observations": [
+    {
+      "id": "00000000-0000-4000-8000-000000000010",
+      "subject": {
+        "kind": "repository",
+        "id": "github.com:101"
+      },
+      "field": "name",
+      "value": "fictional/alpha",
+      "source": {
+        "repository": "github.com:101",
+        "kind": "repository",
+        "reference": "fictional-record"
+      },
+      "observed_at": "2026-01-01T00:00:00.000Z",
+      "scan": "00000000-0000-4000-8000-000000000009",
+      "completeness": "complete",
+      "supersedes": []
+    }
+  ],
+  "decisions": [
+    {
+      "id": "00000000-0000-4000-8000-000000000030",
+      "subject": {
+        "kind": "repository",
+        "id": "github.com:101"
+      },
+      "field": "priority",
+      "value": "high",
+      "actor": "owner",
+      "status": "accepted",
+      "at": "2026-01-01T00:00:00.000Z",
+      "approval_reference": "fictional",
+      "rationale": "fictional",
+      "supersedes": []
+    }
+  ],
+  "development": [],
+  "operations": [
+    {
+      "id": "00000000-0000-4000-8000-000000000009",
+      "scope": [
+        "github.com:101"
+      ],
+      "base_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "at": "2026-01-01T00:00:00.000Z",
+      "outcome": "complete",
+      "errors": []
+    }
+  ]
+}

@@ -1,0 +1,116 @@
+name: v0.0.0.3 canonical memory verification
+on:
+  push:
+    branches: ['checkpoint/v0.0.0.3']
+permissions:
+  contents: read
+jobs:
+  planning:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          path: checkpoint
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 75723743b70dc6181aac2f1a7dd2f5c4339965f5
+          persist-credentials: false
+          path: provenistem
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 1398ac699e61a47e18239aa517927f6a408f05c0
+          persist-credentials: false
+          path: lydite
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 6e419788a975cc2ebcc4836c2957228d146ca246
+          persist-credentials: false
+          path: stack
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405
+        with:
+          python-version: '3.12'
+      - name: Validate Provenistem and Lydite architecture contracts
+        run: |
+          (cd provenistem && python tools/library.py check)
+          python lydite/test-vault/validate_catalog.py
+          REPO_CHECKPOINT="$PWD/checkpoint" REPO_PROVENISTEM="$PWD/provenistem" python lydite/test-vault/planning/test_checkpoint.py
+          REPO_CHECKPOINT="$PWD/checkpoint" REPO_PROVENISTEM="$PWD/provenistem" python lydite/test-vault/architecture/test_contract.py
+      - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Execute canonical memory unit tests
+        working-directory: checkpoint
+        run: node --test tests/memory.test.ts
+      - name: Execute native Code Stack review
+        run: |
+          python stack/tools/stack.py --repo "$PWD/checkpoint" --ref HEAD --context "$PWD/stack/planning/v0.0.0.1/goals.json" --template-commit b367030d6a693190f34826c1ab394ec8606a4931 --out "$PWD/stack-report"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: native-code-stack-report
+          path: stack-report
+          if-no-files-found: error
+  planning-archive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          path: checkpoint
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 55cf3e9336d2d653c43f441ffdb5877cdb5c64cb
+          persist-credentials: false
+          path: veraphify
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: vixttha/Blender-Agent-Refinement-Toolkit
+          ref: 6af3c2025be3f51e02dca4e4502088c526aae6d1
+          persist-credentials: false
+          path: producer
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Build and verify memory implementation archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          export GRAPHIFY_QUERY_LOG_DISABLE=1 PYTHONHASHSEED=0
+          kit="$PWD/producer/versions/v0.0.8"
+          python -m venv "$RUNNER_TEMP/graphenv"
+          source "$RUNNER_TEMP/graphenv/bin/activate"
+          python -m pip install --require-hashes --no-deps --only-binary=:all: -r "$kit/requirements.txt"
+          python -m pip check
+          mkdir -p "$PWD/memory-evidence"
+          out="$PWD/memory-evidence"
+          cli="$PWD/veraphify/veraphifiy.mjs"
+          cd checkpoint
+          source_sha="$(git rev-parse HEAD)"
+          python - "$source_sha" "$out/manifest.json" <<'PY'
+          import json, sys
+          from pathlib import Path
+          source, target = sys.argv[1:]
+          def link(path, anchor):
+              return {"path":path,"anchor":anchor}
+          doc = "memory/README.md"
+          workflow = ".github/workflows/memory.yml"
+          manifest = {"repository":"vixttha/RepoTracelith","source_commit":source,"title":"Canonical memory implementation only","source_files":[doc,"memory/coverage.json","src/memory/core.ts","src/memory/schema.json","tests/memory.test.ts",workflow],"features":[{"id":"canonical-memory","label":"Canonical memory validation and projection","documented_in":[link(doc,"## Runtime validation")],"changed_in":[link(doc,"## History and projection")],"tested_by":[link("tests/memory.test.ts","test(\"MEM-001 empty valid\",()=>{const m=empty();validate(m);assert.deepEqual(view(m).repositories,[]);});")],"implemented_in":[link("src/memory/core.ts","export function validate(input: unknown): asserts input is Memory {"),link("src/memory/core.ts","export function project(input:unknown, sourceRevision:string, asOf:string, maxAgeMs:number, destination:\"private\"):Obj {")]}]}
+          Path(target).write_text(json.dumps(manifest),encoding="utf-8")
+          PY
+          python "$kit/evidence_map.py" "$out/manifest.json" "$out/graph"
+          node "$cli" import --archive "$out/archive" --project vixttha/RepoTracelith --version v0.0.0.3 --source "$source_sha" --checkout "$PWD" --evidence "$out/graph" > "$out/pins.json"
+          digest="$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["archive_sha256"])' "$out/pins.json")"
+          node "$cli" verify --archive "$out/archive" --project vixttha/RepoTracelith --version v0.0.0.3 --source "$source_sha" --archive-sha256 "$digest"
+          node "$cli" lookup --archive "$out/archive" --project vixttha/RepoTracelith --version v0.0.0.3 --source "$source_sha" --archive-sha256 "$digest" --feature feature:canonical-memory > "$out/lookup.json"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: veraphify-memory-archive
+          path: memory-evidence
+          if-no-files-found: error

@@ -1,0 +1,128 @@
+name: v0.0.0.14 synchronization verification
+on:
+  push:
+    branches: ['checkpoint/v0.0.0.14']
+permissions:
+  contents: read
+jobs:
+  planning:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          path: checkpoint
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 75723743b70dc6181aac2f1a7dd2f5c4339965f5
+          persist-credentials: false
+          path: provenistem
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 21f045689af70c8e62deb0967ec173cad24009b2
+          persist-credentials: false
+          path: lydite
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 281c8e00b910cf347d4498cf6be23f471d7b873a
+          persist-credentials: false
+          path: stack
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405
+        with:
+          python-version: '3.12'
+      - name: Validate Provenistem and Lydite architecture contracts
+        run: |
+          (cd provenistem && python tools/library.py check)
+          python lydite/test-vault/validate_catalog.py
+          REPO_CHECKPOINT="$PWD/checkpoint" REPO_PROVENISTEM="$PWD/provenistem" python lydite/test-vault/planning/test_checkpoint.py
+          REPO_CHECKPOINT="$PWD/checkpoint" REPO_PROVENISTEM="$PWD/provenistem" python lydite/test-vault/architecture/test_contract.py
+      - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Execute canonical memory unit tests
+        working-directory: checkpoint
+        run: |
+          node --test tests/memory.test.ts tests/discovery.test.ts tests/mapping.test.ts tests/agent.test.ts tests/dashboard.test.ts tests/integration.test.ts tests/installation.test.ts tests/intelligence.test.ts tests/history.test.ts tests/advice.test.ts tests/experience.test.ts tests/synchronization.test.ts
+          python tests/adapter_parity.py
+          node tests/dashboard-browser.mjs
+          node tests/experience-browser.mjs
+          node tests/experience-fixture.mjs
+          node tools/build-dashboard.mjs
+          node tools/package-installation.mjs "$RUNNER_TEMP/repotracelith-package" "$(git rev-parse HEAD)"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: offline-dashboard
+          path: checkpoint/dist/
+          if-no-files-found: error
+      - name: Execute native Code Stack review
+        run: |
+          python stack/tools/stack.py --repo "$PWD/checkpoint" --ref HEAD --context "$PWD/stack/planning/v0.0.0.1/goals.json" --template-commit b367030d6a693190f34826c1ab394ec8606a4931 --out "$PWD/stack-report"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: native-code-stack-report
+          path: stack-report
+          if-no-files-found: error
+  planning-archive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          path: checkpoint
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 9d9b8798769828e9aec11272bf2f039fa3092933
+          persist-credentials: false
+          path: veraphify
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: vixttha/Blender-Agent-Refinement-Toolkit
+          ref: 6af3c2025be3f51e02dca4e4502088c526aae6d1
+          persist-credentials: false
+          path: producer
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Build and verify synchronization archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          export GRAPHIFY_QUERY_LOG_DISABLE=1 PYTHONHASHSEED=0
+          kit="$PWD/producer/versions/v0.0.8"
+          python -m venv "$RUNNER_TEMP/graphenv"
+          source "$RUNNER_TEMP/graphenv/bin/activate"
+          python -m pip install --require-hashes --no-deps --only-binary=:all: -r "$kit/requirements.txt"
+          python -m pip check
+          mkdir -p "$PWD/synchronization-evidence"
+          out="$PWD/synchronization-evidence"
+          cli="$PWD/veraphify/veraphifiy.mjs"
+          cd checkpoint
+          source_sha="$(git rev-parse HEAD)"
+          python - "$source_sha" "$out/manifest.json" <<'PY'
+          import json, sys
+          from pathlib import Path
+          source, target = sys.argv[1:]
+          def link(path, anchor):
+              return {"path":path,"anchor":anchor}
+          doc = "memory/README.md"
+          workflow = ".github/workflows/memory.yml"
+          manifest = {"repository":"vixttha/RepoTracelith","source_commit":source,"title":"Portfolio synchronization","source_files":["src/synchronization/core.ts","src/integration/core.ts","src/intelligence/collector.ts","src/installation/github.ts","tests/integration-git-fixture.mjs","tests/synchronization.test.ts","tests/experience-browser.mjs","synchronization/README.md",".github/workflows/synchronization.yml"],"features":[{"id":"portfolio-synchronization","label":"Scoped v2 synchronization and recovery","documented_in":[{"path":"synchronization/README.md","anchor":"## Plan and collect"}],"changed_in":[{"path":"synchronization/README.md","anchor":"## Persistence and recovery"}],"tested_by":[{"path":"tests/synchronization.test.ts","anchor":"test(\"SYNCV2-001 deterministic planning\",async()=>{const h=base(),p=planRefresh(h,q(),[repo]);assert.deepEqual(p,planRefresh(h,q(),[repo]));assert.equal(p.selected[0].resources.length,8);const s=await stage(h);assert.equal(planRefresh(s.next,q({at:later}),[repo]).selected.length,0);});"}],"implemented_in":[{"path":"src/synchronization/core.ts","anchor":"export async function stageSynchronization(h:History,revision:string,request:RefreshRequest,allowed:string[],transport:Transport){"},{"path":"src/integration/core.ts","anchor":"export async function openPortfolio(host:IntegrationHost,target:Target){"}]}]}
+          Path(target).write_text(json.dumps(manifest),encoding="utf-8")
+          PY
+          python "$kit/evidence_map.py" "$out/manifest.json" "$out/graph"
+          node "$cli" import --archive "$out/archive" --project vixttha/RepoTracelith --version v0.0.0.14 --source "$source_sha" --checkout "$PWD" --evidence "$out/graph" > "$out/pins.json"
+          digest="$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["archive_sha256"])' "$out/pins.json")"
+          node "$cli" verify --archive "$out/archive" --project vixttha/RepoTracelith --version v0.0.0.14 --source "$source_sha" --archive-sha256 "$digest"
+          node "$cli" lookup --archive "$out/archive" --project vixttha/RepoTracelith --version v0.0.0.14 --source "$source_sha" --archive-sha256 "$digest" --feature feature:portfolio-synchronization > "$out/lookup.json"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: veraphify-synchronization-archive
+          path: synchronization-evidence
+          if-no-files-found: error
