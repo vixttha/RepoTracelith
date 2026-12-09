@@ -1,7 +1,6 @@
 import {createHash} from "node:crypto";
 import {exportRichContext} from "./export.ts";
 import {validateV3} from "./v3-model.js";
-import {historyView} from "../memory/history.ts";
 import type {History} from "../memory/history.ts";
 import {createIntelligenceContext} from "../agent/intelligence.ts";
 import {advancedView,advancedResult} from "../memory/advanced.ts";
@@ -16,7 +15,7 @@ export function exportDashboard(h:History,revision:string,at:string,age:number,d
  if(destination!=="private"||!time(since)||!time(at)||since>at)throw Error("invalid private dashboard window");
  const context=createIntelligenceContext(h,revision,at,age,pending),v=context.projection();
  if(v.profiles.length+v.projects.length>200)throw Error("Dashboard 2.0 supports up to 200 subjects per export; use format 2 for larger portfolios");
- const base=JSON.parse(JSON.parse(exportRichContext(h,revision,at,age,pending,context).json).projection);
+ const base=JSON.parse(JSON.parse(exportRichContext(context,at,age).json).projection);
  const members=v.projects.map(p=>({project:p.id,repositories:unique<string>(p.confirmed_members)}));
  const query=(kind:any,extra:any={})=>context.query({kind,at,maxAgeMs:age,limit:200,...extra}).result;
  const a=query("activity",{since}),ac=query("accomplishments",{since}),focus=query("focus");

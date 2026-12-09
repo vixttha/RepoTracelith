@@ -1,5 +1,4 @@
 import { createHash } from "node:crypto";
-import { historyView } from "../memory/history.ts";
 import type { History } from "../memory/history.ts";
 import { createIntelligenceContext } from "../agent/intelligence.ts";
 import { validateProjection,RICH_MAX } from "./rich-model.js";
@@ -9,13 +8,13 @@ const detail=(v:unknown)=>{const s=JSON.stringify(scrub(v),null,2);if(s.length>6
 const row=(id:string,title:string,summary:string,status:string,subjects:string[],v:unknown)=>({id,title,summary,status,subjects:[...new Set(subjects)],detail:detail(v)});
 export function exportRich(history:History,revision:string,at:string,age:number,destination:"private",pending:"none"|"not_applied"|"conflict"|"unknown"="none"){
   if(destination!=="private")throw Error("private destination required");
-  return exportRichContext(history,revision,at,age,pending,createIntelligenceContext(history,revision,at,age,pending));
+  return exportRichContext(createIntelligenceContext(history,revision,at,age,pending),at,age);
 }
 /** Pure private serialization helper; not an authorization entry point. */
-export function exportRichContext(history:History,revision:string,at:string,age:number,pending:"none"|"not_applied"|"conflict"|"unknown",context:ReturnType<typeof createIntelligenceContext>){
+export function exportRichContext(context:ReturnType<typeof createIntelligenceContext>,at:string,age:number){
   const v=context.projection();
   const packet=context.query({kind:"advice",at,maxAgeMs:age,limit:200});
-  const scope=history.legacy.scope.repositories as string[],profiles=v.profiles,projects=v.projects;
+  const revision=packet.revision,pending=packet.pending,profiles=v.profiles,projects=v.projects,scope=profiles.map(p=>p.repository);
   const views:Record<string,any[]>={overview:[],projects:[],repositories:[],development:[],timeline:[],relationships:[],advice:[],coverage:[]};
   const names=new Map(v.graph.nodes.map(n=>[n.id,n.label]));
   for(const p of profiles){

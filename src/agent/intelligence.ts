@@ -61,7 +61,7 @@ export function queryIntelligence(history:History,revision:string,query:Query,pe
 export function createIntelligenceContext(history:History,revision:string,at:string,age:number,pending:Pending="none"){
  const snapshot=structuredClone(history);let view:ReturnType<typeof historyView>|undefined;
  const get=()=>view??=historyView(snapshot,revision,at,age,"private");
- return {projection:()=>structuredClone(get()),query:(q:Query)=>{const request=structuredClone(q);check(request.at===at&&request.maxAgeMs===age,"query context clock mismatch");return evaluateQuery(snapshot,revision,request,pending,get);}};
+ return Object.freeze({projection:()=>structuredClone(get()),query:(q:Query)=>{const request=structuredClone(q);check(request.at===at&&request.maxAgeMs===age,"query context clock mismatch");return evaluateQuery(snapshot,revision,request,pending,get);}});
 }
 function evaluateQuery(history:History,revision:string,query:Query,pending:Pending,projection?:()=>ReturnType<typeof historyView>){
   const q=structuredClone(query),limit=q.limit??50;
