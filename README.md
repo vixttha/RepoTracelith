@@ -1,33 +1,99 @@
 # RepoTracelith
 
-**A personal GitHub portfolio intelligence and continuity system.**
+**Understand your GitHub portfolio. Preserve development history. Continue work with evidence.**
 
-RepoTracelith helps an owner understand multiple repositories and projects, preserve development evidence, and resume work without depending on prior chat memory. It is built around three cooperating components:
+RepoTracelith helps repository owners and coding agents organize projects, inspect recorded development activity, and recover context without depending on old conversations.
 
-- **Agent:** structured portfolio queries, evidence-bound advice and owner-authorized private metadata effects.
-- **Private memory:** a revision-pinned Git record with append-only history, repository identity, project relationships and synchronization receipts.
-- **Dashboard:** a standalone offline HTML viewer of an explicitly selected private snapshot.
+**v0.0.1 — First Complete Product** · [Official release](https://github.com/vixttha/RepoTracelith/releases/tag/v0.0.1) · [PolyForm Strict 1.0.0](LICENSE)
 
-The public source and development package contain reusable code and documentation only; adopter state belongs in a distinct private installation. A source repository is read-only. The product does not automatically schedule scans, mutate tracked repositories, infer completion from open work, or select owner priorities.
+[Try the dashboard](#try-the-offline-dashboard) · [Download](https://github.com/vixttha/RepoTracelith/releases/download/v0.0.1/repotracelith-v0.0.1.zip) · [Agent queries](intelligence/AGENT.md) · [Verification](#verification-and-evidence)
 
-## Status
+## What RepoTracelith does
 
-**v0.0.1 — First Complete Product.** Read `VERSION` for the authoritative product identity. A pre-adoption candidate build is not a published release; consult [GitHub Releases](https://github.com/vixttha/RepoTracelith/releases) for official publication. Named-host qualification and actual GitHub write adapters remain outstanding. The product is verified for pre-adoption evaluation, not live installation.
+- **Agent intelligence:** inspect recorded repositories, projects, versions, work items and owner decisions; compare evidence and resume work.
+- **Private memory:** preserve revision-pinned Git history, scoped observations and confirmed project relationships.
+- **Offline dashboard:** explore a derived snapshot through eight views, with no server or browser credentials.
 
-## Architecture and use
+Scoped GitHub sources supply read-only evidence to private memory. The agent queries that memory; the dashboard reads its exported snapshot. Writes require a trusted host integration. RepoTracelith does not automatically scan or modify source repositories, choose owner priorities, or treat an open issue as a confirmed blocker.
 
-Use the v2 memory interface for structured queries, rich snapshots and scoped synchronization. The older v1 interface is retained for compatibility and migration. A fresh v2 genesis is explicitly selected with `schemaVersion: 2`. Existing installations are not implicitly upgraded. Host-neutral write effects require trusted authorization, exclusive locking, durable journaling, exact-head compare-and-swap and verified readback. The optional GitHub REST adapter reads only. Credentials stay with the host.
+## Try the offline dashboard
 
-See [installation and recovery](installation/README.md), [agent queries](intelligence/AGENT.md), [synchronization](synchronization/README.md), [history](history/README.md), [dashboard experience](dashboard/EXPERIENCE.md) and [candidate operation](docs/PRODUCT.md). See [rights and distribution status](docs/RIGHTS.md).
+Start with fictional data; no GitHub account or token is required.
 
-## Offline viewer
+**Requirements:** Git, Node.js 24 and a browser. In a new disposable working directory, run:
 
-An engineering checkout uses Node.js 24 to build the standalone dashboard: `npm run build:dashboard`. The packaged product includes the resulting HTML in `dashboard/repotracelith.html`. Open it locally and select the separate fictional `synthetic-portfolio.json` demo supplied in the verification artifact, or an independently authorized private snapshot. No server, browser credential or network request is needed. Digest verification detects corruption, not source authenticity.
+```sh
+node --version
+git --version
+git clone --no-checkout https://github.com/vixttha/RepoTracelith.git repotracelith-demo
+cd repotracelith-demo
+git checkout --detach b2d38b302b0f7d832e40ee718fe1cb9bd0626375
+npm run build:dashboard
+node tests/experience-fixture.mjs
+```
 
-## Verification and limits
+Open `dist/repotracelith.html` in your browser. Choose `dist/synthetic-portfolio.json` and look for the fictional **Project Nova**. Explore the portfolio, relationships and coverage, then clear the snapshot.
 
-Development checks use Node's built-in test runner, disposable Git repositories, synthetic provider responses and ordinary Chromium smoke tests. No real portfolio adoption or named-host compatibility is claimed. The current REST Contents transport limits memory to 1 MiB; canonical history and rich export have 8 MiB caps. Actual supported capacity depends on evidence volume, not repository count. Do not discard historical evidence to bypass these limits.
+The displayed revision represents recorded evidence, not live GitHub state. Use a new disposable checkout to repeat the example.
 
-## Licensing
+[Detailed walkthrough and first intelligence query](docs/PRODUCT.md#try-a-first-query) · [Dashboard formats and limits](dashboard/EXPERIENCE.md)
 
-RepoTracelith is licensed under the [PolyForm Strict License 1.0.0](LICENSE). It permits the noncommercial and other qualifying uses specified in its terms, but grants no general permission to modify or redistribute the software. Commercial use or other rights outside those terms require a separate grant, subject to applicable law. See the rights record for license scope; official publication is established by the tagged GitHub release, not by this file.
+## Download and verify
+
+| Official v0.0.1 files | Purpose |
+| --- | --- |
+| [Product ZIP](https://github.com/vixttha/RepoTracelith/releases/download/v0.0.1/repotracelith-v0.0.1.zip) | Runtime, standalone viewer, documentation and license |
+| [SHA-256 checksum](https://github.com/vixttha/RepoTracelith/releases/download/v0.0.1/repotracelith-v0.0.1.zip.sha256) | Verify the archive before extracting |
+
+Open the extracted `dashboard/repotracelith.html` directly. The fictional sample is generated from the source checkout above; it is not bundled in the ZIP. The npm package is private and has no runtime dependencies.
+
+[Checksum instructions](docs/PRODUCT.md#verify-the-official-download) · [Frozen release source](https://github.com/vixttha/RepoTracelith/tree/b2d38b302b0f7d832e40ee718fe1cb9bd0626375)
+
+This homepage is maintained independently of the published product. The release tag and its archived package remain the v0.0.1 authority.
+
+## Private adoption
+
+Evaluation does not require a private installation. Actual adoption uses a separate, authorized private repository with explicit scope and a verified source pin.
+
+| Route | Current capability |
+| --- | --- |
+| Offline viewer | Read a chosen snapshot |
+| Connector-only host | Inspect authorized canonical records |
+| Node.js 24 | Runtime and read-only GitHub adapter |
+| Trusted write integration | Host-neutral, journaled contract; live provider adapter unverified |
+
+**Important:** v0.0.1 is a released product verified for pre-adoption evaluation. Live named-host authentication, write-adapter qualification and large-scale capacity remain unverified. ChatGPT.com, Codex and Claude Code have not been independently live-qualified.
+
+[Installation and portability](installation/README.md) · [Operation and recovery](docs/PRODUCT.md) · [Memory history](history/README.md) · [Synchronization](synchronization/README.md)
+
+## Verification and evidence
+
+| Released product result | Evidence |
+| --- | --- |
+| 198/198 tests on integrated main; zero failures or skips | [Main verification](https://github.com/vixttha/RepoTracelith/actions/runs/48211220567) |
+| Dashboard checks at 390, 780 and 1280 pixels | [Browser verification](https://github.com/vixttha/RepoTracelith/actions/runs/48211220567) |
+| Verified release ZIP and 37 manifest file hashes | [Publication verification](https://github.com/vixttha/RepoTracelith/actions/runs/48211810965) |
+
+These results concern the exact released revision, synthetic provider responses and disposable Git repositories. They are not live-adoption or accessibility certification. Run `npm test` in the pinned source checkout for regression checks. [Scope and recovery details](docs/PRODUCT.md).
+
+## BNAI branch tools
+
+Independent development workspaces, not product dependencies:
+
+| Workspace | Responsibility |
+| --- | --- |
+| [A.R.C.H](https://github.com/vixttha/RepoTracelith/tree/A.R.C.H) | Branch coordination |
+| [Provenistem](https://github.com/vixttha/RepoTracelith/tree/Provenistem) | Decisions and idea history |
+| [Veraphify](https://github.com/vixttha/RepoTracelith/tree/Veraphify) | Verification evidence |
+| [Code Stack](https://github.com/vixttha/RepoTracelith/tree/Code-Stack) | Technology evaluation |
+| [Lydite Test Vault](https://github.com/vixttha/RepoTracelith/tree/Lydite-Test-Vault) | Test catalog |
+
+[Documentation design library](https://github.com/vixttha/RepoTracelith/blob/fa7632df828dd8090d53ef6d056f6b504b79be3f/docs/README-DESIGN.md) preserves the approved 50 small and five mega combinations. README HQ techniques inform the design; its standalone installation remains pending. Workspace navigation does not grant write authority.
+
+## History, support and license
+
+[Version record](VERSION) · [Releases](https://github.com/vixttha/RepoTracelith/releases) · [Historical branches](https://github.com/vixttha/RepoTracelith/branches) · [Report an issue](https://github.com/vixttha/RepoTracelith/issues)
+
+Report the exact revision, expected behavior and redacted output. Keep credentials, private memory and raw diagnostics out of public reports.
+
+[PolyForm Strict License 1.0.0](LICENSE) permits qualifying uses under its terms; general modification, redistribution and commercial use are not granted. See [rights and distribution](docs/RIGHTS.md) for details.

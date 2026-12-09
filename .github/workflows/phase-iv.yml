@@ -1,7 +1,7 @@
 name: v0.0.1 candidate verification
 on:
   push:
-    branches: ['checkpoint/v0.0.1', main]
+    branches: ['checkpoint/v0.0.1', 'docs/readme-v0.0.1', main]
   pull_request:
     branches: [main]
 permissions:
@@ -39,6 +39,32 @@ jobs:
           test "$(git rev-parse HEAD:.github/workflows/arch-observation.yml)" = "$(git rev-parse HEAD^1:.github/workflows/arch-observation.yml)"
           git diff --exit-code HEAD^2 HEAD -- . ':!.github/workflows/arch-observation.yml'
           echo "Merge preview preserves base observation workflow and candidate product tree"
+      - name: Replay documentation first actions and check local routes
+        if: github.ref == 'refs/heads/docs/readme-v0.0.1' || github.head_ref == 'docs/readme-v0.0.1'
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import re, subprocess
+          text=Path("README.md").read_text()
+          def anchors(body):
+              return {re.sub(r'[^\w\- ]', '', s.lower()).replace(' ', '-') for s in re.findall(r'^#{1,6} (.+)$',body,re.M)}
+          for target in re.findall(r'\]\(([^)]+)\)',text):
+              if '://' in target:
+                  continue
+              p,sep,fragment=target.partition('#')
+              f=Path(p or "README.md")
+              assert f.is_file(), target
+              if sep: assert fragment in anchors(f.read_text()), target
+          demo=re.search(r'\x60\x60\x60js\n(.*?)\n\x60\x60\x60',Path("docs/PRODUCT.md").read_text(),re.S).group(1)
+          p=Path("demo.mjs")
+          assert not p.exists()
+          try:
+              p.write_text(demo)
+              result=subprocess.check_output(["node",str(p)],text=True).strip()
+              assert result=="1", result
+          finally: p.unlink()
+          print("README local navigation and synthetic first query passed")
+          PY
       - name: Execute standard and candidate regression tests
         env:
           NO_COLOR: '1'
