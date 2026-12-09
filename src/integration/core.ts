@@ -144,10 +144,10 @@ export async function openPortfolio(host:IntegrationHost,target:Target){
     if(!r.grant.stage||!["initialized","active"].includes(legacyOf(r.memory).installation.lifecycle)||!await port.authorize(bound,expected,approval))throw Error("write denied");
     if(await load())throw Error("pending journal requires reconciliation");
     const p=await stage(r);
-    if(!p)return {status:"no_change",revision:expected};
-    checkDelta(r.memory,p,bound,expected,r.memory_json);
+    if(p)checkDelta(r.memory,p,bound,expected,r.memory_json);
     const after=await capture(expected);
     if(!same(after.memory,r.memory)||after.memory_json!==r.memory_json||!same(after.grant,r.grant)||!await port.authorize(bound,expected,approval))throw Error("authority or base changed");
+    if(!p)return {status:"no_change",revision:expected};
     let j:Journal={pending:structuredClone(p),candidate:null};
     if(!await port.claim(bound,j))throw Error("journal occupied");
     // From here, errors retain the journal. No automatic retries or force updates.

@@ -6,12 +6,16 @@ import type { History } from "../memory/history.ts";
 export type RefreshRequest={scope:string[];resources?:Kind[];at:string;maxAgeMs:number;force?:boolean;maxRequests?:number;maxPages?:number};
 const cmp=(a:string,b:string)=>a<b?-1:a>b?1:0;
 const check=(x:unknown,m:string)=>{if(!x)throw Error(m);};
-export function planRefresh(h:History,request:RefreshRequest,allowed:string[]){
+function validatedRefresh(h:History,request:RefreshRequest,allowed:string[]){
   validateHistory(h);const q=structuredClone(request),resources=q.resources??[...kinds];
   check(Array.isArray(q.scope)&&q.scope.length<=1000&&new Set(q.scope).size===q.scope.length&&q.scope.every(r=>allowed.includes(r)&&h.legacy.scope.repositories.includes(r))&&time(q.at)&&Number.isSafeInteger(q.maxAgeMs)&&q.maxAgeMs>=0&&Array.isArray(resources)&&resources.length>0&&new Set(resources).size===resources.length&&resources.every(k=>kinds.includes(k))&&(q.force===undefined||typeof q.force==="boolean"),"invalid scoped refresh");
   check(q.maxRequests===undefined||(Number.isInteger(q.maxRequests)&&q.maxRequests>=1&&q.maxRequests<=100),"invalid request budget");
   check(q.maxPages===undefined||(Number.isInteger(q.maxPages)&&q.maxPages>=1&&q.maxPages<=20),"invalid page budget");
   check(h.batches.every(x=>x.ingested_at<=q.at),"refresh clock precedes history");
+  return {q,resources};
+}
+export function planRefresh(h:History,request:RefreshRequest,allowed:string[]){
+  const {q,resources}=validatedRefresh(h,request,allowed);
   const view=historyView(h,"0".repeat(40),q.at,q.maxAgeMs,"private");
   const selected:{repository:string;resources:Kind[]}[]=[],skipped:{repository:string;kind:Kind;reason:string;eligible_at?:string}[]=[];
   for(const repository of [...q.scope].sort(cmp)){
@@ -112,7 +116,8 @@ export function planAutomation(h:History,policy:AutomationPolicy,trigger:Automat
   check(Number.isInteger(p.maxRequests)&&p.maxRequests>=1&&p.maxRequests<=100&&Number.isInteger(p.maxPages)&&p.maxPages>=1&&p.maxPages<=20,"invalid automation budget");
   // Validate clock, schema, resources, and scope via the existing planner even on a no-op.
   const refresh={scope:ids,at:t.at,resources,maxAgeMs:0,maxRequests:p.maxRequests,maxPages:p.maxPages};
-  planRefresh(h,refresh,allowed);
+  check(p.resources===undefined||Array.isArray(p.resources),"invalid automation resources");
+  validatedRefresh(h,refresh,allowed);
   if(t.mode==="event"){
     const e=t.event;
     check(keys(e,["repository","observedAt","id"])&&!!e&&ids.includes(e.repository)&&typeof e.id==="string"&&/^[A-Za-z0-9._:-]{1,128}$/.test(e.id)&&time(e.observedAt)&&Date.parse(e.observedAt)<=now&&Date.parse(e.observedAt)>=Math.max(start,now-86400000)&&(!t.scope||t.scope.length===1&&t.scope[0]===e.repository),"invalid event hint");
