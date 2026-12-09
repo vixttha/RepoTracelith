@@ -21,3 +21,10 @@ svg g[role=button]{cursor:pointer}svg g[role=button]:focus rect{stroke-width:4}
 #richDetail summary{cursor:pointer}
 
 #v3Controls>* ,#dbExtras{min-width:0;max-width:100%;overflow-wrap:anywhere}#dbExtras .dbScroll{min-width:0}#richDetail button{max-width:100%}
+
+/* Keep wide charts and comparison tables in their own scrolling region. */
+#v3Controls{grid-template-columns:minmax(0,1fr)}
+#dbExtras .dbScroll{width:100%;contain:inline-size;overflow-x:auto}
+#dbWindow{overflow-wrap:anywhere;min-width:0}
+@media(max-width:850px){.richWorkspace{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:650px){.columns,.filters{grid-template-columns:minmax(0,1fr)}.filters>*{min-width:0;max-width:100%}#dbExtras .dbTable{min-width:0;width:100%;table-layout:fixed}.dbTable td,.dbTable th{overflow-wrap:anywhere}}
