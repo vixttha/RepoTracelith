@@ -38,6 +38,7 @@ function collectEvents(h:History,v:View,repoIds:Set<string>,subjectIds:Set<strin
  // Provider events are unique by resource identity, not scan count or updated_at.
  // A later incompatible report cannot silently pick a winning timestamp.
  const provider=new Map<string,{event:Omit<Event,"id">;disputed:boolean}>();
+ const claims=new Map<string,{record:Evidence;locator:Loc;ambiguous:boolean}[]>();
  const providerFact=(e:Evidence):{kind:string;at:string}|null=>{
   if(e.kind==="pull"&&e.data.state==="closed"&&e.data.merge_evidence==="reported_merged"&&typeof e.data.merged_at==="string")return {kind:"reported_merge",at:e.data.merged_at};
   if(e.kind==="release"&&!e.data.draft&&typeof e.data.published_at==="string")return {kind:e.data.prerelease?"reported_prerelease":"reported_release",at:e.data.published_at};
@@ -56,6 +57,9 @@ function collectEvents(h:History,v:View,repoIds:Set<string>,subjectIds:Set<strin
    const variants=new Map<string,Set<string>>();
    for(const s of ordered)for(const e of s.records){if(!variants.has(e.key))variants.set(e.key,new Set());variants.get(e.key)!.add(digest([e.data,e.event_at]));}
    const conflict=new Set(signatures).size>1||[...variants.values()].some(x=>x.size>1)||ordered.some(s=>s.coverage.error==="conflict");
+   for(const s of ordered)for(const e of s.records)if(e.kind==="pull"||e.kind==="release"){
+    const k=evidenceKey(e);if(!claims.has(k))claims.set(k,[]);claims.get(k)!.push({record:e,locator:loc(s.batch,e),ambiguous:conflict});
+   }
    // A partial receipt, even alongside a complete receipt at this clock, is not a clean frame.
    if(conflict||!complete.length||ordered.some(s=>s.coverage.status!=="complete")){
     if(clock>since)gaps.push({subject:sample.repository,resource:sample.kind,observed_at:clock,status:conflict?"conflict":"incomplete",receipts});
@@ -80,9 +84,23 @@ function collectEvents(h:History,v:View,repoIds:Set<string>,subjectIds:Set<strin
    prior=current;disputedBaseline=false;
   }
  }
- for(const {event,disputed} of provider.values())if(event.at>since&&event.at<=at){
-  if(disputed)gaps.push({subject:event.subject,resource:event.detail.resource,observed_at:event.observed_at,status:"disputed_provider_event",receipts:event.receipts,key:event.key,evidence:event.after});
-  else emit(event);
+ for(const [k,p] of provider){
+  const event=p.event,related=claims.get(k)??[];
+  const clocks=new Set([event.at]),observed=new Map(event.after.map(l=>[l.id,l]));
+  for(const c of related){
+   const f=providerFact(c.record);
+   if(f)clocks.add(f.at);
+   // An open PR or draft before the event is normal. A competing positive
+   // event claim, or a negative report at/after the event, is not.
+   if((f&&(f.at!==event.at||f.kind!==event.kind||f.at>c.locator.observed_at||c.ambiguous))||(!f&&c.locator.observed_at>=event.at)){
+    p.disputed=true;observed.set(c.locator.id,c.locator);
+   }
+  }
+  if(![...clocks].some(t=>t>since&&t<=at))continue;
+  if(p.disputed){
+   const evidence=[...observed.values()].sort((a,b)=>cmp(a.observed_at,b.observed_at)||cmp(a.id,b.id));
+   gaps.push({subject:event.subject,resource:event.detail.resource,observed_at:evidence.at(-1)?.observed_at??event.observed_at,status:"disputed_provider_event",receipts:unique([...event.receipts,...evidence.map(e=>e.batch_id)]).sort(cmp),key:event.key,evidence,reported_event_clocks:[...clocks].sort(cmp)});
+  }else emit(event);
  }
  for(const e of v.timeline){
   if(e.at<=since||e.at>at||!["development","decisions"].includes(e.kind))continue;
@@ -113,7 +131,7 @@ export function deepResult(h:History,v:View,q:{kind:string;at:string;since?:stri
  const decisionData=()=>decisions(v,subjectIds,limit);
  const coverage=profiles.map(p=>({subject:p.id,resources:bounded(p.coverage,limit)}));
  const context=()=>{
-  const rows=[...profiles.map(p=>({id:p.id,label:p.label,kind:"repository",owner:p.owner_priority,development:p.version_evidence.recorded_development,work:p.work,coverage:p.coverage})),...projects.map(p=>({id:p.id,label:p.title,kind:"project",owner:p.owner.find((g:any)=>g.key.endsWith(":priority"))??null,development:[],work:null,coverage:[]}))];
+  const rows=[...profiles.map(p=>({id:p.id,label:p.label,kind:"repository",owner:p.owner_priority,work:p.work,coverage:p.coverage,members:[]})),...projects.map(p=>({id:p.id,label:p.title,kind:"project",owner:p.owner.find((g:any)=>g.key.endsWith(":priority"))??null,work:null,coverage:[],members:unique<string>(p.confirmed_members).filter(id=>repoIds.has(id))}))];
   const development=new Map<string,any[]>();for(const e of v.timeline)if(e.kind==="development"&&subjectIds.has(e.record.subject.id)){const id=e.record.subject.id;if(!development.has(id))development.set(id,[]);development.get(id)!.push(e.record);}
   return rows.map(p=>{
    const ds=development.get(p.id)??[];
@@ -122,7 +140,7 @@ export function deepResult(h:History,v:View,q:{kind:string;at:string;since?:stri
    const latest=checkpoints.filter(d=>d.at===clock).sort((a,b)=>cmp(a.id,b.id));
    const conflict=new Set(checkpoints.map(d=>digest([d.status,d.version??null,d.commit??null,d.ref??null,d.source??null]))).size>1;
    const work=p.work?[...p.work.issues.map(e=>({...e,resource:"issue"})),...p.work.pulls.map(e=>({...e,resource:"pull"}))].filter(e=>e.data.state==="open"&&!p.coverage.some(c=>c.kind===e.resource&&c.conflict)):[];
-   return {id:p.id,label:p.label,kind:p.kind,owner_priority:p.owner,checkpoint:conflict?null:latest[0]??null,checkpoint_state:conflict?"conflict":latest.length?"recorded":"unknown",checkpoint_candidates:bounded(checkpoints.sort((a,b)=>cmp(b.at,a.at)||cmp(a.id,b.id)),limit),milestones:bounded(ds.filter(d=>["delivered","released"].includes(d.status)).sort((a,b)=>cmp(b.at,a.at)||cmp(a.id,b.id)).map(d=>({...d,superseded:replaced.has(d.id),interpretation:"recorded milestone, not independent verification"})),limit),unfinished:bounded(work,limit),proposed_development:bounded(current.filter(d=>d.status==="proposed").sort((a,b)=>cmp(b.at,a.at)||cmp(a.id,b.id)),limit),coverage:bounded(p.coverage,limit),confirmed_blockers:[],blocker_limit:"No structured blocker declaration; open items do not establish blockers.",exact_next_coding_task:null};
+   return {id:p.id,label:p.label,kind:p.kind,confirmed_members:bounded(p.members,limit),work_scope:p.kind==="project"?"project records only; inspect confirmed repository subjects for member work and coverage":"repository records",owner_priority:p.owner,checkpoint:conflict?null:latest[0]??null,checkpoint_state:conflict?"conflict":latest.length?"recorded":"unknown",checkpoint_candidates:bounded(checkpoints.sort((a,b)=>cmp(b.at,a.at)||cmp(a.id,b.id)),limit),milestones:bounded(ds.filter(d=>["delivered","released"].includes(d.status)).sort((a,b)=>cmp(b.at,a.at)||cmp(a.id,b.id)).map(d=>({...d,superseded:replaced.has(d.id),interpretation:"recorded milestone, not independent verification"})),limit),unfinished:bounded(work,limit),proposed_development:bounded(current.filter(d=>d.status==="proposed").sort((a,b)=>cmp(b.at,a.at)||cmp(a.id,b.id)),limit),coverage:bounded(p.coverage,limit),confirmed_blockers:[],blocker_limit:"No structured blocker declaration; open items do not establish blockers.",exact_next_coding_task:null};
   });
  };
  if(q.kind==="decisions")return decisionData();
@@ -131,7 +149,7 @@ export function deepResult(h:History,v:View,q:{kind:string;at:string;since?:stri
   if(pending!=="none")return {suggestions:bounded(advice,limit),pending,ranking:null};
   const rows=context(),byId=new Map(rows.map(p=>[p.id,p])),extra:any[]=[];
   for(const p of rows){
-   if(p.checkpoint_state==="conflict")extra.push({kind:"reconcile_checkpoint",subject:p.id,reason:"Conflicting current checkpoint records",evidence:p.checkpoint_candidates.items.map(d=>({id:d.id,kind:"development",at:d.at})),uncertainty:"No checkpoint selected.",status:"suggestion",priority:1});
+   if(p.checkpoint_state==="conflict")extra.push({kind:"reconcile_checkpoint",subject:p.id,reason:"Conflicting current checkpoint records",evidence:p.checkpoint_candidates.items.map(d=>({id:d.id,kind:"development",at:d.at})),evidence_total:p.checkpoint_candidates.total,evidence_truncated:p.checkpoint_candidates.truncated,uncertainty:"No checkpoint selected.",status:"suggestion",priority:1});
    else if(p.checkpoint&&["proposed","observed"].includes(p.checkpoint.status))extra.push({kind:"review_checkpoint",subject:p.id,reason:"Review last recorded checkpoint before continuing",evidence:[{id:p.checkpoint.id,kind:"development",at:p.checkpoint.at}],uncertainty:"Recorded checkpoint is not proof of unfinished implementation.",status:"suggestion",priority:3});
    if(p.kind==="project"&&p.owner_priority?.conflict)extra.push({kind:"reconcile_owner_priority",subject:p.id,reason:"Conflicting project priority records",evidence:p.owner_priority.records.map(d=>({id:d.id,kind:"owner_decision",at:d.at})),uncertainty:"No project priority selected.",status:"suggestion",priority:1});
   }
