@@ -1,7 +1,7 @@
 const v3Names={overview:"Command center",projects:"Projects",repositories:"Repositories",development:"Development",activity:"Activity",timeline:"Timeline",relationships:"Ecosystem map",comparison:"Comparison",memory:"Memory library",continuity:"Continuity",advice:"Focus",coverage:"Coverage"};
 let v3=null,windowStart=null,windowEnd=null,referenceIndex=new Map(),graphState={scale:1,x:0,y:0};
 const resetGraph=()=>{graphState={scale:1,x:0,y:0};};
-function clearV3(){v3=null;referenceIndex.clear();windowStart=windowEnd=null;resetGraph();$("v3Controls").hidden=true;$("dbExtras").replaceChildren();$("dbSubjects").replaceChildren();$("dbKind").replaceChildren();$("dbSince").value=$("dbUntil").value="";$("dbWindow").textContent="";$("dbTheme").value="dark";$("dbDensity").value="comfortable";$("dbPanels").value="all";delete document.documentElement.dataset.theme;delete document.documentElement.dataset.density;$("richMetrics").hidden=false;$("richRows").hidden=false;}
+function clearV3(){v3=null;referenceIndex.clear();windowStart=windowEnd=null;resetGraph();$("v3Controls").hidden=true;$("dbExtras").replaceChildren();$("dbSubjects").replaceChildren();$("dbKind").replaceChildren();$("dbSince").value=$("dbUntil").value="";$("dbWindow").textContent="";$("dbTheme").value="dark";$("dbDensity").value="comfortable";$("dbPanels").value="all";delete document.documentElement.dataset.theme;delete document.documentElement.dataset.density;$("richMetrics").hidden=false;$("richRows").hidden=false;$("richDetail").hidden=false;}
 function showV3(p){
  v3=p;windowStart=p.window.since;windowEnd=p.window.at;$("v3Controls").hidden=false;
  $("dbSubjects").replaceChildren(...p.comparison.map(c=>{const o=el("option",c.label+" · "+c.id);o.value=c.id;return o;}));
@@ -29,7 +29,7 @@ function tableV3(headers,rows){const t=el("table",undefined,"dbTable"),h=el("the
 function renderV3Extras(rows){
  const root=$("dbExtras");root.replaceChildren();const tab=richTab;
  $("richMetrics").hidden=tab==="overview"&&$("dbPanels").value==="records";
- $("richRows").hidden=tab==="overview"&&$("dbPanels").value==="metrics";
+ $("richRows").hidden=tab==="overview"&&$("dbPanels").value==="metrics";$("richDetail").hidden=$("richRows").hidden;
  if(tab==="overview"){root.append(el("p","Portfolio-wide recorded metrics. Subject filtering applies to evidence rows, not global totals."));}
  if(tab==="projects"&&$("richSubject").value!=="all"){const m=v3.members.find(m=>m.project===$("richSubject").value);if(m){root.append(el("h3","Confirmed member repositories"));for(const id of m.repositories){const b=el("button",v3.comparison.find(c=>c.id===id)?.label??id);b.addEventListener("click",()=>{$("richSubject").value=id;switchRich("repositories");});root.append(b);}if(!m.repositories.length)root.append(el("p","No confirmed members recorded."));}}
  if(tab==="activity"){
@@ -51,7 +51,7 @@ function renderV3Extras(rows){
 }
 function detailV3(r){
  const panel=$("richDetail");panel.replaceChildren(el("h2",r.title),el("p",r.status+" · "+r.summary));let value;try{value=JSON.parse(r.detail);}catch{value=r.detail;}
- if(value&&typeof value==="object"&&!Array.isArray(value)){for(const [k,x] of Object.entries(value)){const d=el("details");d.open=["body","detail","next_action","checkpoint_state","source","evidence","status"].includes(k);d.append(el("summary",k.replaceAll("_"," ")),el("pre",typeof x==="string"?x:JSON.stringify(x,null,2)));panel.append(d);}}else panel.append(el("pre",r.detail));
+ if(value&&typeof value==="object"&&!Array.isArray(value)){for(const [k,x] of Object.entries(value)){const d=el("details");d.open=["body","detail","next_action","next_action_subject","checkpoint_state","source","evidence","status"].includes(k);d.append(el("summary",k.replaceAll("_"," ")),el("pre",typeof x==="string"?x:JSON.stringify(x,null,2)));panel.append(d);}}else panel.append(el("pre",r.detail));
  const links=el("div");if(richTab==="projects"){const project=v3.members.find(m=>m.project===r.id);if(project){for(const tab of ["development","activity","memory","continuity","coverage"]){const b=el("button",v3Names[tab]);b.addEventListener("click",()=>{$("richSubject").value=project.project;switchRich(tab);});links.append(b);}}}for(const s of r.subjects){const b=el("button","Inspect "+(v3.comparison.find(c=>c.id===s)?.label??s));b.addEventListener("click",()=>{$("richSubject").value=s;switchRich(v3.base.scope.includes(s)?"repositories":"projects");});links.append(b);}
  const suggested=Array.isArray(value?.evidence)?value.evidence.map(x=>x?.id).filter(x=>typeof x==="string"):[];
  for(const id of new Set([...(r.links??[]),...suggested])){const target=referenceIndex.get(id);const b=el("button",(target?"Inspect ":"Reference not exported: ")+id);b.disabled=!target;if(target)b.addEventListener("click",()=>{$("richSubject").value="all";switchRich(target.tab);detailV3(target.row);});links.append(b);}panel.append(links);
@@ -60,7 +60,7 @@ function graphV3(){
  const root=$("richGraph");root.replaceChildren();if(richTab!=="relationships")return;
  const subjects=subjectsV3(),status=$("richFilter").value,query=$("richQuery").value.trim().toLowerCase(),original=rich.graph;
  const matching=new Set(filteredV3().map(r=>r.id)),edges=original.edges.filter(e=>matching.has(e.id)),nodes=original.nodes.filter(n=>!subjects&&status==="all"&&!query||subjects?.has(n.id.slice(n.kind.length+1))||edges.some(e=>e.source===n.id||e.target===n.id));
- const legend=el("div",undefined,"richLegend");for(const k of ["proposed","observed","owner_confirmed","historical","disputed"]){const x=el("span",k.replaceAll("_"," "));x.dataset.status=k;legend.append(x);}root.append(legend);
+ const legend=el("div",undefined,"richLegend");for(const k of ["proposed","observed","owner_confirmed","historical","disputed"]){const x=el("span",k.replaceAll("_"," "));x.dataset.status=k;legend.append(x);}root.append(legend,el("p","Recorded graph edges; inferred dependency suggestions are available in the relationship list."));
  if(nodes.length>200||edges.length>400){root.append(el("p","Drawing limited; complete filtered relationship list remains below."));return;}
  if(!nodes.length){root.append(el("p","No recorded nodes in this selection."));return;}
  const controls=el("div",undefined,"filters");for(const [name,fn] of [["Zoom in",()=>graphState.scale=Math.min(3,graphState.scale*1.25)],["Zoom out",()=>graphState.scale=Math.max(.5,graphState.scale/1.25)],["Left",()=>graphState.x-=80],["Right",()=>graphState.x+=80],["Up",()=>graphState.y-=80],["Down",()=>graphState.y+=80],["Fit",resetGraph]]){const b=el("button",name);b.addEventListener("click",()=>{fn();draw();});controls.append(b);}root.append(controls);
