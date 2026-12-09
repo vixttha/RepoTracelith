@@ -1,26 +1,55 @@
 # RepoTracelith
 
-**Understand your GitHub portfolio. Preserve development history. Continue work with evidence.**
+**Your GitHub portfolio, understood and remembered.**
 
-RepoTracelith helps repository owners and coding agents organize projects, inspect recorded development activity, and recover context without depending on old conversations.
+A personal GitHub portfolio intelligence system for repository owners and coding agents. Organize related repositories into projects, explore recorded development activity, and resume work with evidence instead of reconstructing old conversations.
 
-**Official release: v0.0.1 — First Complete Product** · **Current source: development revision v0.0.1.9** · [Official release](https://github.com/vixttha/RepoTracelith/releases/tag/v0.0.1) · [PolyForm Strict 1.0.0](LICENSE)
+**Official release: v0.0.1 — First Complete Product** · **Current source: development revision v0.0.1.10**
 
-[Try the dashboard](#try-the-offline-dashboard) · [Download](https://github.com/vixttha/RepoTracelith/releases/download/v0.0.1/repotracelith-v0.0.1.zip) · [Agent queries](intelligence/AGENT.md) · [Verification](#verification-and-evidence)
+[Explore the product](#how-it-works) · [Try it](#try-the-offline-dashboard) · [Adopt](#private-adoption) · [Verify](#verification-and-evidence) · [Maintain](#history-support-and-license)
 
-## What RepoTracelith does
+## Choose your starting point
 
-- **Agent intelligence:** inspect recorded repositories, projects, versions, work items and owner decisions; compare evidence and resume work.
-- **Private memory:** preserve revision-pinned Git history, scoped observations and confirmed project relationships.
-- **Offline dashboard:** explore a derived snapshot through twelve workspaces in current source (eight in the official release), with no server or browser credentials.
+| I want to… | Start here |
+| --- | --- |
+| Understand my portfolio | [How it works](#how-it-works) |
+| See a working example without credentials | [Try the offline dashboard](#try-the-offline-dashboard) |
+| Evaluate the latest source | [Current candidate walkthrough](docs/PRODUCT.md#current-candidate-walkthrough) |
+| Download the official product | [Download and verify](#download-and-verify) |
+| Prepare a private installation | [Installation journey](installation/README.md#current-installation-journey) |
+| Connect an agent or resume an assignment | [Agent adoption](intelligence/AGENT.md#current-adoption-journey) |
+| Inspect evidence or recover an interrupted write | [Operation and recovery](docs/PRODUCT.md#recover-rather-than-retry) |
 
-Current source supports 17 intelligence queries, three canonical schemas, eight advanced record types, three dashboard formats, four synchronization modes and four adoption modes. Scoped GitHub sources supply read-only evidence to private memory. The agent queries that memory; the dashboard reads its exported snapshot. Writes require a trusted host integration. RepoTracelith does not automatically scan or modify source repositories, choose owner priorities, or treat an open issue as a confirmed blocker.
+## How it works
+
+Three components share one portfolio map.
+
+| Personal agent | Offline dashboard | Private Git memory |
+| --- | --- | --- |
+| Understand projects, compare evidence, suggest next actions and recover context | Browse projects, repositories, activity, relationships and history | Retain canonical observations, decisions, work, checkpoints and handoffs |
+
+Authorized GitHub sources supply scoped read-only evidence. The agent interprets the canonical memory; the dashboard displays private derived snapshots. A trusted host handles authorized persistence. Unknown or partial evidence never silently deletes earlier knowledge.
+
+### Current source capabilities
+
+| Area | Implemented scope |
+| --- | --- |
+| Portfolio intelligence | 17 query kinds; repository and project profiles; typed relationships |
+| Development continuity | Eight advanced memory record types; six context profiles; revision-bound handoffs |
+| Dashboard | Twelve workspaces; three snapshot formats; offline browser |
+| GitHub observation | Eight resource types; four host-invocable synchronization modes |
+| Adoption | Four capability-based modes; six documented host paths |
+| Engineering | Node.js 24, TypeScript, native HTML/CSS/JavaScript, Git JSON; zero mandatory package dependencies |
+
+[Architecture](docs/PRODUCT.md#current-product-architecture) · [Dashboard guide](dashboard/EXPERIENCE.md#current-workspace-guide) · [Memory](history/README.md) · [Synchronization](synchronization/README.md)
+
+RepoTracelith does not grant agents authority, automatically mutate source repositories, provide a hosted dashboard or deploy an unattended scheduler. Recorded suggestions are not owner decisions.
 
 ## Try the offline dashboard
 
-Start with fictional data; no GitHub account or token is required. This source-only walkthrough uses the frozen official release. For a current candidate, see the [current candidate walkthrough](docs/PRODUCT.md#current-candidate-walkthrough).
+Start with a safe fictional portfolio. No GitHub token or private installation is required. This example deliberately pins the original official release, whose viewer supports eight rich views.
 
-**Requirements:** Git, Node.js 24 and a browser. In a new disposable working directory, run:
+**Requirements:** Git, Node.js 24 and a browser. In a disposable directory where repotracelith-demo does not exist:
 
 ```sh
 node --version
@@ -32,76 +61,77 @@ npm run build:dashboard
 node tests/experience-fixture.mjs
 ```
 
-Open `dist/repotracelith.html` in your browser. Choose `dist/synthetic-portfolio.json` and look for the fictional **Project Nova**. Explore the portfolio, relationships and coverage, then clear the snapshot.
+Open `dist/repotracelith.html` and select `dist/synthetic-portfolio.json`.
 
-The displayed revision represents recorded evidence, not live GitHub state. Use a new disposable checkout to repeat the example.
+**Your first result:** look for fictional Project Nova, inspect its relationships and coverage, then clear the viewer. Unknown coverage is expected, not a failed installation.
 
-[Detailed walkthrough and first intelligence query](docs/PRODUCT.md#try-a-first-query) · [Dashboard formats and limits](dashboard/EXPERIENCE.md)
+If either generated file is missing or the viewer rejects the snapshot, inspect the command output and verify Node 24 and the pinned commit. Do not treat a blank viewer as success. Repeat in a new disposable directory.
+
+**Want the current twelve-workspace version instead?** Use the [current candidate walkthrough](docs/PRODUCT.md#current-candidate-walkthrough) in a verified development candidate or corresponding source checkout. Its expected output is:
+
+```text
+Candidate demo: 17 queries, 1 scoped repository, format 3, no write authority
+```
+
+The example produces candidate-demo.json for the offline viewer. It exercises synthetic memory, not live private GitHub access. [First intelligence query](docs/PRODUCT.md#try-a-first-query) · [Pinned current-source baseline checks](https://github.com/vixttha/RepoTracelith/actions/runs/48291544429)
 
 ## Download and verify
 
-| Official v0.0.1 files | Purpose |
+| Distribution | Meaning |
 | --- | --- |
-| [Product ZIP](https://github.com/vixttha/RepoTracelith/releases/download/v0.0.1/repotracelith-v0.0.1.zip) | Runtime, standalone viewer, documentation and license |
-| [SHA-256 checksum](https://github.com/vixttha/RepoTracelith/releases/download/v0.0.1/repotracelith-v0.0.1.zip.sha256) | Verify the archive before extracting |
+| [Official v0.0.1 ZIP](https://github.com/vixttha/RepoTracelith/releases/download/v0.0.1/repotracelith-v0.0.1.zip) | Original published runtime, viewer and guides |
+| [Official SHA-256 file](https://github.com/vixttha/RepoTracelith/releases/download/v0.0.1/repotracelith-v0.0.1.zip.sha256) | Check archive integrity before extraction |
+| [Current development source](https://github.com/vixttha/RepoTracelith/tree/main) | Later refinements; not a replacement official release |
 
-Open the extracted `dashboard/repotracelith.html` directly. The fictional sample is generated from the source checkout above; it is not bundled in the ZIP. The npm package is private and has no runtime dependencies.
+Use the [checksum instructions](docs/PRODUCT.md#verify-the-official-download). The original ZIP is pinned to [b2d38b3](https://github.com/vixttha/RepoTracelith/tree/b2d38b302b0f7d832e40ee718fe1cb9bd0626375). Open dashboard/repotracelith.html from the extracted package; the fictional sample is generated separately by the source demo. The npm package is private, not a public npm installation route.
 
-[Checksum instructions](docs/PRODUCT.md#verify-the-official-download) · [Frozen release source](https://github.com/vixttha/RepoTracelith/tree/b2d38b302b0f7d832e40ee718fe1cb9bd0626375)
-
-This homepage is maintained independently of the published product. The release tag and its archived package remain the v0.0.1 authority. Development revision v0.0.1.1 adds portfolio briefings, subject filtering, scheduled-sync orchestration and portable queries; see [operation and recovery](docs/PRODUCT.md#development-revision-v0011). Development revision v0.0.1.2 adds [deep portfolio intelligence](docs/PRODUCT.md#development-revision-v0012): meaningful activity, accomplishment reports, continuity, decision history and focus suggestions. Development revision v0.0.1.3 adds [advanced memory and continuity](docs/PRODUCT.md#development-revision-v0013), including explicit schema v3 migration and revision-bound handoffs. Development revision v0.0.1.4 adds [Dashboard 2.0](dashboard/EXPERIENCE.md#development-revision-v0014--dashboard-20): twelve offline workspaces, activity, comparison, advanced memory and continuity. Development revision v0.0.1.5 adds [native GitHub integration](installation/README.md#development-revision-v0015--native-github-integration): scoped authenticated source collection and private synchronization preview. These additions are not in the frozen v0.0.1 ZIP.
+Current development candidates use their own exact source commits and manifests. Do not mix a snapshot, runtime or guide from different revisions without checking compatibility.
 
 ## Private adoption
 
-Evaluation does not require a private installation. Actual adoption uses a separate, authorized private repository with explicit scope and a verified source pin.
+Evaluation comes first. Real adoption requires a separate authorized private repository, verified installation identity, explicit stable-ID scope and source pin.
 
-| Route | Current capability |
+| Actual host capability | Supported route |
 | --- | --- |
-| Offline viewer | Read a chosen snapshot |
-| Connector-only host | Inspect authorized canonical records |
-| Node.js 24 | Runtime and read-only GitHub adapter |
-| Trusted write integration | Host-neutral, journaled contract; live provider adapter unverified |
+| Documentation only | Understand the product and prepare |
+| Connector read | Inspect authorized canonical records |
+| Node.js 24 runtime | Execute queries and bounded read-only collection |
+| Trusted write integration | Use the existing exact-head journal and recovery contract |
 
-**Important:** v0.0.1 is a released product verified for pre-adoption evaluation. Live named-host authentication, write-adapter qualification and large-scale capacity remain unverified. All six documented host paths remain live-unqualified.
+No provider label grants write authority. All six named host paths remain live-unqualified. Live private GitHub writeback, unattended deployment and distributed journal durability remain unqualified.
 
-[Installation and portability](installation/README.md) · [Operation and recovery](docs/PRODUCT.md) · [Memory history](history/README.md) · [Synchronization](synchronization/README.md)
+[Installation and portability](installation/README.md) · [Agent contract](intelligence/AGENT.md) · [Daily operation](docs/PRODUCT.md#daily-operation-and-maintenance)
 
 ## Verification and evidence
 
-| Released product result | Evidence |
+| Witness | Exact scope |
 | --- | --- |
-| 198/198 tests on integrated main; zero failures or skips | [Main verification](https://github.com/vixttha/RepoTracelith/actions/runs/48211220567) |
-| Dashboard checks at 390, 780 and 1280 pixels | [Browser verification](https://github.com/vixttha/RepoTracelith/actions/runs/48211220567) |
-| Verified release ZIP and 37 manifest file hashes | [Publication verification](https://github.com/vixttha/RepoTracelith/actions/runs/48211810965) |
+| [Original release main](https://github.com/vixttha/RepoTracelith/actions/runs/48211220567) | 198/198 tests; released revision |
+| [Original publication](https://github.com/vixttha/RepoTracelith/actions/runs/48211810965) | Release ZIP and 37 manifest hashes |
+| [Completed .1.9 main](https://github.com/vixttha/RepoTracelith/actions/runs/48291544429) | 318/318 tests, 100 semantic comparisons, 24 engineering workloads, browser 390/780/1280, 42 manifest hashes |
+| [Current source workflow](https://github.com/vixttha/RepoTracelith/actions/workflows/phase-iv.yml) | Inspect results for the exact revision being evaluated |
 
-These results concern the exact released revision, synthetic provider responses and disposable Git repositories. They are not live-adoption or accessibility certification. Run `npm test` in the pinned source checkout for regression checks. [Scope and recovery details](docs/PRODUCT.md).
+The released product is verified for pre-adoption evaluation. The .1.9 baseline also exercised authenticated public-product read-only collection, synthetic adoption and disposable Git writes. These are not private live adoption, universal host compatibility, accessibility or production capacity certifications. A planned check is not a passed check.
 
 ## BNAI branch tools
 
-Independent development workspaces, not product dependencies:
+Independent development workspaces, not product dependencies.
 
 | Workspace | Responsibility |
 | --- | --- |
 | [A.R.C.H](https://github.com/vixttha/RepoTracelith/tree/A.R.C.H) | Branch coordination |
-| [Provenistem](https://github.com/vixttha/RepoTracelith/tree/Provenistem) | Decisions and idea history |
+| [Provenistem](https://github.com/vixttha/RepoTracelith/tree/Provenistem) | Ideas and decisions |
 | [Veraphify](https://github.com/vixttha/RepoTracelith/tree/Veraphify) | Verification evidence |
 | [Code Stack](https://github.com/vixttha/RepoTracelith/tree/Code-Stack) | Technology evaluation |
 | [Lydite Test Vault](https://github.com/vixttha/RepoTracelith/tree/Lydite-Test-Vault) | Test catalog |
+| [README HQ](https://github.com/vixttha/README-HQ/tree/31387b2f2d94b8eee121ed7366459d2494e40499) | Authoring guidance; standalone installation pending authorized release |
 
-[Documentation design library](https://github.com/vixttha/RepoTracelith/blob/fa7632df828dd8090d53ef6d056f6b504b79be3f/docs/README-DESIGN.md) preserves the approved 50 small and five mega combinations. README HQ techniques inform the design; its standalone installation remains pending. Workspace navigation does not grant write authority. See [ecosystem boundaries](docs/PRODUCT.md#ecosystem-boundaries).
+[Independent ecosystem boundaries](docs/PRODUCT.md#ecosystem-boundaries). This homepage uses original target documentation informed by the pinned README HQ source guide and [Technique Library v0.1.11](https://github.com/vixttha/README-HQ/tree/792c4647fe7746206acf68627e82adaff1af7013); no README HQ package bytes are bundled. The [historical 107-technique design](https://github.com/vixttha/RepoTracelith/blob/fa7632df828dd8090d53ef6d056f6b504b79be3f/docs/README-DESIGN.md) remains intact.
 
 ## History, support and license
 
-[Version record](VERSION) · [Releases](https://github.com/vixttha/RepoTracelith/releases) · [Historical branches](https://github.com/vixttha/RepoTracelith/branches) · [Report an issue](https://github.com/vixttha/RepoTracelith/issues)
+The planned .1.1–.1.9 product generation is complete. The .1.10 revision refreshes this homepage, not product features. [Generation audit](https://github.com/vixttha/RepoTracelith/blob/88a00408e7bdde0b90c1ccd918a1ce28bf470439/planning/v0.0.1.9.md) · [Historical branches](https://github.com/vixttha/RepoTracelith/branches) · [Version record](VERSION) · [Report an issue](https://github.com/vixttha/RepoTracelith/issues)
 
-Report the exact revision, expected behavior and redacted output. Keep credentials, private memory and raw diagnostics out of public reports.
+For maintenance, record exact revision, expected behavior and redacted output. Keep credentials, private memory and raw diagnostics out of public reports.
 
-[PolyForm Strict License 1.0.0](LICENSE) permits qualifying uses under its terms; general modification, redistribution and commercial use are not granted. See [rights and distribution](docs/RIGHTS.md) for details.
-
-Development revision v0.0.1.6 adds host-invocable automated synchronization, per-repository policy, fair budget allocation and private synchronization health. See [synchronization](synchronization/README.md).
-
-Development revision v0.0.1.7 adds [Universal Agent Adoption](intelligence/AGENT.md#development-revision-v0017--universal-agent-adoption): public discovery, capability-based adoption and bounded private continuation context. The official release is unchanged.
-
-Development revision v0.0.1.8 refines operation-local projection reuse and evidence indexing without changing canonical memory or the official v0.0.1 distribution. See [technology decision](docs/STACK.md).
-
-Development revision v0.0.1.9 completes documentation and evidence reconciliation, not publication or live deployment. See [current product architecture](docs/PRODUCT.md#current-product-architecture), [installation journey](installation/README.md#current-installation-journey) and [dashboard workspaces](dashboard/EXPERIENCE.md#current-workspace-guide). Source-only completion evidence remains in the checkpoint; planning and engineering tests are not packaged.
+[PolyForm Strict License 1.0.0](LICENSE) permits qualifying uses under its terms; general modification, redistribution and commercial use are not granted. See [rights and distribution](docs/RIGHTS.md). No new release or private installation is implied by this README.
