@@ -15,4 +15,4 @@ Status: **PolyForm Strict 1.0.0 selected by the owner on December 8, 2026.** The
 
 The [PolyForm Strict License 1.0.0](../LICENSE) is a source-available license, not an open-source license. It permits noncommercial purposes and the specified personal and organizational uses; it does not grant modification or redistribution rights. Additional rights can be granted separately by the licensor. Statutory rights remain unaffected. See the complete LICENSE and https://polyformproject.org/licenses/strict/1.0.0 for controlling terms.
 
-The development package includes the unmodified LICENSE. Official publication remains separate from license selection. The licensor must have rights to the material being licensed; the inventory above is not an independent legal ownership certification.
+Both candidate and release-mode packages include the unmodified LICENSE. Release-mode packaging declares publication intent; it does not itself publish or prove authorization. Official publication remains separate from license selection. The licensor must have rights to the material being licensed; the inventory above is not an independent legal ownership certification.
