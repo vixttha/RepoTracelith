@@ -30,4 +30,4 @@ Development checks use Node's built-in test runner, disposable Git repositories,
 
 ## Licensing
 
-No product license has been approved. The candidate is not authorized for public distribution. No reuse permission is inferred from repository visibility. See the rights record before publishing.
+RepoTracelith is licensed under the [PolyForm Strict License 1.0.0](LICENSE). It permits the noncommercial and other qualifying uses specified in its terms, but grants no general permission to modify or redistribute the software. Commercial use or other rights outside those terms require a separate grant, subject to applicable law. The candidate has not been officially published; see the rights record.
