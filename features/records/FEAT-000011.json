@@ -4,8 +4,8 @@
   "title": "Scoped refresh and recovery",
   "summary": "Refresh observations without silently losing records.",
   "kind": "integration",
-  "lifecycle_status": "proposed",
-  "implementation_status": "not_planned",
+  "lifecycle_status": "verified",
+  "implementation_status": "implemented",
   "idea_ids": [
     "IDEA-000009",
     "IDEA-000007"
@@ -16,8 +16,36 @@
     "Write conflicts are detected and reconciled."
   ],
   "testing": {
-    "status": "untested"
+    "status": "tested",
+    "outcome": "pass",
+    "refs": [
+      "https://github.com/vixttha/RepoTracelith/actions/runs/48291544429",
+      "https://github.com/vixttha/RepoTracelith/actions/runs/48296034520",
+      "https://github.com/vixttha/RepoTracelith/blob/34217a54115b5b6db8906c7703d13ad85464e89e/planning/v0.0.1.9.md#original-features-and-acceptance-criteria--exact-wording"
+    ]
   },
-  "evidence": [],
+  "evidence": [
+    {
+      "kind": "audit",
+      "claim": "Criterion 1: ordinary. SYNC-001, APS-14, CLOSE-002. Scope: ordinary qualification only; no private live or new release assertion.",
+      "source_sha": "34217a54115b5b6db8906c7703d13ad85464e89e",
+      "source_path": "planning/v0.0.1.9.md",
+      "receipt": "https://github.com/vixttha/RepoTracelith/actions/runs/48291544429"
+    },
+    {
+      "kind": "audit",
+      "claim": "Criterion 2: ordinary. DISC-005, DISC-006, NGI-05, CLOSE-002. Scope: ordinary qualification only; no private live or new release assertion.",
+      "source_sha": "34217a54115b5b6db8906c7703d13ad85464e89e",
+      "source_path": "planning/v0.0.1.9.md",
+      "receipt": "https://github.com/vixttha/RepoTracelith/actions/runs/48291544429"
+    },
+    {
+      "kind": "audit",
+      "claim": "Criterion 3: ordinary. SYNC-001, AMC07, AMC13; disposable Git. Scope: ordinary qualification only; no private live or new release assertion.",
+      "source_sha": "34217a54115b5b6db8906c7703d13ad85464e89e",
+      "source_path": "planning/v0.0.1.9.md",
+      "receipt": "https://github.com/vixttha/RepoTracelith/actions/runs/48291544429"
+    }
+  ],
   "release_membership": "NOT_ASSERTED"
 }

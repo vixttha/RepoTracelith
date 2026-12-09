@@ -4,8 +4,8 @@
   "title": "Repository and project profiles",
   "summary": "Show purpose, state, technologies and relevant source evidence.",
   "kind": "capability",
-  "lifecycle_status": "proposed",
-  "implementation_status": "not_planned",
+  "lifecycle_status": "verified",
+  "implementation_status": "implemented",
   "idea_ids": [
     "IDEA-000004",
     "IDEA-000008",
@@ -16,8 +16,29 @@
     "Freshness and source references are visible."
   ],
   "testing": {
-    "status": "untested"
+    "status": "tested",
+    "outcome": "pass",
+    "refs": [
+      "https://github.com/vixttha/RepoTracelith/actions/runs/48291544429",
+      "https://github.com/vixttha/RepoTracelith/actions/runs/48296034520",
+      "https://github.com/vixttha/RepoTracelith/blob/34217a54115b5b6db8906c7703d13ad85464e89e/planning/v0.0.1.9.md#original-features-and-acceptance-criteria--exact-wording"
+    ]
   },
-  "evidence": [],
+  "evidence": [
+    {
+      "kind": "audit",
+      "claim": "Criterion 1: ordinary. PROFILE-001, CAP-010. Scope: ordinary qualification only; no private live or new release assertion.",
+      "source_sha": "34217a54115b5b6db8906c7703d13ad85464e89e",
+      "source_path": "planning/v0.0.1.9.md",
+      "receipt": "https://github.com/vixttha/RepoTracelith/actions/runs/48291544429"
+    },
+    {
+      "kind": "audit",
+      "claim": "Criterion 2: ordinary. PROFILE-001, CLOSE-002, GRAPH-012. Scope: ordinary qualification only; no private live or new release assertion.",
+      "source_sha": "34217a54115b5b6db8906c7703d13ad85464e89e",
+      "source_path": "planning/v0.0.1.9.md",
+      "receipt": "https://github.com/vixttha/RepoTracelith/actions/runs/48291544429"
+    }
+  ],
   "release_membership": "NOT_ASSERTED"
 }

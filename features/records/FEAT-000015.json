@@ -4,8 +4,8 @@
   "title": "Technology selection",
   "summary": "Evaluate candidate stack by component and privacy, portability and cost constraints.",
   "kind": "capability",
-  "lifecycle_status": "proposed",
-  "implementation_status": "not_planned",
+  "lifecycle_status": "verified",
+  "implementation_status": "implemented",
   "idea_ids": [
     "IDEA-000013"
   ],
@@ -15,8 +15,36 @@
     "Owner approval is separate from recommendation."
   ],
   "testing": {
-    "status": "untested"
+    "status": "tested",
+    "outcome": "pass",
+    "refs": [
+      "https://github.com/vixttha/RepoTracelith/actions/runs/48291544429",
+      "https://github.com/vixttha/RepoTracelith/actions/runs/48296034520",
+      "https://github.com/vixttha/RepoTracelith/blob/34217a54115b5b6db8906c7703d13ad85464e89e/planning/v0.0.1.9.md#original-features-and-acceptance-criteria--exact-wording"
+    ]
   },
-  "evidence": [],
+  "evidence": [
+    {
+      "kind": "audit",
+      "claim": "Criterion 1: ordinary. STACK-001, adapter-pilot.ts, docs/STACK.md; limited pilot. Scope: ordinary qualification only; no private live or new release assertion.",
+      "source_sha": "34217a54115b5b6db8906c7703d13ad85464e89e",
+      "source_path": "planning/v0.0.1.9.md",
+      "receipt": "https://github.com/vixttha/RepoTracelith/actions/runs/48291544429"
+    },
+    {
+      "kind": "audit",
+      "claim": "Criterion 2: ordinary. docs/STACK.md official references and explicit limitations. Scope: ordinary qualification only; no private live or new release assertion.",
+      "source_sha": "34217a54115b5b6db8906c7703d13ad85464e89e",
+      "source_path": "planning/v0.0.1.9.md",
+      "receipt": "https://github.com/vixttha/RepoTracelith/actions/runs/48291544429"
+    },
+    {
+      "kind": "audit",
+      "claim": "Criterion 3: ordinary. RT-ERF-001 r1 approved Option C, docs/STACK.md. Scope: ordinary qualification only; no private live or new release assertion.",
+      "source_sha": "34217a54115b5b6db8906c7703d13ad85464e89e",
+      "source_path": "planning/v0.0.1.9.md",
+      "receipt": "https://github.com/vixttha/RepoTracelith/actions/runs/48291544429"
+    }
+  ],
   "release_membership": "NOT_ASSERTED"
 }

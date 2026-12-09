@@ -4,8 +4,8 @@
   "title": "Durable memory records",
   "summary": "Preserve decisions, history and observations in Git.",
   "kind": "capability",
-  "lifecycle_status": "proposed",
-  "implementation_status": "not_planned",
+  "lifecycle_status": "verified",
+  "implementation_status": "implemented",
   "idea_ids": [
     "IDEA-000007",
     "IDEA-000002"
@@ -16,8 +16,36 @@
     "Private memory is never exported to public source."
   ],
   "testing": {
-    "status": "untested"
+    "status": "tested",
+    "outcome": "pass",
+    "refs": [
+      "https://github.com/vixttha/RepoTracelith/actions/runs/48291544429",
+      "https://github.com/vixttha/RepoTracelith/actions/runs/48296034520",
+      "https://github.com/vixttha/RepoTracelith/blob/34217a54115b5b6db8906c7703d13ad85464e89e/planning/v0.0.1.9.md#original-features-and-acceptance-criteria--exact-wording"
+    ]
   },
-  "evidence": [],
+  "evidence": [
+    {
+      "kind": "audit",
+      "claim": "Criterion 1: ordinary. MEMORY-001, AMC02, AMC09. Scope: ordinary qualification only; no private live or new release assertion.",
+      "source_sha": "34217a54115b5b6db8906c7703d13ad85464e89e",
+      "source_path": "planning/v0.0.1.9.md",
+      "receipt": "https://github.com/vixttha/RepoTracelith/actions/runs/48291544429"
+    },
+    {
+      "kind": "audit",
+      "claim": "Criterion 2: ordinary. CLOSE-002, AMC03, AMC05. Scope: ordinary qualification only; no private live or new release assertion.",
+      "source_sha": "34217a54115b5b6db8906c7703d13ad85464e89e",
+      "source_path": "planning/v0.0.1.9.md",
+      "receipt": "https://github.com/vixttha/RepoTracelith/actions/runs/48291544429"
+    },
+    {
+      "kind": "audit",
+      "claim": "Criterion 3: ordinary. MEMORY-001, PACK-005, CLOSE-005; public export denied. Scope: ordinary qualification only; no private live or new release assertion.",
+      "source_sha": "34217a54115b5b6db8906c7703d13ad85464e89e",
+      "source_path": "planning/v0.0.1.9.md",
+      "receipt": "https://github.com/vixttha/RepoTracelith/actions/runs/48291544429"
+    }
+  ],
   "release_membership": "NOT_ASSERTED"
 }

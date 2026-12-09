@@ -4,8 +4,8 @@
   "title": "Relationship map",
   "summary": "Navigate typed project and repository relationships.",
   "kind": "capability",
-  "lifecycle_status": "proposed",
-  "implementation_status": "not_planned",
+  "lifecycle_status": "verified",
+  "implementation_status": "implemented",
   "idea_ids": [
     "IDEA-000005",
     "IDEA-000008"
@@ -16,8 +16,36 @@
     "Cycles and isolated projects render without data loss."
   ],
   "testing": {
-    "status": "untested"
+    "status": "tested",
+    "outcome": "pass",
+    "refs": [
+      "https://github.com/vixttha/RepoTracelith/actions/runs/48291544429",
+      "https://github.com/vixttha/RepoTracelith/actions/runs/48296034520",
+      "https://github.com/vixttha/RepoTracelith/blob/34217a54115b5b6db8906c7703d13ad85464e89e/planning/v0.0.1.9.md#original-features-and-acceptance-criteria--exact-wording"
+    ]
   },
-  "evidence": [],
+  "evidence": [
+    {
+      "kind": "audit",
+      "claim": "Criterion 1: ordinary. MAP-001, GRAPH-006. Scope: ordinary qualification only; no private live or new release assertion.",
+      "source_sha": "34217a54115b5b6db8906c7703d13ad85464e89e",
+      "source_path": "planning/v0.0.1.9.md",
+      "receipt": "https://github.com/vixttha/RepoTracelith/actions/runs/48291544429"
+    },
+    {
+      "kind": "audit",
+      "claim": "Criterion 2: ordinary. GRAPH-003, CLOSE-001. Scope: ordinary qualification only; no private live or new release assertion.",
+      "source_sha": "34217a54115b5b6db8906c7703d13ad85464e89e",
+      "source_path": "planning/v0.0.1.9.md",
+      "receipt": "https://github.com/vixttha/RepoTracelith/actions/runs/48291544429"
+    },
+    {
+      "kind": "audit",
+      "claim": "Criterion 3: ordinary. MAP-001, GRAPH-009, GRAPH-011. Scope: ordinary qualification only; no private live or new release assertion.",
+      "source_sha": "34217a54115b5b6db8906c7703d13ad85464e89e",
+      "source_path": "planning/v0.0.1.9.md",
+      "receipt": "https://github.com/vixttha/RepoTracelith/actions/runs/48291544429"
+    }
+  ],
   "release_membership": "NOT_ASSERTED"
 }
