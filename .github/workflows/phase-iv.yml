@@ -40,7 +40,6 @@ jobs:
           git diff --exit-code HEAD^2 HEAD -- . ':!.github/workflows/arch-observation.yml'
           echo "Merge preview preserves base observation workflow and candidate product tree"
       - name: Replay documentation first actions and check local routes
-        if: github.ref == 'refs/heads/docs/readme-v0.0.1' || github.head_ref == 'docs/readme-v0.0.1'
         run: |
           python - <<'PY'
           from pathlib import Path

@@ -101,5 +101,11 @@ export function parsePortableQuery(input:unknown):PortableQuery{
   const p=structuredClone(input) as PortableQuery;
   check(p&&typeof p==="object"&&!Array.isArray(p)&&Object.keys(p).length===5&&["format","classification","host","revision","query"].every(k=>Object.hasOwn(p,k))&&p.format===1&&p.classification==="private"&&typeof p.host==="string"&&/^[A-Za-z0-9 ._-]{1,80}$/.test(p.host)&&typeof p.revision==="string"&&sha.test(p.revision),"invalid portable query");
   check(p.query&&typeof p.query==="object"&&!Array.isArray(p.query)&&Object.keys(p.query).every(k=>["kind","subjects","at","maxAgeMs","limit","search","since"].includes(k)),"invalid portable query fields");
+  const q=p.query;
+  check(Object.hasOwn(q,"kind")&&Object.hasOwn(q,"at")&&Object.hasOwn(q,"maxAgeMs")&&kinds.includes(q.kind)&&time(q.at)&&Number.isSafeInteger(q.maxAgeMs)&&q.maxAgeMs>=0,"invalid portable query values");
+  check(!Object.hasOwn(q,"limit")||(Number.isInteger(q.limit)&&q.limit!>=1&&q.limit!<=200),"invalid portable limit");
+  check(!Object.hasOwn(q,"subjects")||(Array.isArray(q.subjects)&&q.subjects.length<=200&&new Set(q.subjects).size===q.subjects.length&&q.subjects.every(s=>typeof s==="string"&&(rid.test(s)||uuid.test(s)))),"invalid portable subjects");
+  check(!Object.hasOwn(q,"search")||(q.kind==="overview"&&typeof q.search==="string"&&q.search.length<=200),"invalid portable search");
+  check(!Object.hasOwn(q,"since")||(q.kind==="briefing"&&time(q.since)&&q.since!<=q.at),"invalid portable window");
   return p;
 }
