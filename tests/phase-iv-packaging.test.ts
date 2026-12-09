@@ -1,8 +1,9 @@
 import test,{before,after} from "node:test";
 import assert from "node:assert/strict";
-import {mkdtempSync,rmSync,readFileSync,readdirSync,existsSync} from "node:fs";
+import {mkdtempSync,rmSync,readFileSync,readdirSync,existsSync,writeFileSync} from "node:fs";
 import {tmpdir} from "node:os";
-import {join} from "node:path";
+import {join,dirname} from "node:path";
+import {pathToFileURL} from "node:url";
 import {execFileSync} from "node:child_process";
 import {createHash} from "node:crypto";
 import {packageCandidate,FILES} from "../tools/package-installation.mjs";
@@ -57,4 +58,30 @@ test("PACK-008 candidate manifest and separate authorization",()=>{
  assert.match(read(a,"docs/STACK.md").toString(),/owner selection unrecorded/);
  const dev=JSON.parse(read(a,"package.json")).development_revision;if(dev){assert.equal(manifest.development_revision,dev);assert.throws(()=>packageCandidate(process.cwd(),join(dir,"release"),source,"release"),/development revision/);return;}
  const release=join(dir,"release");packageCandidate(process.cwd(),release,source,"release");const m=JSON.parse(read(release,"package-manifest.json"));assert.equal(m.status,"release_package");assert.equal(m.distribution_authorized,null);assert.equal(m.product_version,"v0.0.1");assert.equal(m.source_commit,source);assert.equal(m.adopter_data,false);assert.deepEqual(m.files,manifest.files);assert.deepEqual(m.generated,manifest.generated);assert.deepEqual(paths(release),paths(a));for(const p of paths(a).filter(p=>p!=="package-manifest.json"))assert.deepEqual(read(release,p),read(a,p));assert.throws(()=>packageCandidate(process.cwd(),join(dir,"invalid"),source,"invalid"));
+});
+
+test("DEC-01 packaged Markdown navigation and version distinction",()=>{
+ const anchors=text=>new Set([...text.matchAll(/^#{1,6} (.+)$/gm)].map(m=>m[1].toLowerCase().replace(/[^\w\- ]/g,"").replaceAll(" ","-")));
+ let count=0;for(const path of FILES.filter(x=>x.endsWith(".md")))for(const m of read(a,path).toString().matchAll(/\]\(([^)]+)\)/g)){
+  if(m[1].includes("://"))continue;const [target,fragment]=m[1].split("#"),dest=target?join(dirname(join(a,path)),target):join(a,path);
+  assert.ok(existsSync(dest),path+" -> "+m[1]);if(fragment)assert.ok(anchors(readFileSync(dest,"utf8")).has(fragment),path+" -> "+m[1]);count++;
+ }
+ assert.ok(count>=15);const meta=JSON.parse(read(a,"package.json"));assert.ok(read(a,"README.md").toString().includes("Current source: development revision "+meta.development_revision));assert.equal(manifest.development_revision,meta.development_revision);
+});
+test("DEC-02 exact documented current candidate example from extracted package",async()=>{
+ const doc=read(a,"docs/PRODUCT.md").toString(),section=doc.split("## Current candidate walkthrough")[1],script=section.match(/\x60\x60\x60js\n([\s\S]*?)\n\x60\x60\x60/)[1];
+ const demo=join(a,"candidate-demo.mjs"),snapshot=join(a,"candidate-demo.json");
+ try{writeFileSync(demo,script,{flag:"wx"});assert.equal(execFileSync(process.execPath,[demo],{cwd:a,encoding:"utf8"}).trim(),"Candidate demo: 17 queries, 1 scoped repository, format 3, no write authority");const parsed=JSON.parse(readFileSync(snapshot,"utf8"));assert.equal(parsed.format,3);assert.equal(parsed.classification,"private");const {parseV3,V3_VIEWS}=await import(pathToFileURL(join(a,"src/dashboard/v3-model.js")).href);const model=await parseV3(readFileSync(snapshot,"utf8"),hash);assert.equal(model.schema_version,3);assert.equal(model.base.source_revision,"a".repeat(40));assert.equal(V3_VIEWS.length,12);assert.equal(new Set([...Object.keys(model.base.views),...Object.keys(model.views)]).size,12);}
+ finally{rmSync(demo,{force:true});rmSync(snapshot,{force:true});}
+});
+
+test("DEC-03 preserved runtime and original generation evidence",()=>{
+ const baseline="621034ea453a52917dec43f5967d56ddb8390249";
+ const diff=execFileSync("git",["diff","--name-only",baseline,source,"--","src/","dashboard/viewer.html","dashboard/viewer.css","dashboard/viewer.js","dashboard/rich-view.js","dashboard/v3-view.js","tools/package-installation.mjs","tools/build-dashboard.mjs","LICENSE","VERSION",".github/workflows/arch-observation.yml","docs/README-DESIGN.md"],{encoding:"utf8"}).trim();
+ assert.equal(diff,"","documentation completion must preserve runtime and historical design");
+ const plan=execFileSync("git",["show",source+":planning/v0.0.1.9.md"],{encoding:"utf8"});
+ const ideas=[...plan.matchAll(/^- \*\*(IDEA-\d{6}) — /gm)].map(m=>m[1]),criteria=[...plan.matchAll(/^\| (FEAT-\d{6})\.(\d+) \(/gm)];
+ assert.equal(ideas.length,14);assert.equal(new Set(ideas).size,14);
+ assert.equal(criteria.length,42);assert.equal(new Set(criteria.map(m=>m[1])).size,15);assert.equal(new Set(criteria.map(m=>m[1]+"."+m[2])).size,42);
+ assert.equal((plan.match(/\| ordinary \|$/gm)??[]).length,39);assert.equal((plan.match(/\| bounded \|$/gm)??[]).length,2);assert.equal((plan.match(/\| open \|$/gm)??[]).length,1);
 });

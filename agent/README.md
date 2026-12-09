@@ -1,4 +1,7 @@
 # Personal agent capabilities — v0.0.0.6
+
+> Historical v0.0.0.6 service preserved below; [current adoption](../intelligence/AGENT.md#development-revision-v0017--universal-agent-adoption) extends it; agent/contract.json retains the original contract.
+
 WP-06 implements a single-lane capability service over canonical memory, discovery and mapping. This is not an LLM agent deployment or host qualification. No external repository writes or private Git persistence.
 ## Session and authority
 openSession requires installation UUID, GitHub repository ID, branch ref and expected revision, and reads the private installation through a caller-supplied host binding. Each operation re-reads the target, grant and exact revision and checks the original content digest. Refresh rechecks the grant and revision after collection before returning staged data, and discards staging on change. Host grant is a trusted boundary declaration, not independently verified authorization. The read grant covers the entire private installation; source scope applies only to refresh. Stage operations require initialized or active lifecycle and a stage grant. No source write or persistence capability. Single-session busy guard prevents overlapping operations; separate sessions require host serialization. Phases identify a same-agent sequential procedure, not independent auditor certification.
