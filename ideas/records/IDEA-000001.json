@@ -9,9 +9,14 @@
     "source": "Owner direction recorded in RepoTracelith planning discussion, 2026-12-08; public-safe paraphrase."
   },
   "lifecycle_status": "captured",
-  "implementation_status": "not_planned",
+  "implementation_status": "implemented",
   "testing": {
-    "status": "untested"
+    "status": "tested",
+    "outcome": "mixed",
+    "refs": [
+      "https://github.com/vixttha/RepoTracelith/blob/34217a54115b5b6db8906c7703d13ad85464e89e/planning/v0.0.1.9.md",
+      "https://github.com/vixttha/RepoTracelith/actions/runs/48296034520"
+    ]
   },
   "importance": "critical",
   "complexity": "high",
@@ -25,5 +30,13 @@
     "Scope growth"
   ],
   "related_ideas": [],
-  "evidence": []
+  "evidence": [
+    {
+      "relation": "supports",
+      "claim": "Evidence mapping: FEAT-000001–015; three peers and shared map. Reconciled against integrated development generation; not a new release or live private qualification.",
+      "repository": "vixttha/RepoTracelith",
+      "commit": "34217a54115b5b6db8906c7703d13ad85464e89e",
+      "path": "planning/v0.0.1.9.md"
+    }
+  ]
 }
