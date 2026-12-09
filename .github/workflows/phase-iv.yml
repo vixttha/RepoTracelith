@@ -40,7 +40,7 @@ jobs:
           git diff --exit-code HEAD^2 HEAD -- . ':!.github/workflows/arch-observation.yml'
           echo "Merge preview preserves base observation workflow and candidate product tree"
       - name: Replay documentation first actions and check local routes
-        if: github.ref == 'refs/heads/docs/readme-v0.0.1'
+        if: github.ref == 'refs/heads/docs/readme-v0.0.1' || github.head_ref == 'docs/readme-v0.0.1'
         run: |
           python - <<'PY'
           from pathlib import Path
@@ -55,7 +55,7 @@ jobs:
               f=Path(p or "README.md")
               assert f.is_file(), target
               if sep: assert fragment in anchors(f.read_text()), target
-          demo=re.search(r'\x60\x60\x60js\n(.*?)\n\x60\x60\x60',text,re.S).group(1)
+          demo=re.search(r'\x60\x60\x60js\n(.*?)\n\x60\x60\x60',Path("docs/PRODUCT.md").read_text(),re.S).group(1)
           p=Path("demo.mjs")
           assert not p.exists()
           try:

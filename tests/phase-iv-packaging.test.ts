@@ -45,7 +45,7 @@ test("PACK-005 exact allowlist and dependency isolation",()=>{
 });
 test("PACK-006 documentation links and limitations",()=>{
  const readme=read(a,"README.md").toString();for(const m of readme.matchAll(/\]\(([^)]+)\)/g))if(!m[1].includes("://"))assert.ok(existsSync(join(a,m[1].split("#")[0]||"README.md")),m[1]);
- assert.match(readme,/pre-adoption candidate/);assert.match(read(a,"docs/PRODUCT.md").toString(),/Unqualified/);assert.match(read(a,"docs/PRODUCT.md").toString(),/Recover rather than retry/);
+ assert.match(readme,/pre-adoption evaluation/);assert.match(read(a,"docs/PRODUCT.md").toString(),/Unqualified/);assert.match(read(a,"docs/PRODUCT.md").toString(),/Recover rather than retry/);
 });
 test("PACK-007 clean-room package runtime without Git checkout",()=>{
  assert.ok(!existsSync(join(a,".git")));
