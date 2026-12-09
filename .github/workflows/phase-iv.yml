@@ -44,6 +44,7 @@ jobs:
       - name: Compare exact engineering baseline and candidate
         run: |
           git fetch --no-tags origin 55171b89b165c365d97b4f7ff4fed35863143f0c
+          git fetch --no-tags origin 621034ea453a52917dec43f5967d56ddb8390249
           mkdir "$RUNNER_TEMP/erf-baseline"
           git archive 55171b89b165c365d97b4f7ff4fed35863143f0c | tar -x -C "$RUNNER_TEMP/erf-baseline"
           node tests/refinement-benchmark.mjs "$RUNNER_TEMP/erf-baseline"
