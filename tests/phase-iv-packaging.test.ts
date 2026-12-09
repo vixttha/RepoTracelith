@@ -25,9 +25,11 @@ test("PACK-002 pinned inventory and usable scripts",()=>{
  assert.deepEqual(Object.keys(JSON.parse(read(a,"package.json")).scripts),["build:dashboard"]);
  assert.ok(!existsSync(join(a,"tools/package-installation.mjs")));
 });
-test("PACK-003 unapproved distribution remains blocked",()=>{
- assert.equal(manifest.license_approval,false);assert.equal(manifest.distribution_authorized,false);assert.ok(!existsSync(join(a,"LICENSE")));
- assert.match(read(a,"docs/RIGHTS.md").toString(),/No license selected/);
+test("PACK-003 approved license included without publication",()=>{
+ assert.equal(manifest.license_approval,true);assert.equal(manifest.license,"PolyForm Strict 1.0.0");assert.equal(manifest.distribution_authorized,false);
+ assert.equal(JSON.parse(read(a,"package.json")).license,"SEE LICENSE IN LICENSE");
+ const license=read(a,"LICENSE");assert.deepEqual(license,execFileSync("git",["show",source+":LICENSE"]));assert.equal(execFileSync("git",["rev-parse",source+":LICENSE"],{encoding:"utf8"}).trim(),"90abd0e6c64a135f42451762337a397bf27f4862");
+ assert.match(read(a,"docs/RIGHTS.md").toString(),/PolyForm Strict 1\.0\.0 selected by the owner/);
 });
 test("PACK-004 reproducible extracted bytes",()=>{
  assert.deepEqual(paths(a),paths(b));for(const p of paths(a))assert.equal(hash(read(a,p)),hash(read(b,p)),p);
