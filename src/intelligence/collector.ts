@@ -90,7 +90,7 @@ export function intelligenceTransport(token:string,fetcher:typeof fetch=fetch):T
 
 /** Scope-bound native collection. No ambient repository authority or arbitrary query routes. */
 export function nativeSourceTransport(token:string,scope:string[],fetcher:typeof fetch=fetch):Transport{
-  if(!Array.isArray(scope)||scope.length>1000||new Set(scope).size!==scope.length||scope.some(s=>typeof s!=="string"||!rid.test(s)))throw Error("invalid native scope");
+  if(!Array.isArray(scope)||scope.length>10000||new Set(scope).size!==scope.length||scope.some(s=>typeof s!=="string"||!rid.test(s)))throw Error("invalid native scope");
   const allowed=new Set(scope),send=intelligenceTransport(token,fetcher);
   return async url=>{
     const u=new URL(url),m=/^\/repositories\/([1-9][0-9]{0,19})(?:\/(.*))?$/.exec(u.pathname);

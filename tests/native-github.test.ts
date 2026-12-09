@@ -3,23 +3,23 @@ import assert from "node:assert/strict";
 import {createHash} from "node:crypto";
 import {initialMemory,INSTALL_REF} from "../src/installation/core.ts";
 import {nativeSourceTransport,collectIntelligence} from "../src/intelligence/collector.ts";
-import {previewNativeRefresh} from "../src/installation/github.ts";
+import {githubReadHost,previewNativeRefresh} from "../src/installation/github.ts";
 const repo="github.com:101",rev="b".repeat(40),at="2026-02-01T00:00:00.000Z",token="synthetic-native-test";
 const base="https://api.github.com/repositories/101";
 const data={id:101,full_name:"demo/source",archived:false,visibility:"public",description:null,default_branch:"main"};
 const response=(body,status=200,headers={})=>new Response(JSON.stringify(body),{status,headers});
-const fixture=()=>{
- const plan=initialMemory({repository:"github.com:999",sourceRepository:"github.com:555",sourceCommit:"a".repeat(40),scope:[repo],approvalReference:"synthetic",installationId:"00000000-0000-4000-8000-000000000001",schemaVersion:3});
+const fixture=(scope=[repo])=>{
+ const plan=initialMemory({repository:"github.com:999",sourceRepository:"github.com:555",sourceCommit:"a".repeat(40),scope,approvalReference:"synthetic",installationId:"00000000-0000-4000-8000-000000000001",schemaVersion:3});
  const raw=JSON.stringify(plan.memory),bytes=Buffer.from(raw),blob=createHash("sha1").update("blob "+bytes.length+"\0").update(bytes).digest("hex");
- let refs=0;const flags={change:false,public:false};const calls=[];
+ let refs=0;const flags={change:false,public:false,changeDuringRead:false};const calls=[];
  const fetcher=async(url,opts)=>{calls.push(url);assert.equal(opts.method,"GET");assert.equal(opts.redirect,"error");assert.equal(opts.headers.Authorization,"Bearer "+token);
  if(url.endsWith("/repositories/999"))return response({id:999,private:!flags.public,visibility:flags.public?"public":"private",full_name:"demo/private"});
- if(url.endsWith("/git/ref/heads/RepoTracelith")){refs++;return response({ref:INSTALL_REF,object:{type:"commit",sha:flags.change&&refs>1?"c".repeat(40):rev}});}
+ if(url.endsWith("/git/ref/heads/RepoTracelith")){refs++;return response({ref:INSTALL_REF,object:{type:"commit",sha:(flags.change&&refs>2||flags.changeDuringRead&&refs>1)?"c".repeat(40):rev}});}
  if(url.includes("/contents/state/memory.json?ref="))return response({type:"file",path:"state/memory.json",encoding:"base64",size:bytes.length,sha:blob,content:bytes.toString("base64")});
  if(url===base)return response(data);
  throw Error("unexpected URL");
  };
- return {cfg:{target:plan.target,reference:"synthetic",scope:[repo],sourceRead:true},flags,calls,fetcher,raw};
+ return {cfg:{target:plan.target,reference:"synthetic",scope,sourceRead:true},flags,calls,fetcher,raw};
 };
 const request={scope:[repo],resources:["repository"],at,maxAgeMs:0,force:true};
 test("NGI-01 explicit scope, GET, redirect denial",async()=>{let calls=0;const t=nativeSourceTransport(token,[repo],async(url,opts)=>{calls++;assert.equal(opts.method,"GET");assert.equal(opts.redirect,"error");assert.equal(opts.headers.Authorization,"Bearer "+token);return response(data);});await t(base);for(const url of ["https://example.com/repositories/101",base.replace("101","102"),base+"/issues?state=all&page=1&per_page=100&extra=x",base+"/branches?page=1&page=1&per_page=100",base+"/actions/secrets",base+"/commits/main/comments",base+"/commits/main/status",base+"#x",base+"/branches?page=21&per_page=100"])await assert.rejects(t(url));assert.equal(calls,1);});
@@ -27,8 +27,12 @@ test("NGI-02 all eight resource routes and query contracts",async()=>{const t=na
 test("NGI-03 scope snapshot and invalid configurations",async()=>{const scope=[repo],t=nativeSourceTransport(token,scope,async()=>response(data));scope.push("github.com:102");await assert.rejects(t(base.replace("101","102")));assert.throws(()=>nativeSourceTransport(token,[repo,repo]));assert.throws(()=>nativeSourceTransport("",[repo]));});
 test("NGI-04 provider identity mismatch is unknown",async()=>{const t=nativeSourceTransport(token,[repo],async()=>response({...data,id:102}));const b=await collectIntelligence({scope:[repo],revision:rev,at,resources:["repository","branch"]},t);assert.equal(b.records.length,0);assert.ok(b.coverage.every(c=>c.status==="unknown"));assert.equal(b.requests,1);});
 test("NGI-05 denied and rate-limited data remain unknown",async()=>{for(const status of [401,403,404,429]){const t=nativeSourceTransport(token,[repo],async()=>response({},status,status===429?{"retry-after":"90"}:{}));const b=await collectIntelligence({scope:[repo],revision:rev,at,resources:["repository","branch"]},t);assert.equal(b.records.length,0);assert.ok(b.coverage.every(c=>c.status==="unknown"));assert.equal(b.requests,1);const primary=b.coverage.find(c=>c.kind==="repository");assert.equal(primary.error,status===429?"rate_limit":"missing_scope");assert.equal(b.coverage.find(c=>c.kind==="branch").error,"unresolved");if(status===429)assert.equal(primary.retry_after_seconds,90);}});
-test("NGI-06 private preview exact revision and no writes",async()=>{const f=fixture(),p=await previewNativeRefresh(token,f.cfg,rev,request,f.fetcher);assert.equal(p.status,"preview_not_committed");assert.equal(p.classification,"private");assert.equal(p.revision,rev);assert.equal(p.batch.records[0].repository,repo);assert.equal(p.batch.coverage[0].status,"complete");assert.ok(!JSON.stringify(p).includes(token));assert.ok(!Object.hasOwn(p,"next"));assert.equal(f.calls.filter(s=>s.includes("/git/ref/")).length,2);});
+test("NGI-06 private preview exact revision and no writes",async()=>{const f=fixture(),p=await previewNativeRefresh(token,f.cfg,rev,request,f.fetcher);assert.equal(p.status,"preview_not_committed");assert.equal(p.classification,"private");assert.equal(p.revision,rev);assert.equal(p.batch.records[0].repository,repo);assert.equal(p.batch.coverage[0].status,"complete");assert.ok(!JSON.stringify(p).includes(token));assert.ok(!Object.hasOwn(p,"next"));assert.equal(f.calls.filter(s=>s.includes("/git/ref/")).length,4);});
 test("NGI-07 stale revision and scope rejected before collection",async()=>{const f=fixture();await assert.rejects(previewNativeRefresh(token,f.cfg,"c".repeat(40),request,f.fetcher),/stale/);await assert.rejects(previewNativeRefresh(token,f.cfg,rev,{...request,scope:["github.com:102"]},f.fetcher));assert.ok(!f.calls.includes(base));});
 test("NGI-08 concurrent head change discards preview",async()=>{const f=fixture();f.flags.change=true;await assert.rejects(previewNativeRefresh(token,f.cfg,rev,request,f.fetcher),/changed during preview/);});
 test("NGI-09 public memory and missing source permission denied",async()=>{const f=fixture();f.flags.public=true;await assert.rejects(previewNativeRefresh(token,f.cfg,rev,request,f.fetcher));await assert.rejects(previewNativeRefresh(token,{...f.cfg,sourceRead:false},rev,request,f.fetcher));assert.ok(!f.calls.includes(base));});
 test("NGI-10 pagination and bounded request receipts",async()=>{let calls=0;const t=nativeSourceTransport(token,[repo],async(url)=>{calls++;if(url===base)return response(data);return response([{name:"main",commit:{sha:rev},protected:false}],200,{link:"<"+base+"/branches?per_page=100&page=2>; rel=\"next\""});});const b=await collectIntelligence({scope:[repo],revision:rev,at,resources:["repository","branch"],maxRequests:2},t);assert.equal(calls,2);assert.equal(b.requests,2);assert.equal(b.coverage.find(c=>c.kind==="branch").status,"partial");});
+
+test("NGI-11 full private scope required even at native host boundary",async()=>{const f=fixture([repo,"github.com:102"]);const cfg={...f.cfg,scope:[repo]};await assert.rejects(githubReadHost(token,cfg,f.fetcher).read(cfg.target),/full private read scope/);await assert.rejects(previewNativeRefresh(token,cfg,rev,request,f.fetcher),/full private read scope/);assert.ok(!f.calls.includes(base));});
+test("NGI-12 native read rejects head movement inside memory read",async()=>{const f=fixture();f.flags.changeDuringRead=true;await assert.rejects(previewNativeRefresh(token,f.cfg,rev,request,f.fetcher),/changed during read/);assert.ok(!f.calls.includes(base));});
+test("NGI-13 installation-size grant and bounded subset collection",async()=>{const scope=Array.from({length:10000},(_,i)=>"github.com:"+(i+101));const t=nativeSourceTransport(token,scope,async()=>response(data));assert.equal((await t(base)).status,200);assert.throws(()=>nativeSourceTransport(token,[...scope,"github.com:999999"]));const f=fixture([repo,"github.com:102"]);const p=await previewNativeRefresh(token,f.cfg,rev,request,f.fetcher);assert.deepEqual(p.batch.scope,[repo]);assert.ok(!f.calls.includes("https://api.github.com/repositories/102"));});

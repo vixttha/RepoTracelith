@@ -44,8 +44,11 @@ export function githubReadHost(token:string,config:{target:Target;reference:stri
     let memory:any,memory_json:string;try{memory_json=new TextDecoder("utf-8",{fatal:true}).decode(bytes);memory=JSON.parse(memory_json);}catch{throw Error("invalid memory JSON");}
     const rich=memory?.schema_version===2||memory?.schema_version===3;if(rich)validateHistory(memory);else validate(memory);const m=rich?memory.legacy:memory;
     if(m.installation.id!==target.installationId||m.installation.repository!==target.repository||m.installation.ref!==target.ref||cfg.scope.some(id=>!m.scope.repositories.includes(id)))throw Error("installation binding mismatch");
+    if(cfg.scope.length!==m.scope.repositories.length)throw Error("full private read scope required");
     // Recheck repository identity and privacy after reads; no claim of atomic visibility.
     if(await describe()!==full)throw Error("repository changed during read");
+    const finalRef=await get(base+"/git/ref/heads/RepoTracelith");
+    if(finalRef.ref!==INSTALL_REF||finalRef.object?.type!=="commit"||finalRef.object.sha!==revision)throw Error("installation changed during read");
     return {repository:target.repository,ref:target.ref,revision,memory,memory_json,grant:{target:structuredClone(target),read:true,stage:false,sourceRead:cfg.sourceRead,reference:cfg.reference,scope:[...cfg.scope]}};
   },...(cfg.sourceRead?{transport:githubTransport(token,fetcher),intelligenceTransport:nativeSourceTransport(token,cfg.scope,fetcher)}:{})};
 }
@@ -60,7 +63,7 @@ export async function previewNativeRefresh(token:string,config:Parameters<typeof
   if(h.schema_version!==2&&h.schema_version!==3)throw Error("rich memory required");
   validateHistory(h);
   if(!["initialized","active"].includes(h.legacy.installation.lifecycle)||cfg.scope.length!==h.legacy.scope.repositories.length)throw Error("full active private scope required");
-  const result=await stageSynchronization(h,before.revision,q,cfg.scope,nativeSourceTransport(token,cfg.scope,fetcher));
+  const result=await stageSynchronization(h,before.revision,q,cfg.scope,nativeSourceTransport(token,q.scope,fetcher));
   const after=await host.read(cfg.target);
   if(after.revision!==before.revision||(after as any).memory_json!==(before as any).memory_json)throw Error("installation changed during preview");
   return {classification:"private" as const,status:"preview_not_committed" as const,revision:before.revision,plan:result.plan,reused:result.reused,changes:result.changes,batch:result.batch};
