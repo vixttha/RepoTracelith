@@ -97,3 +97,5 @@ Independent development workspaces, not product dependencies:
 Report the exact revision, expected behavior and redacted output. Keep credentials, private memory and raw diagnostics out of public reports.
 
 [PolyForm Strict License 1.0.0](LICENSE) permits qualifying uses under its terms; general modification, redistribution and commercial use are not granted. See [rights and distribution](docs/RIGHTS.md) for details.
+
+Development revision v0.0.1.6 adds host-invocable automated synchronization, per-repository policy, fair budget allocation and private synchronization health. See [synchronization](synchronization/README.md).
