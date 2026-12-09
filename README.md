@@ -95,7 +95,7 @@ const { memory } = initialMemory({
 
 const overview = queryIntelligence(memory, revision, {
   kind: "overview",
-  at: "2026-12-08T00:00:00Z",
+  at: "2026-12-08T00:00:00.000Z",
   maxAgeMs: 0
 });
 console.log(overview.result.repositories.total);
