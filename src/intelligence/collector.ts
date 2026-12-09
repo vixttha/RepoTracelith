@@ -87,3 +87,24 @@ export function intelligenceTransport(token:string,fetcher:typeof fetch=fetch):T
   if(typeof token!=="string"||!token.trim()||token.length>2000||/\s/.test(token))throw Error("invalid credential");
   return async url=>{const u=new URL(url);if(u.origin!=="https://api.github.com"||u.username||u.password||u.hash||!/^\/repositories\/[1-9][0-9]{0,19}(?:\/(?:branches|tags|releases|issues|pulls|commits\/[A-Za-z0-9._%/-]+|git\/(?:commits|trees|blobs)\/[a-f0-9]{40}))?$/.test(u.pathname)||u.pathname.includes("..")||/%(?!2F)/i.test(u.pathname))throw Error("endpoint denied");const p=await fetcher(url,{method:"GET",redirect:"error",headers:{Accept:"application/vnd.github+json",Authorization:"Bearer "+token,"X-GitHub-Api-Version":"2026-03-10"},signal:AbortSignal.timeout(15000)});const reader=p.body?.getReader();let n=0;const chunks:Uint8Array[]=[];if(reader)try{for(;;){const {done,value}=await reader.read();if(done)break;n+=value.byteLength;if(n>4*1024*1024){await reader.cancel();throw Error("response limit");}chunks.push(value);}}finally{reader.releaseLock();}let body:unknown=null;try{body=JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(Buffer.concat(chunks)));}catch{if(p.status===200)throw Error("invalid response");}return {status:p.status,headers:Object.fromEntries(p.headers),body};};
 }
+
+/** Scope-bound native collection. No ambient repository authority or arbitrary query routes. */
+export function nativeSourceTransport(token:string,scope:string[],fetcher:typeof fetch=fetch):Transport{
+  if(!Array.isArray(scope)||scope.length>1000||new Set(scope).size!==scope.length||scope.some(s=>typeof s!=="string"||!rid.test(s)))throw Error("invalid native scope");
+  const allowed=new Set(scope),send=intelligenceTransport(token,fetcher);
+  return async url=>{
+    const u=new URL(url),m=/^\/repositories\/([1-9][0-9]{0,19})(?:\/(.*))?$/.exec(u.pathname);
+    if(u.origin!=="https://api.github.com"||u.username||u.password||u.hash||!m||!allowed.has("github.com:"+m[1]))throw Error("native scope denied");
+    const route=m[2]??"",p=u.searchParams;
+    const exact=(keys:string[])=>p.size===keys.length&&keys.every(k=>p.getAll(k).length===1);
+    const list=["branches","tags","releases","issues","pulls"].includes(route);
+    if(list){
+      const state=route==="issues"||route==="pulls";
+      if(!exact(state?["per_page","page","state"]:["per_page","page"])||p.get("per_page")!=="100"||!/^(?:[1-9]|1[0-9]|20)$/.test(p.get("page")??"")||(state&&p.get("state")!=="all"))throw Error("native query denied");
+    }else if(/^git\/trees\/[a-f0-9]{40}$/.test(route)){
+      if(!exact(["recursive"])||p.get("recursive")!=="1")throw Error("native query denied");
+    }else if(p.size!==0||!(route===""||/^git\/(?:commits|blobs)\/[a-f0-9]{40}$/.test(route)||/^commits\/[A-Za-z0-9._%/-]+$/.test(route)))throw Error("native endpoint denied");
+    // The existing transport also rejects redirects, unsafe paths and excess response bytes.
+    return send(url);
+  };
+}

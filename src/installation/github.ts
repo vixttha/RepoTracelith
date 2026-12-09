@@ -1,7 +1,10 @@
 import { createHash } from "node:crypto";
 import { validate } from "../memory/core.ts";
 import { validateHistory } from "../memory/history.ts";
-import { intelligenceTransport } from "../intelligence/collector.ts";
+import type { History } from "../memory/history.ts";
+import { stageSynchronization } from "../synchronization/core.ts";
+import type { RefreshRequest } from "../synchronization/core.ts";
+import { nativeSourceTransport } from "../intelligence/collector.ts";
 import { INSTALL_REF } from "./core.ts";
 import type { Target } from "./core.ts";
 import type { Host } from "../agent/core.ts";
@@ -44,5 +47,21 @@ export function githubReadHost(token:string,config:{target:Target;reference:stri
     // Recheck repository identity and privacy after reads; no claim of atomic visibility.
     if(await describe()!==full)throw Error("repository changed during read");
     return {repository:target.repository,ref:target.ref,revision,memory,memory_json,grant:{target:structuredClone(target),read:true,stage:false,sourceRead:cfg.sourceRead,reference:cfg.reference,scope:[...cfg.scope]}};
-  },...(cfg.sourceRead?{transport:githubTransport(token,fetcher),intelligenceTransport:intelligenceTransport(token,fetcher)}:{})};
+  },...(cfg.sourceRead?{transport:githubTransport(token,fetcher),intelligenceTransport:nativeSourceTransport(token,cfg.scope,fetcher)}:{})};
+}
+
+/** A private, revision-bound preview; no remote mutation and no raw memory or token in the result. */
+export async function previewNativeRefresh(token:string,config:Parameters<typeof githubReadHost>[1],expectedRevision:string,request:RefreshRequest,fetcher:typeof fetch=fetch){
+  const cfg=structuredClone(config),q=structuredClone(request);
+  if(!sha.test(expectedRevision)||!cfg.sourceRead||!Array.isArray(q.scope)||q.scope.some(id=>!cfg.scope.includes(id)))throw Error("native preview denied");
+  const host=githubReadHost(token,cfg,fetcher);
+  const before=await host.read(cfg.target),h=before.memory as History;
+  if(before.revision!==expectedRevision)throw Error("stale expected revision");
+  if(h.schema_version!==2&&h.schema_version!==3)throw Error("rich memory required");
+  validateHistory(h);
+  if(!["initialized","active"].includes(h.legacy.installation.lifecycle)||cfg.scope.length!==h.legacy.scope.repositories.length)throw Error("full active private scope required");
+  const result=await stageSynchronization(h,before.revision,q,cfg.scope,nativeSourceTransport(token,cfg.scope,fetcher));
+  const after=await host.read(cfg.target);
+  if(after.revision!==before.revision||(after as any).memory_json!==(before as any).memory_json)throw Error("installation changed during preview");
+  return {classification:"private" as const,status:"preview_not_committed" as const,revision:before.revision,plan:result.plan,reused:result.reused,changes:result.changes,batch:result.batch};
 }
