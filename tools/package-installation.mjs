@@ -31,7 +31,7 @@ export function packageCandidate(root,out,source,mode="candidate"){
   const viewer="dashboard/repotracelith.html";
   execFileSync(process.execPath,[join(out,"tools/build-dashboard.mjs"),join(out,viewer)],{cwd:out,stdio:["ignore","pipe","pipe"]});
   const generated=[{path:viewer,sha256:hash(readFileSync(join(out,viewer)))}];
-  writeFileSync(join(out,"package-manifest.json"),JSON.stringify({source_commit:source,product_version:version,npm_version:npmVersion,status:mode==="release"?"release_package":"development_candidate_not_release",adopter_data:false,license:"PolyForm Strict 1.0.0",license_approval:true,distribution_authorized:mode==="release",files:inventory,generated},null,2)+"\n",{flag:"wx"});
+  writeFileSync(join(out,"package-manifest.json"),JSON.stringify({source_commit:source,product_version:version,npm_version:npmVersion,status:mode==="release"?"release_package":"development_candidate_not_release",adopter_data:false,license:"PolyForm Strict 1.0.0",license_approval:true,distribution_authorized:mode==="release"?null:false,files:inventory,generated},null,2)+"\n",{flag:"wx"});
   return inventory;
 }
 if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url)packageCandidate(process.cwd(),process.argv[2],process.argv[3],process.argv[4]);
