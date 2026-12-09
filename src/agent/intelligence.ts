@@ -59,8 +59,9 @@ function suggestions(view:ReturnType<typeof historyView>,profiles:any[],pending:
 export function queryIntelligence(history:History,revision:string,query:Query,pending:Pending="none"){return evaluateQuery(history,revision,query,pending);}
 /** Snapshot confined to one synchronous read operation; no global cache or caller-supplied projection. */
 export function createIntelligenceContext(history:History,revision:string,at:string,age:number,pending:Pending="none"){
- const snapshot=structuredClone(history);let view:ReturnType<typeof historyView>|undefined;
- const get=()=>view??=historyView(snapshot,revision,at,age,"private");
+ // Validate the original before cloning: structuredClone can drop non-JSON fields.
+ const view=historyView(history,revision,at,age,"private"),snapshot=structuredClone(history);
+ const get=()=>view;
  return Object.freeze({projection:()=>structuredClone(get()),query:(q:Query)=>{const request=structuredClone(q);check(request.at===at&&request.maxAgeMs===age,"query context clock mismatch");return evaluateQuery(snapshot,revision,request,pending,get);}});
 }
 function evaluateQuery(history:History,revision:string,query:Query,pending:Pending,projection?:()=>ReturnType<typeof historyView>){

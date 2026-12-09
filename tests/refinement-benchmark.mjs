@@ -5,6 +5,8 @@ import {Session} from "node:inspector";
 import {pathToFileURL} from "node:url";
 import {resolve} from "node:path";
 import {createHash} from "node:crypto";
+import {stateV3,end,since} from "./dashboard-v3-fixture.mjs";
+import {QUERY_KINDS,CONTEXT_PROFILES} from "../src/agent/intelligence.ts";
 import {fixture,r,id} from "./dashboard-fixture.mjs";
 import {mock,revision,at,later} from "./intelligence-fixture.mjs";
 import {migrateV1,appendBatch} from "../src/memory/history.ts";
@@ -26,3 +28,21 @@ for(const count of [2,25,100,199]){
  const options={scope:[r],at:later,maxAgeMs:0,force:true};const a=mock(),b=mock(),x=await old.stage(h,revision,options,m.scope.repositories,a.transport),y=await next.stage(h,revision,options,m.scope.repositories,b.transport);assert.deepEqual(x,y);assert.deepEqual(a.calls,b.calls);console.log("RT_ERF_SYNC "+JSON.stringify({repositories:count,requests:a.calls.length,reused:x.reused.length,parity:true}));
 }
 await post("Profiler.disable");inspector.disconnect();
+// Compare original and refined semantics on advanced memory, confirmed membership,
+// conflicting decisions, blockers, handoffs and pending-recovery states.
+const h3=await stateV3(),age=86400000,facilities={runtime:true,sourceRead:true,stage:true,writePort:true,active:true};
+let queryCases=0,adoptionCases=0,exportCases=0;
+for(const pending of ["none","not_applied","conflict","unknown"]){
+ for(const kind of QUERY_KINDS){
+  const q={kind,at:end,maxAgeMs:age,limit:3,...(kind==="project"?{subjects:[id(2)]}:kind==="compare"?{subjects:[r,id(2)]}:{}),...(["activity","accomplishments","briefing"].includes(kind)?{since}:{})};
+  assert.deepEqual(next.query(h3,revision,q,pending),old.query(h3,revision,q,pending),kind+" "+pending);queryCases++;
+ }
+ for(const profile of CONTEXT_PROFILES){
+  const p={format:1,classification:"private",host:"Other",revision,profile,at:end,maxAgeMs:age,limit:3,...(["project","assignment","continuation"].includes(profile)?{subjects:[r]}:{})};
+  assert.deepEqual(stable(next.adopt(h3,revision,p,pending,facilities)),stable(old.adopt(h3,revision,p,pending,facilities)),profile+" "+pending);adoptionCases++;
+ }
+ assert.deepEqual(next.dash(h3,revision,end,age,"private",since,pending),old.dash(h3,revision,end,age,"private",since,pending));exportCases++;
+ assert.deepEqual(next.rich(h3,revision,end,age,"private",pending),old.rich(h3,revision,end,age,"private",pending));exportCases++;
+}
+console.log("RT_ERF_ADVANCED_PARITY "+JSON.stringify({queryCases,adoptionCases,exportCases,total:queryCases+adoptionCases+exportCases,parity:true}));
+

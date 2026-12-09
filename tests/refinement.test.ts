@@ -1,5 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import {openPortfolio} from "../src/integration/core.ts";
+import {createFixture,target} from "./integration-git-fixture.mjs";
 import {fixture,id,r,r2} from "./dashboard-fixture.mjs";
 import {migrateV1,historyView,appendBatch} from "../src/memory/history.ts";
 import {queryIntelligence,createIntelligenceContext,QUERY_KINDS,adoptionContext} from "../src/agent/intelligence.ts";
@@ -16,3 +18,6 @@ test("ERF-04 immutable constants and prerequisite planning",()=>{assert.throws((
 test("ERF-05 offline dashboard deterministic and canonical input unchanged",()=>{const h=base(),before=JSON.stringify(h);assert.deepEqual(exportRich(h,revision,later,0,"private"),exportRich(h,revision,later,0,"private"));assert.deepEqual(exportDashboard(h,revision,later,0,"private",at),exportDashboard(h,revision,later,0,"private",at));assert.equal(JSON.stringify(h),before);});
 
 test("ERF-06 immutable operation context and projection scope cannot be replaced",()=>{const c=createIntelligenceContext(base(),revision,later,0);assert.throws(()=>{c.projection=()=>({profiles:[]});});assert.equal(c.projection().profiles.length,2);});
+
+test("ERF-07 original non-JSON memory shape is rejected before projection snapshot",()=>{const h=base();Object.defineProperty(h.legacy.projects[0],"hidden",{value:"synthetic",enumerable:false});const q={kind:"overview",at:later,maxAgeMs:0};assert.throws(()=>queryIntelligence(h,revision,q));assert.throws(()=>createIntelligenceContext(h,revision,later,0));assert.throws(()=>exportRich(h,revision,later,0,"private"));});
+test("ERF-08 rich readback rejects extra undefined field even if raw digest matches",async()=>{const f=createFixture(base());try{const original=f.host.read;f.host.read=async t=>{const row=await original(t);row.memory.unexpected=undefined;return row;};await assert.rejects(openPortfolio(f.host,target),/invalid history envelope/);assert.equal(f.head(),f.root);}finally{f.cleanup();}});

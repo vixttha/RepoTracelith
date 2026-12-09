@@ -101,7 +101,7 @@ export async function openPortfolio(host:IntegrationHost,target:Target){
   async function capture(expected?:string){
     const actual=await host.read(structuredClone(bound));const raw=(actual as any).memory_json;
     const m=actual.memory as any;
-    if(isHistory(m))exactHistory(m,raw);
+    if(isHistory(m)){validateHistory(m);exactHistory(m,raw);}
     else {validate(m);if(raw!==undefined&&!same(JSON.parse(raw),m))throw Error("canonical bytes mismatch");}
     const verified=await readBoundInstallation({read:async()=>({...actual,memory:legacyOf(m)})},bound);
     const r={...verified,memory:structuredClone(m),memory_json:raw as string|undefined};
