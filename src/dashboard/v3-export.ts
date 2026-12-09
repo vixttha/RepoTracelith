@@ -6,6 +6,7 @@ import type {History} from "../memory/history.ts";
 import {queryIntelligence} from "../agent/intelligence.ts";
 import {advancedView,advancedResult} from "../memory/advanced.ts";
 import {time} from "../intelligence/collector.ts";
+import {synchronizationHealth} from "../synchronization/core.ts";
 const hash=(s:string)=>createHash("sha256").update(s).digest("hex");
 const unique=<T>(a:T[])=>[...new Set(a)];
 const scrub=(v:any):any=>Array.isArray(v)?v.map(scrub):v&&typeof v==="object"?Object.fromEntries(Object.entries(v).filter(([k])=>!["approval_reference","authority_reference","v1_json"].includes(k)).map(([k,x])=>[k,scrub(x)])):v;
@@ -37,6 +38,7 @@ export function exportDashboard(h:History,revision:string,at:string,age:number,d
  const timelineClocks=new Map(base.views.timeline.map(r=>[r.id,timelineClock(r)]));
  base.views.timeline.sort((a,b)=>String(timelineClocks.get(b.id)).localeCompare(String(timelineClocks.get(a.id)))||a.id.localeCompare(b.id));
  const comparison:any[]=[];
+ const syncHealth=new Map(synchronizationHealth(h,revision,at,age).map(r=>[r.repository,r]));
  const workAll=query("work"),continuityAll=query("continuity");const repoWork=new Map(workAll.repositories.items.map(p=>[p.id,p])),continuityById=new Map(continuityAll.subjects.items.map(p=>[p.id,p]));
  const resources=(p:any)=>p.resources.reduce((acc,r)=>{const k=r.conflict?"conflict":r.coverage.some(c=>c.status!=="complete")?"incomplete":r.stale?"stale":"complete";acc[k]++;return acc;},{complete:0,incomplete:0,stale:0,conflict:0});
  // Per-subject engine queries avoid treating a globally truncated list as complete.
@@ -54,7 +56,7 @@ export function exportDashboard(h:History,revision:string,at:string,age:number,d
   if(versions.length>200)throw Error("dashboard version list exceeds bound; narrow source scope");
   const c={id,label:labels.get(id)!,open_issues:sum("open_issues"),open_pulls:sum("open_pulls"),active_blockers:h.schema_version===3?handoff.active_blockers.total:null,checkpoint,coverage:cov,versions};comparison.push(c);
   views.comparison.push(make(id,c.label,"Recorded versions: "+(versions.join(", ")||"unknown").slice(0,1500),cov.conflict?"conflict":cov.incomplete?"incomplete":cov.stale?"stale":"recorded",[id],c,"comparison"));
-  const s=handoff.next_action,actionSubject=s===null?null:handoff.applicable_checkpoints.items[0]?.records.items[0]?.subject.id??null,detail={subject:id,legacy_checkpoint:own?.checkpoint??null,checkpoint_state:checkpoint,next_action_subject:actionSubject,advanced_memory_available:handoff.available,applicable_checkpoints:handoff.applicable_checkpoints,stale_checkpoints:handoff.stale_checkpoints,stale_handoffs:handoff.stale_handoffs,active_blockers:handoff.active_blockers,work:handoff.work,unfinished:own?.unfinished??null,decisions:handoff.decisions,approvals:handoff.approvals,next_action:s,continuation_authority:false,pending,reference_limit:"First 1000 distinct record references available as links; inspect memory library for remaining records."};
+  const s=handoff.next_action,actionSubject=s===null?null:handoff.applicable_checkpoints.items[0]?.records.items[0]?.subject.id??null,detail={subject:id,legacy_checkpoint:own?.checkpoint??null,checkpoint_state:checkpoint,next_action_subject:actionSubject,advanced_memory_available:handoff.available,applicable_checkpoints:handoff.applicable_checkpoints,stale_checkpoints:handoff.stale_checkpoints,stale_handoffs:handoff.stale_handoffs,active_blockers:handoff.active_blockers,work:handoff.work,unfinished:own?.unfinished??null,decisions:handoff.decisions,approvals:handoff.approvals,next_action:s,continuation_authority:false,pending,synchronization:{scheduler:"not_attested",repositories:memberIds.map(r=>syncHealth.get(r)).filter(Boolean).slice(0,20),total:memberIds.length,truncated:memberIds.length>20},reference_limit:"First 1000 distinct record references available as links; inspect memory library for remaining records."};
   // Full group detail can exceed row budget; expose bounded IDs and totals rather than duplicate memory bodies.
   const refs=(x:any)=>({total:x.total,truncated:x.truncated,groups:x.items.map(g=>({key:g.key,conflict:g.conflict,records:{total:g.records.total,truncated:g.records.truncated,ids:g.records.items.map(r=>r.id)}}))});
   const links:string[]=[];for(const k of ["applicable_checkpoints","stale_checkpoints","stale_handoffs","active_blockers","work","decisions","approvals"]){detail[k]=refs(detail[k]);links.push(...detail[k].groups.flatMap(g=>g.records.ids));}

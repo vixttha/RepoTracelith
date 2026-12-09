@@ -1,7 +1,7 @@
 name: v0.0.1 candidate verification
 on:
   push:
-    branches: ['checkpoint/v0.0.1', 'docs/readme-v0.0.1', 'checkpoint/v0.0.1.1', 'checkpoint/v0.0.1.2', 'checkpoint/v0.0.1.3', 'checkpoint/v0.0.1.4', 'checkpoint/v0.0.1.5', main]
+    branches: ['checkpoint/v0.0.1', 'docs/readme-v0.0.1', 'checkpoint/v0.0.1.1', 'checkpoint/v0.0.1.2', 'checkpoint/v0.0.1.3', 'checkpoint/v0.0.1.4', 'checkpoint/v0.0.1.5', 'checkpoint/v0.0.1.6', main]
   pull_request:
     branches: [main]
 permissions:

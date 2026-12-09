@@ -5,8 +5,8 @@ import type { Host } from "../agent/core.ts";
 import { validate,append } from "../memory/core.ts";
 import { parseSnapshot,MAX_BYTES } from "../dashboard/model.ts";
 import { readHistory,validateHistory,appendBatch,appendLegacy,migrateAdvanced,appendAdvanced } from "../memory/history.ts";
-import { stageSynchronization,planRefresh,planScheduledRefresh } from "../synchronization/core.ts";
-import type { RefreshRequest,ScheduledRefresh } from "../synchronization/core.ts";
+import { stageSynchronization,planRefresh,planScheduledRefresh,planAutomation,stageAutomation,synchronizationHealth } from "../synchronization/core.ts";
+import type { RefreshRequest,ScheduledRefresh,AutomationPolicy,AutomationTrigger } from "../synchronization/core.ts";
 import { queryIntelligence,parsePortableQuery } from "../agent/intelligence.ts";
 import type { Query } from "../agent/intelligence.ts";
 import { exportRich } from "../dashboard/export.ts";
@@ -183,6 +183,9 @@ export async function openPortfolio(host:IntegrationHost,target:Target){
       return {revision:r.revision,classification:"private",sha256:createHash("sha256").update(json).digest("hex"),json,...(isHistory(r.memory)?{limitations:"legacy-only snapshot; use richSnapshot"}:{})};
     }),
     plan:(request:RefreshRequest)=>{const q=structuredClone(request);return lane(async()=>{const r=await capture();if(!r.grant.sourceRead)throw Error("source scope denied");return planRefresh(history(r),q,r.grant.scope);});},
+    automationPlan:(policy:AutomationPolicy,trigger:AutomationTrigger)=>{const p=structuredClone(policy),t=structuredClone(trigger);return lane(async()=>{const r=await capture();if(!r.grant.sourceRead)throw Error("source scope denied");return {classification:"private",revision:r.revision,pending:!port||await load()?"unknown":"none",...planAutomation(history(r),p,t,r.grant.scope)};});},
+    synchronizationHealth:(at:string,age:number)=>lane(async()=>{const r=await capture();return {classification:"private",revision:r.revision,pending:!port||await load()?"unknown":"none",scheduler:"not_attested",repositories:synchronizationHealth(history(r),r.revision,at,age)};}),
+    automationSync:(expected:string,approval:string,policy:AutomationPolicy,trigger:AutomationTrigger)=>{const p=structuredClone(policy),t=structuredClone(trigger);return lane(async()=>{let staged:Awaited<ReturnType<typeof stageAutomation>>|undefined;const result=await apply(expected,approval,async r=>{if(!r.grant.sourceRead||typeof host.transport!=="function")throw Error("source scope denied");staged=await stageAutomation(history(r),r.revision,p,t,r.grant.scope,(host as any).intelligenceTransport??host.transport);return staged.batch?pendingFor(r,staged.next,"history_sync",staged.batch.id):null;});return {classification:"private",...result,automation:staged?.automation??null,requests:staged?.batch?.requests??0,coverage:result.status==="committed"?staged?.batch?.coverage??[]:[],reused:result.status==="committed"?staged?.reused??[]:[],changes:result.status==="committed"?staged?.changes??[]:[],staged_not_committed:!!staged?.batch&&result.status!=="committed"};});},
     scheduledPlan:(request:ScheduledRefresh)=>{const q=structuredClone(request);return lane(async()=>{const r=await capture();if(!r.grant.sourceRead)throw Error("source scope denied");return {revision:r.revision,pending:!port||await load()?"unknown":"none",...planScheduledRefresh(history(r),q,r.grant.scope)};});},
     scheduledSync:(expected:string,approval:string,request:ScheduledRefresh)=>{const q=structuredClone(request);return lane(async()=>{
       let schedule:ReturnType<typeof planScheduledRefresh>|undefined;
