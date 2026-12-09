@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test tests/memory.test.ts tests/discovery.test.ts tests/mapping.test.ts tests/agent.test.ts tests/dashboard.test.ts tests/integration.test.ts tests/installation.test.ts tests/intelligence.test.ts tests/history.test.ts tests/advice.test.ts tests/experience.test.ts tests/synchronization.test.ts tests/phase-iv-advice.test.ts tests/phase-iv-metadata.test.ts tests/phase-iv-capacity.test.ts tests/phase-iv-packaging.test.ts tests/phase-iv-acceptance.test.ts tests/phase-iv-closure.test.ts tests/revision-001.test.ts tests/deep-intelligence.test.ts tests/advanced-memory.test.ts",
+    "test": "node --test tests/memory.test.ts tests/discovery.test.ts tests/mapping.test.ts tests/agent.test.ts tests/dashboard.test.ts tests/integration.test.ts tests/installation.test.ts tests/intelligence.test.ts tests/history.test.ts tests/advice.test.ts tests/experience.test.ts tests/synchronization.test.ts tests/phase-iv-advice.test.ts tests/phase-iv-metadata.test.ts tests/phase-iv-capacity.test.ts tests/phase-iv-packaging.test.ts tests/phase-iv-acceptance.test.ts tests/phase-iv-closure.test.ts tests/revision-001.test.ts tests/deep-intelligence.test.ts tests/advanced-memory.test.ts tests/dashboard-v3.test.ts",
     "build:dashboard": "node tools/build-dashboard.mjs",
     "test:browser": "node tests/dashboard-browser.mjs"
   },
@@ -13,5 +13,5 @@
   "version": "0.0.1",
   "product_version": "v0.0.1",
   "license": "SEE LICENSE IN LICENSE",
-  "development_revision": "v0.0.1.3"
+  "development_revision": "v0.0.1.4"
 }

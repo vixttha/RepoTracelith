@@ -2,3 +2,20 @@
 
 .richWorkspace{display:grid;grid-template-columns:180px minmax(0,1fr);gap:20px;margin-top:24px}.richWorkspace nav{display:flex;flex-direction:column;align-self:start;position:sticky;top:12px}.richWorkspace nav button{text-align:left}.richContent{min-width:0}.pager{display:flex;gap:8px;margin:16px 0}#richGraph:empty{display:none}#richDetail button{margin:4px;overflow-wrap:anywhere}@media(max-width:850px){.richWorkspace{grid-template-columns:1fr}.richWorkspace nav{position:static;flex-direction:row;flex-wrap:wrap}}
 .richLegend{display:flex;flex-wrap:wrap;gap:8px;padding:8px}.richLegend span{border:1px solid var(--line);padding:4px 8px;border-radius:6px}svg line.observed{stroke:#8196b1;stroke-dasharray:2 3}svg line.historical{stroke:#aebdd0;stroke-dasharray:9 5}svg line.disputed{stroke:#f19797;stroke-dasharray:2 5;stroke-width:3}svg line.owner_confirmed{stroke-width:2.5}
+
+:root[data-theme=light]{color-scheme:light;--bg:#f5f7fb;--panel:#fff;--line:#cbd5e1;--text:#172235;--muted:#475569;--accent:#075c4c}
+:root[data-theme=light] button,:root[data-theme=light] input,:root[data-theme=light] select{background:#fff}
+:root[data-theme=light] .warning{color:#854d0e}
+:root[data-theme=light] svg rect{fill:#e4edf5;stroke:#075c4c}
+:root[data-density=compact] .rowcard,:root[data-density=compact] .metric,:root[data-density=compact] .panel{padding:8px}
+#v3Controls{margin:12px 0;display:grid;gap:10px;min-width:0}
+#dbSubjects{display:block;max-width:100%;width:100%}
+.dbScroll{overflow:auto;max-width:100%;margin:10px 0}
+.dbTable{border-collapse:collapse;width:100%;font-size:13px}
+.dbTable th,.dbTable td{border:1px solid var(--line);padding:8px;text-align:left;vertical-align:top;overflow-wrap:anywhere}
+.dbTable th{background:var(--panel)}
+svg .dbBar.provider{fill:#3974d9;stroke:none}svg .dbBar.observation{fill:#319c85;stroke:none}svg .dbBar.record{fill:#c58b38;stroke:none}
+svg g[role=button]{cursor:pointer}svg g[role=button]:focus rect{stroke-width:4}
+#dbExtras button{margin:4px}
+#richDetail details{border-bottom:1px solid var(--line);padding:7px 0}
+#richDetail summary{cursor:pointer}
