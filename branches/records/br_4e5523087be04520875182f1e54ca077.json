@@ -1,0 +1,22 @@
+{
+  "activity": "Unknown",
+  "completion": "Unknown",
+  "disposition": "Unknown",
+  "first_seen": "2026-12-09T07:40:37.476580+00:00",
+  "historical_role": "Unknown",
+  "id": "br_4e5523087be04520875182f1e54ca077",
+  "identity_state": "observed",
+  "integration": "Unknown",
+  "last_observation": "obs_b85cc4d6af65443c86a17107c44a80e1",
+  "last_seen": "2026-12-09T07:40:37.476580+00:00",
+  "name": "fix/issue-2-conflicting-open-work-advice",
+  "possible_predecessors": [],
+  "presence": "present",
+  "previous_names": [],
+  "purpose": "Unknown",
+  "repository_id": "repo_f56c7272cdf54bb4bab90d131478bb5a",
+  "restrictions": "Unknown",
+  "schema_version": 1,
+  "system_branch": false,
+  "tip": "989113f4ec3ee1773efc4a0f12b65dc048153c7a"
+}

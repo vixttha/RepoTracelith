@@ -1,0 +1,15 @@
+{
+  "after": {
+    "name": "fix/issue-2-conflicting-open-work-advice",
+    "presence": "present",
+    "tip": "989113f4ec3ee1773efc4a0f12b65dc048153c7a"
+  },
+  "before": null,
+  "branch_id": "br_4e5523087be04520875182f1e54ca077",
+  "id": "evt_7c2696c21dea434594008dbeff361b52",
+  "kind": "discovered",
+  "observation_id": "obs_b85cc4d6af65443c86a17107c44a80e1",
+  "recorded_at": "2026-12-09T07:40:37.476580+00:00",
+  "repository_id": "repo_f56c7272cdf54bb4bab90d131478bb5a",
+  "schema_version": 1
+}
