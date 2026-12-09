@@ -104,3 +104,7 @@ Retain the original installation version and source pin as provenance. The first
 ## Development revision v0.0.1.1
 
 The product release remains v0.0.1. This checkpoint adds a portfolio briefing, cross-view dashboard subject filtering, explicit schedule-slot orchestration and a private portable query envelope. See [agent intelligence](../intelligence/AGENT.md), [dashboard](../dashboard/EXPERIENCE.md) and [synchronization](../synchronization/README.md). These are development additions, not contents of the original official release. Named-host qualification, live GitHub writes and actual scheduler installation remain unverified. The original 107-technique README design is retained; README HQ installation is pending its authorized distribution.
+
+## Development revision v0.0.1.2
+
+Deep Portfolio Intelligence adds activity, accomplishments, continuity, decisions and focus queries without changing canonical memory, the official product version or the published ZIP. See [agent query semantics](../intelligence/AGENT.md#development-revision-v0012). These queries use recorded evidence only; they cannot recover unrecorded coding tasks or approvals, infer exact event times from scans, or certify actual productivity. Provide explicit UTC window boundaries for daily/weekly reports. No live integration or named-host qualification is claimed.
