@@ -1,0 +1,63 @@
+name: Self-dogfooding ordinary evaluation
+on:
+  push:
+    branches: [self-dogfooding]
+permissions:
+  contents: read
+  issues: read
+  pull-requests: read
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405
+        with:
+          python-version: '3.12'
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: c62d4b9241dfc29447b15d35568192cba713885b
+          path: catalog-candidate
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 69deb7b9877208703e64dbc17f99bc5f51aae4ff
+          path: catalog-original
+          persist-credentials: false
+      - name: Check candidate catalog and original record preservation
+        run: |
+          (cd catalog-candidate && python -B tools/library.py check)
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          a,b=Path("catalog-original"),Path("catalog-candidate")
+          counts={}
+          for kind in ("ideas","features"):
+              x=sorted((a/kind/"records").glob("*.json"));y=sorted((b/kind/"records").glob("*.json"))
+              assert [p.name for p in x]==[p.name for p in y]
+              counts[kind]=len(x)
+              for p,q in zip(x,y):
+                  original,current=json.loads(p.read_text()),json.loads(q.read_text())
+                  for k,v in original.items():
+                      if k not in ("lifecycle_status","implementation_status","testing","evidence"):
+                          assert current[k]==v,(p.name,k)
+                  assert current["evidence"][:len(original["evidence"])]==original["evidence"]
+          assert counts=={"ideas":14,"features":15}
+          features=[json.loads(p.read_text()) for p in (b/"features/records").glob("*.json")]
+          assert sum(len(f["acceptance_criteria"]) for f in features)==42
+          assert sum(f["lifecycle_status"]=="verified" for f in features)==12
+          assert sum(f["testing"]["outcome"]=="mixed" for f in features)==3
+          print("CATALOG_RECEIPT "+json.dumps({"original": "69deb7b9877208703e64dbc17f99bc5f51aae4ff","candidate":"c62d4b9241dfc29447b15d35568192cba713885b","ideas":14,"features":15,"criteria":42,"verified_features":12,"mixed_features":3,"original_fields_preserved":True}))
+          PY
+      - name: Public-product read-only self-dogfooding
+        env:
+          RT_NATIVE_TOKEN: ${{ github.token }}
+          RT_PRODUCT_SOURCE: 34217a54115b5b6db8906c7703d13ad85464e89e
+        run: node tests/self-dogfood.mjs
