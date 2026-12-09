@@ -38,6 +38,15 @@ function collectEvents(h:History,v:View,repoIds:Set<string>,subjectIds:Set<strin
  // Provider events are unique by resource identity, not scan count or updated_at.
  // A later incompatible report cannot silently pick a winning timestamp.
  const provider=new Map<string,{event:Omit<Event,"id">;disputed:boolean}>();
+ const providerFact=(e:Evidence):{kind:string;at:string}|null=>{
+  if(e.kind==="pull"&&e.data.state==="closed"&&e.data.merge_evidence==="reported_merged"&&typeof e.data.merged_at==="string")return {kind:"reported_merge",at:e.data.merged_at};
+  if(e.kind==="release"&&!e.data.draft&&typeof e.data.published_at==="string")return {kind:e.data.prerelease?"reported_prerelease":"reported_release",at:e.data.published_at};
+  return null;
+ };
+ const corroborate=(p:{event:Omit<Event,"id">;disputed:boolean},e:Evidence,locs:Loc[],receipts:string[],ambiguous=false)=>{
+  const fact=providerFact(e);if(ambiguous||!fact||p.event.kind!==fact.kind||p.event.at!==fact.at)p.disputed=true;
+  p.event.after.push(...locs);p.event.receipts=unique([...p.event.receipts,...receipts]);
+ };
  for(const [group,times] of [...indexed].sort(([a],[b])=>cmp(a,b))){
   let prior:Frame|undefined;
   for(const [clock,scans] of [...times].sort(([a],[b])=>cmp(a,b))){
@@ -51,7 +60,8 @@ function collectEvents(h:History,v:View,repoIds:Set<string>,subjectIds:Set<strin
    if(conflict||!complete.length||ordered.some(s=>s.coverage.status!=="complete")){
     if(clock>since)gaps.push({subject:sample.repository,resource:sample.kind,observed_at:clock,status:conflict?"conflict":"incomplete",receipts});
     // Do not bridge disputed clocks as if an unambiguous transition occurred.
-    if(conflict){prior=undefined;for(const e of ordered.flatMap(s=>s.records)){const p=provider.get(evidenceKey(e));if(p)p.disputed=true;}}
+    if(conflict)prior=undefined;
+    for(const s of ordered)for(const e of s.records){const p=provider.get(evidenceKey(e));if(p){const f=providerFact(e);if(conflict||!f||f.kind!==p.event.kind||f.at!==p.event.at)corroborate(p,e,[loc(s.batch,e)],[s.batch.id],conflict);}}
     continue;
    }
    const current:Frame={clock,receipts,records:new Map()};
@@ -61,22 +71,17 @@ function collectEvents(h:History,v:View,repoIds:Set<string>,subjectIds:Set<strin
     const kind=before?classify(before.record,e):prior?"newly_observed":"first_observation";
     if(kind&&clock>since)emit({subject:e.repository,kind,key:k,at:clock,clock:"observation",observed_at:clock,event_at:e.event_at,before:before?.locs??[],after:state.locs,receipts:unique([...(prior?.receipts??[]),...receipts]),record_ids:[],detail:{resource:e.kind,previous_complete_at:prior?.clock??null,before:before?.record.data??null,after:e.data,interpretation:"observed state, not exact change time"}});
     const pk=evidenceKey(e),existing=provider.get(pk);
-    let eventKind:string|null=null,eventAt:string|null=null;
-    if(e.kind==="pull"&&e.data.state==="closed"&&e.data.merge_evidence==="reported_merged"&&typeof e.data.merged_at==="string"){eventKind="reported_merge";eventAt=e.data.merged_at;}
-    if(e.kind==="release"&&!e.data.draft&&typeof e.data.published_at==="string"){eventKind=e.data.prerelease?"reported_prerelease":"reported_release";eventAt=e.data.published_at;}
-    if(eventKind&&eventAt&&eventAt<=clock){
-     if(existing){
-      if(existing.event.kind!==eventKind||existing.event.at!==eventAt)existing.disputed=true;
-      else{existing.event.after.push(...state.locs);existing.event.receipts=unique([...existing.event.receipts,...receipts]);}
-     }else provider.set(pk,{disputed:false,event:{subject:e.repository,kind:eventKind,key:k,at:eventAt,clock:"provider",observed_at:clock,event_at:eventAt,before:[],after:[...state.locs],receipts:[...receipts],record_ids:[],detail:{resource:e.kind,provider_record:e.data,interpretation:"provider-reported event, not independently verified"}}});
-    }else if(existing)existing.disputed=true;
+    const fact=providerFact(e);
+    if(existing)corroborate(existing,e,state.locs,receipts,!!fact&&fact.at>clock);
+    else if(fact&&fact.at<=clock)provider.set(pk,{disputed:false,event:{subject:e.repository,kind:fact.kind,key:k,at:fact.at,clock:"provider",observed_at:clock,event_at:fact.at,before:[],after:[...state.locs],receipts:[...receipts],record_ids:[],detail:{resource:e.kind,provider_record:e.data,interpretation:"provider-reported event, not independently verified"}}});
+    else if(fact&&clock>since)gaps.push({subject:e.repository,resource:e.kind,observed_at:clock,status:"invalid_provider_event_clock",receipts,key:k,evidence:state.locs});
    }
    if(prior&&clock>since)for(const [k,state] of prior.records)if(!current.records.has(k))emit({subject:state.record.repository,kind:"not_observed_in_complete_scan",key:k,at:clock,clock:"observation",observed_at:clock,event_at:null,before:state.locs,after:[],receipts:unique([...prior.receipts,...receipts]),record_ids:[],detail:{resource:state.record.kind,previous_complete_at:prior.clock,interpretation:"absence in complete scan, not confirmed deletion"}});
    prior=current;
   }
  }
  for(const {event,disputed} of provider.values())if(event.at>since&&event.at<=at){
-  if(disputed)gaps.push({subject:event.subject,resource:event.detail.resource,observed_at:event.observed_at,status:"disputed_provider_event",receipts:event.receipts,key:event.key});
+  if(disputed)gaps.push({subject:event.subject,resource:event.detail.resource,observed_at:event.observed_at,status:"disputed_provider_event",receipts:event.receipts,key:event.key,evidence:event.after});
   else emit(event);
  }
  for(const e of v.timeline){
@@ -109,8 +114,9 @@ export function deepResult(h:History,v:View,q:{kind:string;at:string;since?:stri
  const coverage=profiles.map(p=>({subject:p.id,resources:bounded(p.coverage,limit)}));
  const context=()=>{
   const rows=[...profiles.map(p=>({id:p.id,label:p.label,kind:"repository",owner:p.owner_priority,development:p.version_evidence.recorded_development,work:p.work,coverage:p.coverage})),...projects.map(p=>({id:p.id,label:p.title,kind:"project",owner:p.owner.find((g:any)=>g.key.endsWith(":priority"))??null,development:[],work:null,coverage:[]}))];
+  const development=new Map<string,any[]>();for(const e of v.timeline)if(e.kind==="development"&&subjectIds.has(e.record.subject.id)){const id=e.record.subject.id;if(!development.has(id))development.set(id,[]);development.get(id)!.push(e.record);}
   return rows.map(p=>{
-   const ds=v.timeline.filter(e=>e.kind==="development"&&e.record.subject.id===p.id).map(e=>e.record);
+   const ds=development.get(p.id)??[];
    const replaced=new Set(ds.flatMap(d=>d.supersedes)),current=ds.filter(d=>!replaced.has(d.id));
    const checkpoints=current.filter(d=>d.kind==="checkpoint"),clock=checkpoints.map(d=>d.at).sort(cmp).at(-1)??null;
    const latest=checkpoints.filter(d=>d.at===clock).sort((a,b)=>cmp(a.id,b.id));
@@ -131,11 +137,13 @@ export function deepResult(h:History,v:View,q:{kind:string;at:string;since?:stri
   }
   const rank=(p:any)=>{const g=p?.owner_priority,values=g?.records?.map(r=>r.value)??[];return !g?.conflict&&values.length&&values.every(x=>x===values[0])?({high:0,medium:1,low:2}[values[0]]??3):3;};
   const suggestions=[...advice,...extra].map(a=>({...a,owner_priority:byId.get(a.subject)?.owner_priority??null})).sort((a,b)=>a.priority===1||b.priority===1?a.priority-b.priority||cmp(digest(a),digest(b)):rank(byId.get(a.subject))-rank(byId.get(b.subject))||a.priority-b.priority||cmp(digest(a),digest(b)));
-  return {suggestions:bounded(suggestions,limit),pending,ranking:null,ordering:"Reconcile owner/checkpoint conflicts first; then explicit subject priority and action category. Project priority is not inherited by repositories."};
+  return {suggestions:bounded(suggestions,limit),owner_priorities:bounded(rows.map(p=>({id:p.id,priority:p.owner_priority})),limit),pending,ranking:null,ordering:"Reconcile owner/checkpoint conflicts first; then explicit subject priority and action category. Project priority is not inherited by repositories."};
  }
  const {events,gaps}=collectEvents(h,v,repoIds,subjectIds,since,q.at);
- const projectRows=projects.map(p=>{const members=unique<string>(p.confirmed_members).filter(id=>repoIds.has(id));return {id:p.id,title:p.title,members:bounded(members,limit),counts:counts(events.filter(e=>e.subject===p.id||members.includes(e.subject)))};});
- const repositoryRows=profiles.map(p=>({id:p.id,label:p.label,counts:counts(events.filter(e=>e.subject===p.id)),owner_priority:p.owner_priority}));
+ const selectedEvents=q.kind==="accomplishments"?events.filter(meaningful):events;
+ const bySubject=new Map<string,Event[]>();for(const e of selectedEvents){if(!bySubject.has(e.subject))bySubject.set(e.subject,[]);bySubject.get(e.subject)!.push(e);}
+ const projectRows=projects.map(p=>{const members=unique<string>(p.confirmed_members).filter(id=>repoIds.has(id));return {id:p.id,title:p.title,members:bounded(members,limit),counts:counts([p.id,...members].flatMap(id=>bySubject.get(id)??[]))};});
+ const repositoryRows=profiles.map(p=>({id:p.id,label:p.label,counts:counts(bySubject.get(p.id)??[]),owner_priority:p.owner_priority}));
  const window={since,at:q.at,interval:"(since, at]",membership:"as_of_query_time",coverage:"recorded evidence only; provider event clocks and observation clocks are distinct"};
- return {window,counts:counts(events),repositories:bounded(repositoryRows,limit),projects:bounded(projectRows,limit),events:bounded(q.kind==="accomplishments"?events.filter(meaningful):events,limit),uncertain_collections:bounded(gaps,limit),coverage:bounded(coverage,limit),limitations:["Categories are not additive measures of completed work; provider events and recorded milestones may describe the same work.","No commit counts, exact branch movement times, deleted-ref assertions or inferred production version.","Project totals use current confirmed membership, not historical attribution. Missing coverage is not zero activity."]};
+ return {window,counts:counts(selectedEvents),repositories:bounded(repositoryRows,limit),projects:bounded(projectRows,limit),events:bounded(selectedEvents,limit),uncertain_collections:bounded(gaps,limit),coverage:bounded(coverage,limit),limitations:["Categories are not additive measures of completed work; provider events and recorded milestones may describe the same work.","No commit counts, exact branch movement times, deleted-ref assertions or inferred production version.","Project totals use current confirmed membership, not historical attribution. Missing coverage is not zero activity."]};
 }
