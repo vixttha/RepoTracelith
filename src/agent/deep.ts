@@ -64,7 +64,7 @@ function collectEvents(h:History,v:View,repoIds:Set<string>,subjectIds:Set<strin
     let eventKind:string|null=null,eventAt:string|null=null;
     if(e.kind==="pull"&&e.data.state==="closed"&&e.data.merge_evidence==="reported_merged"&&typeof e.data.merged_at==="string"){eventKind="reported_merge";eventAt=e.data.merged_at;}
     if(e.kind==="release"&&!e.data.draft&&typeof e.data.published_at==="string"){eventKind=e.data.prerelease?"reported_prerelease":"reported_release";eventAt=e.data.published_at;}
-    if(eventKind&&eventAt){
+    if(eventKind&&eventAt&&eventAt<=clock){
      if(existing){
       if(existing.event.kind!==eventKind||existing.event.at!==eventAt)existing.disputed=true;
       else{existing.event.after.push(...state.locs);existing.event.receipts=unique([...existing.event.receipts,...receipts]);}
@@ -104,7 +104,7 @@ function counts(events:Event[]){
 }
 export function deepResult(h:History,v:View,q:{kind:string;at:string;since?:string;limit?:number},profiles:any[],projects:any[],advice:any[],pending:string){
  const limit=q.limit??50,repoIds=new Set<string>(profiles.map(p=>p.id)),subjectIds=new Set<string>([...repoIds,...projects.map(p=>p.id)]);
- const since=q.since??new Date(Date.parse(q.at)-86400000).toISOString();
+ const since=q.since??new Date(Math.max(-8640000000000000,Date.parse(q.at)-86400000)).toISOString();
  const decisionData=()=>decisions(v,subjectIds,limit);
  const coverage=profiles.map(p=>({subject:p.id,resources:bounded(p.coverage,limit)}));
  const context=()=>{
