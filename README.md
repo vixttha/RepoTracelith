@@ -49,7 +49,7 @@ Open the extracted `dashboard/repotracelith.html` directly. The fictional sample
 
 [Checksum instructions](docs/PRODUCT.md#verify-the-official-download) · [Frozen release source](https://github.com/vixttha/RepoTracelith/tree/b2d38b302b0f7d832e40ee718fe1cb9bd0626375)
 
-This homepage is maintained independently of the published product. The release tag and its archived package remain the v0.0.1 authority. Development revision v0.0.1.1 adds portfolio briefings, subject filtering, scheduled-sync orchestration and portable queries; see [operation and recovery](docs/PRODUCT.md#development-revision-v0011). These additions are not in the frozen v0.0.1 ZIP.
+This homepage is maintained independently of the published product. The release tag and its archived package remain the v0.0.1 authority. Development revision v0.0.1.1 adds portfolio briefings, subject filtering, scheduled-sync orchestration and portable queries; see [operation and recovery](docs/PRODUCT.md#development-revision-v0011). Development revision v0.0.1.2 adds [deep portfolio intelligence](docs/PRODUCT.md#development-revision-v0012): meaningful activity, accomplishment reports, continuity, decision history and focus suggestions. These additions are not in the frozen v0.0.1 ZIP.
 
 ## Private adoption
 
