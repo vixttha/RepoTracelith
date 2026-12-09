@@ -1,7 +1,7 @@
-name: Phase IV candidate verification
+name: v0.0.1 candidate verification
 on:
   push:
-    branches: ['checkpoint/v0.0.0.15', 'checkpoint/v0.0.0.16', 'checkpoint/v0.0.0.17']
+    branches: ['checkpoint/v0.0.1']
 permissions:
   contents: read
   actions: read
@@ -49,7 +49,7 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         id: upload
         with:
-          name: phase-iv-development-candidate
+          name: repotracelith-v0.0.1-candidate
           path: |
             dist/
             ${{ runner.temp }}/repotracelith-package/
