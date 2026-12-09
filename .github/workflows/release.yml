@@ -1,17 +1,14 @@
 name: Publish RepoTracelith v0.0.1
 on:
-  workflow_dispatch:
-    inputs:
-      source_sha:
-        description: Exact verified main commit to publish as v0.0.1
-        required: true
-        type: string
+  push:
+    branches: ['checkpoint/v0.0.1']
+    paths: ['.github/workflows/release.yml']
 permissions:
   contents: read
   actions: read
 jobs:
   publish:
-    if: github.ref == 'refs/heads/main'
+    if: github.repository == 'vixttha/RepoTracelith' && github.ref == 'refs/heads/checkpoint/v0.0.1'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
@@ -22,28 +19,29 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
+          ref: b2d38b302b0f7d832e40ee718fe1cb9bd0626375
           persist-credentials: false
       - name: Retrieve exact verified main release assets
         env:
           GH_TOKEN: ${{ github.token }}
-          SOURCE_SHA: ${{ inputs.source_sha }}
+          SOURCE_SHA: b2d38b302b0f7d832e40ee718fe1cb9bd0626375
         run: |
           set -euo pipefail
-          test "$SOURCE_SHA" = "$GITHUB_SHA"
           test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
           test "$(cat VERSION)" = v0.0.1
-          run="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/phase-iv.yml/runs?head_sha=$SOURCE_SHA&event=push&status=success" --jq '.workflow_runs | map(select(.head_branch == "main" and .conclusion == "success")) | first | .id // empty')"
-          test -n "$run"
+          run=48211220567
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run" --jq '.head_sha + " " + .head_branch + " " + .event + " " + .conclusion' | grep -Fx "$SOURCE_SHA main push success"
           mkdir "$RUNNER_TEMP/release-assets"
           gh run download "$run" --name repotracelith-v0.0.1-release-assets --dir "$RUNNER_TEMP/release-assets"
           cd "$RUNNER_TEMP/release-assets"
           sha256sum -c repotracelith-v0.0.1.zip.sha256
           digest="$(sha256sum repotracelith-v0.0.1.zip | cut -d ' ' -f1)"
+          test "$digest" = "0422e06b7308a50e213854fcf154bd4708de16a5ce8f7a781fb4f18e84990889"
           python "$GITHUB_WORKSPACE/tools/phase-iv-evidence.py" zip repotracelith-v0.0.1.zip "$digest" "$SOURCE_SHA" --mode release
       - name: Publish exact verified assets
         env:
           GH_TOKEN: ${{ github.token }}
-          SOURCE_SHA: ${{ inputs.source_sha }}
+          SOURCE_SHA: b2d38b302b0f7d832e40ee718fe1cb9bd0626375
         run: |
           set -euo pipefail
           test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$SOURCE_SHA"
