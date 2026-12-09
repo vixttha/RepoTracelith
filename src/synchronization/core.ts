@@ -66,3 +66,19 @@ export async function stageSynchronization(h:History,revision:string,request:Ref
   validateBatch(batch,allowed);
   return {plan,reused,changes:summarizeChanges(h,batch),batch,next:appendBatch(h,batch,revision,revision,q.at)};
 }
+
+export type ScheduledRefresh=RefreshRequest&{startAt:string;intervalMs:number};
+/** One current UTC slot, no backfill. A recorded attempt is not a success. */
+export function planScheduledRefresh(h:History,request:ScheduledRefresh,allowed:string[]){
+  const q=structuredClone(request),{startAt,intervalMs,...refresh}=q;
+  check(time(startAt)&&time(q.at)&&Number.isSafeInteger(intervalMs)&&intervalMs>=60000&&intervalMs<=30*86400000,"invalid schedule");
+  planRefresh(h,refresh,allowed);
+  const now=Date.parse(q.at),start=Date.parse(startAt);
+  if(now<start)return {slot:null,next_at:startAt,attempted:[],eligible:[],plan:null};
+  const slot=new Date(start+Math.floor((now-start)/intervalMs)*intervalMs).toISOString();
+  const resources=q.resources??[...kinds];
+  const attempted=q.scope.filter(repository=>resources.every(kind=>h.batches.some(i=>i.ingested_at<=q.at&&i.batch.observed_at>=slot&&i.batch.observed_at<=q.at&&i.batch.coverage.some(c=>c.repository===repository&&c.kind===kind))));
+  const eligible=q.scope.filter(r=>!attempted.includes(r));
+  const plan=planRefresh(h,{...refresh,scope:eligible},allowed);
+  return {slot,next_at:new Date(Date.parse(slot)+intervalMs).toISOString(),attempted,eligible,plan};
+}

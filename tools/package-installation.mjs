@@ -18,6 +18,8 @@ export function packageCandidate(root,out,source,mode="candidate"){
   if(mode==="release"&&checkpoint)throw Error("release packaging requires product version");
   const npmVersion=checkpoint?"0.0.0-"+checkpoint[1]:"0.0.1";
   const meta=JSON.parse(git(["show",source+":package.json"]).toString("utf8"));
+  if(meta.development_revision!==undefined&&(!/^v0\.0\.1\.[1-9][0-9]*$/.test(meta.development_revision)||version!=="v0.0.1"))throw Error("invalid development revision");
+  if(mode==="release"&&meta.development_revision)throw Error("development revision cannot be release packaged");
   if(meta.version!==npmVersion||meta.product_version!==version||meta.private!==true||meta.license!=="SEE LICENSE IN LICENSE"||Object.keys(meta.dependencies??{}).length||Object.keys(meta.devDependencies??{}).length)throw Error("package metadata or dependencies mismatch");
   mkdirSync(out,{recursive:false,mode:0o700});const inventory=[];
   for(const path of FILES){
@@ -31,7 +33,7 @@ export function packageCandidate(root,out,source,mode="candidate"){
   const viewer="dashboard/repotracelith.html";
   execFileSync(process.execPath,[join(out,"tools/build-dashboard.mjs"),join(out,viewer)],{cwd:out,stdio:["ignore","pipe","pipe"]});
   const generated=[{path:viewer,sha256:hash(readFileSync(join(out,viewer)))}];
-  writeFileSync(join(out,"package-manifest.json"),JSON.stringify({source_commit:source,product_version:version,npm_version:npmVersion,status:mode==="release"?"release_package":"development_candidate_not_release",adopter_data:false,license:"PolyForm Strict 1.0.0",license_approval:true,distribution_authorized:mode==="release"?null:false,files:inventory,generated},null,2)+"\n",{flag:"wx"});
+  writeFileSync(join(out,"package-manifest.json"),JSON.stringify({source_commit:source,product_version:version,...(meta.development_revision?{development_revision:meta.development_revision}:{}),npm_version:npmVersion,status:mode==="release"?"release_package":"development_candidate_not_release",adopter_data:false,license:"PolyForm Strict 1.0.0",license_approval:true,distribution_authorized:mode==="release"?null:false,files:inventory,generated},null,2)+"\n",{flag:"wx"});
   return inventory;
 }
 if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url)packageCandidate(process.cwd(),process.argv[2],process.argv[3],process.argv[4]);

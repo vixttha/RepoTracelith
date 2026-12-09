@@ -25,4 +25,4 @@ export async function parseRich(text,hash){
   ok(await hash(env.projection)===env.sha256);
   return validateProjection(JSON.parse(env.projection));
 }
-export function filterRich(rows,q,status="all"){const query=q.trim().toLowerCase();return rows.filter(r=>(status==="all"||r.status===status)&&(!query||[r.id,r.title,r.summary,...r.subjects].some(s=>s.toLowerCase().includes(query))));}
+export function filterRich(rows,q,status="all",subject="all"){const query=q.trim().toLowerCase();return rows.filter(r=>(subject==="all"||r.subjects.includes(subject))&&(status==="all"||r.status===status)&&(!query||[r.id,r.title,r.summary,...r.subjects].some(s=>s.toLowerCase().includes(query))));}

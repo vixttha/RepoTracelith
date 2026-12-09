@@ -55,5 +55,6 @@ test("PACK-007 clean-room package runtime without Git checkout",()=>{
 test("PACK-008 candidate manifest and separate authorization",()=>{
  assert.equal(manifest.source_commit,source);assert.equal(manifest.status,"development_candidate_not_release");assert.equal(manifest.adopter_data,false);assert.equal(manifest.distribution_authorized,false);
  assert.match(read(a,"docs/STACK.md").toString(),/owner selection unrecorded/);
+ const dev=JSON.parse(read(a,"package.json")).development_revision;if(dev){assert.equal(manifest.development_revision,dev);assert.throws(()=>packageCandidate(process.cwd(),join(dir,"release"),source,"release"),/development revision/);return;}
  const release=join(dir,"release");packageCandidate(process.cwd(),release,source,"release");const m=JSON.parse(read(release,"package-manifest.json"));assert.equal(m.status,"release_package");assert.equal(m.distribution_authorized,null);assert.equal(m.product_version,"v0.0.1");assert.equal(m.source_commit,source);assert.equal(m.adopter_data,false);assert.deepEqual(m.files,manifest.files);assert.deepEqual(m.generated,manifest.generated);assert.deepEqual(paths(release),paths(a));for(const p of paths(a).filter(p=>p!=="package-manifest.json"))assert.deepEqual(read(release,p),read(a,p));assert.throws(()=>packageCandidate(process.cwd(),join(dir,"invalid"),source,"invalid"));
 });
