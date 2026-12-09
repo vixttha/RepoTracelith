@@ -105,20 +105,26 @@ export function historyView(h:History,revision:string,at:string,age:number,desti
   const visible=h.batches.filter(x=>x.ingested_at<=at&&x.batch.observed_at<=at),timeline:any[]=[],profiles:any[]=[];
   const stale=(s:string)=>Date.parse(at)-Date.parse(s)>age;
   const evidence=(b:Batch,e:Evidence)=>({...structuredClone(e),evidence:locator(b,e),stale:stale(b.observed_at)});
-  const byRepo=new Map<string,typeof visible>();
-  for(const item of visible)for(const r of item.batch.scope){const items=byRepo.get(r);if(items)items.push(item);else byRepo.set(r,[item]);}
+  const groupKey=(r:string,k:Kind)=>r+":"+k;
+  const scansByKey=new Map<string,{b:Batch;c:Batch["coverage"][number]}[]>(),recordsByBatch=new Map<string,Map<string,Evidence[]>>();
+  for(const {batch:b} of visible){
+    const index=new Map<string,Evidence[]>();recordsByBatch.set(b.id,index);
+    for(const e of b.records){const k=groupKey(e.repository,e.kind),rows=index.get(k);if(rows)rows.push(e);else index.set(k,[e]);}
+    for(const c of b.coverage){const k=groupKey(c.repository,c.kind),rows=scansByKey.get(k),s={b,c};if(rows)rows.push(s);else scansByKey.set(k,[s]);}
+  }
   const repoNodes=new Map(graph.nodes.filter(n=>n.kind==="repository").map(n=>[n.record_id,n]));
   for(const repository of h.legacy.scope.repositories){
-    const items=byRepo.get(repository)??[],resources:any[]=[];
+    const resources:any[]=[];
     for(const kind of kinds){
-      const scans=items.flatMap(i=>i.batch.coverage.filter(c=>c.repository===repository&&c.kind===kind).map(c=>({b:i.batch,c}))).sort((a,b)=>cmp(a.b.observed_at,b.b.observed_at)||cmp(a.b.id,b.b.id));
+      const records=(b:Batch)=>recordsByBatch.get(b.id)?.get(groupKey(repository,kind))??[];
+      const scans=(scansByKey.get(groupKey(repository,kind))??[]).sort((a,b)=>cmp(a.b.observed_at,b.b.observed_at)||cmp(a.b.id,b.b.id));
       const complete=scans.filter(s=>s.c.status==="complete"),clock=complete.at(-1)?.b.observed_at,latest=scans.at(-1)?.b.observed_at;
       const selected=clock?complete.filter(s=>s.b.observed_at===clock):[];
-      const flatten=(xs:typeof scans)=>xs.flatMap(s=>s.b.records.filter(e=>e.repository===repository&&e.kind===kind).map(e=>evidence(s.b,e)));
+      const flatten=(xs:typeof scans)=>xs.flatMap(s=>records(s.b).map(e=>evidence(s.b,e)));
       const current=flatten(selected),partial=flatten(scans.filter(s=>s.c.status==="partial"&&(!clock||s.b.observed_at>=clock)));
       const grouped=new Map<string,string>();let conflict=false;
       for(const e of [...current,...partial]){const k=evidenceKey(e),v=digest(e.data);if(grouped.has(k)&&grouped.get(k)!==v)conflict=true;grouped.set(k,v);}
-      const completeSets=selected.map(s=>digest(s.b.records.filter(e=>e.repository===repository&&e.kind===kind)));if(new Set(completeSets).size>1)conflict=true;
+      const completeSets=selected.map(s=>digest(records(s.b)));if(new Set(completeSets).size>1)conflict=true;
       resources.push({kind,coverage:latest?scans.filter(s=>s.b.observed_at===latest).map(s=>({...s.c,batch_id:s.b.id,observed_at:latest})):[{status:"unknown",error:"not_collected"}],last_complete:clock??null,last_complete_receipts:selected.map(s=>({...s.c,batch_id:s.b.id,observed_at:clock})),latest_attempt:latest??null,current,partial,conflict,stale:clock?stale(clock):null});
     }
     const node=repoNodes.get(repository);
@@ -128,12 +134,13 @@ export function historyView(h:History,revision:string,at:string,age:number,desti
   }
   for(const i of visible)for(const e of i.batch.records)timeline.push({kind:"evidence",at:i.batch.observed_at,ingested_at:i.ingested_at,record:evidence(i.batch,e)});
   for(const [kind,clock] of [["observations","observed_at"],["decisions","at"],["development","at"],["operations","at"]] as const)for(const record of h.legacy[kind].filter((r:any)=>r[clock]<=at))timeline.push({kind,at:record[clock],record});
-  timeline.sort((a,b)=>cmp(a.at,b.at)||cmp(digest(a),digest(b)));
+  const hashes=new Map<any,string>();const tie=(row:any)=>{let key=hashes.get(row);if(key===undefined){key=digest(row);hashes.set(row,key);}return key;};
+  timeline.sort((a,b)=>cmp(a.at,b.at)||cmp(tie(a),tie(b)));
   const projects=graph.nodes.filter(n=>n.kind==="project").map(n=>({id:n.record_id,title:n.label,identity_time:"unknown",confirmed_members:graph.edges.filter(e=>e.target===n.id&&e.kind==="member_of"&&e.status==="owner_confirmed"&&e.decision&&e.decision.at<=at).map(e=>e.source.slice(11)),proposals:graph.edges.filter(e=>e.target===n.id&&e.kind==="member_of"&&e.status==="proposed"),owner:legacy.owner.filter((g:any)=>g.key.startsWith(n.id+":"))}));
-  const dependencies:any[]=[];
-  for(const p of profiles)for(const e of p.resources.find(r=>r.kind==="indicator").current)for(const d of e.data.dependencies as string[])for(const q of profiles.filter(q=>q.repository!==p.repository)){
-    const names=q.resources.find(r=>r.kind==="repository").current.filter((x:any)=>String(x.data.name).split("/").at(-1)===d);
-    for(const n of names)dependencies.push({source:p.repository,target:q.repository,status:"proposed",reason:"Declared package name matches repository alias; package identity unverified.",evidence:[e.evidence,n.evidence]});
+  const dependencies:any[]=[],aliases=new Map<string,{repository:string;evidence:any}[]>();
+  for(const p of profiles)for(const e of p.resources.find(r=>r.kind==="repository").current){const name=String(e.data.name).split("/").at(-1)!,row={repository:p.repository,evidence:e.evidence},rows=aliases.get(name);if(rows)rows.push(row);else aliases.set(name,[row]);}
+  for(const p of profiles)for(const e of p.resources.find(r=>r.kind==="indicator").current)for(const d of e.data.dependencies as string[])for(const n of aliases.get(d)??[]){
+    if(n.repository!==p.repository)dependencies.push({source:p.repository,target:n.repository,status:"proposed",reason:"Declared package name matches repository alias; package identity unverified.",evidence:[e.evidence,n.evidence]});
   }
   return structuredClone({schema_version:2,classification:"private",installation_id:legacy.installation_id,revision,at,profiles,projects,dependencies,graph,timeline,limitations:["Legacy identity and relationship creation times unknown","Resource lists are not atomic provider snapshots","Old viewer receives only explicit legacy projection"]});
 }

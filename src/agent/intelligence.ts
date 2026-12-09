@@ -56,17 +56,24 @@ function suggestions(view:ReturnType<typeof historyView>,profiles:any[],pending:
   const rank=new Map(profiles.map(p=>[p.id,priorityRank(p.owner_priority)]));
   return out.sort((a,b)=>a.priority===1||b.priority===1?a.priority-b.priority:(rank.get(a.subject)??3)-(rank.get(b.subject)??3)||a.priority-b.priority||cmp(a.subject+":"+a.kind+":"+(a.resource??"")+":"+digest(a),b.subject+":"+b.kind+":"+(b.resource??"")+":"+digest(b)));
 }
-export function queryIntelligence(history:History,revision:string,query:Query,pending:Pending="none"){
+export function queryIntelligence(history:History,revision:string,query:Query,pending:Pending="none"){return evaluateQuery(history,revision,query,pending);}
+/** Snapshot confined to one synchronous read operation; no global cache or caller-supplied projection. */
+export function createIntelligenceContext(history:History,revision:string,at:string,age:number,pending:Pending="none"){
+ const snapshot=structuredClone(history);let view:ReturnType<typeof historyView>|undefined;
+ const get=()=>view??=historyView(snapshot,revision,at,age,"private");
+ return {projection:()=>structuredClone(get()),query:(q:Query)=>{const request=structuredClone(q);check(request.at===at&&request.maxAgeMs===age,"query context clock mismatch");return evaluateQuery(snapshot,revision,request,pending,get);}};
+}
+function evaluateQuery(history:History,revision:string,query:Query,pending:Pending,projection?:()=>ReturnType<typeof historyView>){
   const q=structuredClone(query),limit=q.limit??50;
   check(QUERY_KINDS.includes(q.kind)&&sha.test(revision)&&time(q.at)&&Number.isSafeInteger(q.maxAgeMs)&&q.maxAgeMs>=0&&Number.isInteger(limit)&&limit>=1&&limit<=200&&allowedPending.includes(pending),"invalid intelligence query");
   check(q.since===undefined||(["briefing","activity","accomplishments"].includes(q.kind)&&time(q.since)&&q.since<=q.at),"invalid briefing window");
   if(q.kind==="memory_search")check(q.search===undefined||(typeof q.search==="string"&&q.search.length<=200),"invalid memory search");
-  const v=historyView(history,revision,q.at,q.maxAgeMs,"private"),ids=q.subjects??[];
+  const v=projection?projection():historyView(history,revision,q.at,q.maxAgeMs,"private"),ids=q.subjects??[];
   check(Array.isArray(ids)&&ids.length<=200&&new Set(ids).size===ids.length&&ids.every(id=>v.profiles.some(p=>p.repository===id)||v.projects.some(p=>p.id===id)),"unknown or duplicate subject");
   const chosenProjects=v.projects.filter(p=>ids.includes(p.id)),repoIds=new Set([...ids.filter(id=>rid.test(id)),...chosenProjects.flatMap(p=>p.confirmed_members)]);
-  const all=v.profiles.filter(p=>!ids.length||repoIds.has(p.repository)),profiles=all.map(summarize);
+  const all=v.profiles.filter(p=>!ids.length||repoIds.has(p.repository)),profiles=["overview","memory_search","memory_history","checkpoint","handoff"].includes(q.kind)?[]:all.map(summarize);
   const projectRows=v.projects.filter(p=>!ids.length||ids.includes(p.id));
-  const advice=suggestions(v,profiles,pending);
+  const advice=["overview","project","development","compare","memory_search","memory_history","checkpoint","handoff"].includes(q.kind)?[]:suggestions(v,profiles,pending);
   let result:any;
   switch(q.kind){
     case "overview":{const search=q.search===undefined?null:searchHistory({...v,profiles:all},q.search,limit);const matches=search?.rows??all;const total=search?.total??all.length;result={repositories:{total,items:matches.slice(0,limit).map(p=>({id:p.repository,label:p.label,registered:p.registered,identity_evidence:p.resources.find((r:any)=>r.kind==="repository").current.map((e:any)=>({id:e.evidence.id,batch_id:e.evidence.batch_id,observed_at:e.evidence.observed_at,source:e.evidence.source,stale:e.stale})),owner_priority:ownerPriority(p.owner),unknown_resources:p.resources.filter((r:any)=>r.coverage.some((c:any)=>c.status!=="complete")).map((r:any)=>r.kind)})),truncated:total>limit},projects:bounded(projectRows,limit)};break;}
@@ -159,9 +166,10 @@ export function adoptionContext(history:History,revision:string,input:unknown,pe
  check(m.installation.ref==="refs/heads/RepoTracelith","adoption requires canonical installation ref");
  const active=["initialized","active"].includes(m.installation.lifecycle);
  check(f.active===active,"host lifecycle mismatch");
+ const context=f.runtime&&p.profile!=="orientation"?createIntelligenceContext(history,revision,p.at,p.maxAgeMs,pending):null;
  // Validate selected subjects against the same dated projection, without materializing a query packet.
- if(p.subjects?.length){const v=historyView(history,revision,p.at,p.maxAgeMs,"private");const known=new Set([...v.profiles.map(x=>x.repository),...v.projects.map(x=>x.id)]);check(p.subjects.every(x=>known.has(x)),"unknown adoption subject");}
- const q=(kind:Query["kind"])=>queryIntelligence(history,revision,{kind,at:p.at,maxAgeMs:p.maxAgeMs,limit,...(p.subjects?{subjects:p.subjects}:{})},pending);
+ if(p.subjects?.length){const v=context?context.projection():historyView(history,revision,p.at,p.maxAgeMs,"private");const known=new Set([...v.profiles.map(x=>x.repository),...v.projects.map(x=>x.id)]);check(p.subjects.every(x=>known.has(x)),"unknown adoption subject");}
+ const q=(kind:Query["kind"])=>context!.query({kind,at:p.at,maxAgeMs:p.maxAgeMs,limit,...(p.subjects?{subjects:p.subjects}:{})});
  const mode=f.runtime?(f.writePort?"trusted_integration":"runtime"):"connector";
  const base={format:1,classification:"private",host:p.host,host_qualification:"unqualified",profile:p.profile,revision,generated_at:p.at,installation:{id:m.installation.id,repository:m.installation.repository,ref:m.installation.ref,source_commit:m.installation.source_commit,installed_product_version:m.installation.product_version,lifecycle:m.installation.lifecycle,schema_version:history.schema_version},product:adoptionDiscovery(),mode,capabilities:{canonical_read:true,structured_runtime:f.runtime,source_collection:f.runtime&&f.sourceRead,write_port_present:f.runtime&&f.writePort,write_eligible:f.runtime&&f.writePort&&f.stage&&f.active&&pending==="none",write_authorized:false,continuation_authority:false,recovery_required:pending!=="none"},pending,context_time_basis:"caller_supplied_as_of_not_live_attestation",continuation:p.profile==="continuation"?{next_action:null as string|null,basis:"handoff_only",authority:false}:null,subjects:p.subjects??[],limit,max_bytes:budget,sections:[] as {query:string;result:unknown;limitations:string[]}[],omitted:[] as {query:string;reason:string}[],limitations:["Host label and facilities are not independent authentication evidence.","Context is recorded evidence, not a live source or execution authorization.","Use the existing explicitly authorized write and recovery methods; this interface is read-only.","Source pin is recorded provenance; verify the runtime distribution independently."]};
  const requested:Query["kind"][]=p.profile==="orientation"?[]:p.profile==="portfolio"?["overview","briefing"]:p.profile==="project"?(p.subjects![0].startsWith("github.com:")?["overview","development","work"]:["project","development","work"]):p.profile==="assignment"?["work","decisions","memory_search"]:p.profile==="continuation"?["handoff","continuity","resume"]:["focus"];
