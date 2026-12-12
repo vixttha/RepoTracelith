@@ -1,0 +1,19 @@
+{
+  "after": {
+    "name": "A.R.C.H",
+    "presence": "present",
+    "tip": "4caca7b7cd21d4bdb14283f716346242149636de"
+  },
+  "before": {
+    "name": "A.R.C.H",
+    "presence": "present",
+    "tip": "84446935ddcf4a282f8e4f871125895dd1701543"
+  },
+  "branch_id": "br_15c8d3d224f445a6a3c8c113c247a235",
+  "id": "evt_91cdcdfbb11a4b2b9ab80c5204041a8a",
+  "kind": "tip_changed",
+  "observation_id": "obs_44a57280f2564c329d4d53d3d21a5306",
+  "recorded_at": "2026-12-12T16:53:04.776307+00:00",
+  "repository_id": "repo_f56c7272cdf54bb4bab90d131478bb5a",
+  "schema_version": 1
+}
