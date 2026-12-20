@@ -4,15 +4,15 @@ Derived navigation; one current unreleased workspace per repository.
 
 [Repository Branch Library](REPOSITORY-OVERVIEW.md) · [Machine-readable workspace](workspace-index.json)
 
-Source head: 7a75446428fe07ffcdef327fb9abd9147b1e5346
+Source head: 8a9988fb41166079f8d9a3fdb83e6944c027f7c0
 
-Generated: 2026&#45;12&#45;20T00&#58;55&#58;07&#46;806890&#43;00&#58;00
+Generated: 2026&#45;12&#45;20T06&#58;17&#58;02&#46;074926&#43;00&#58;00
 
 Coverage: complete | Freshness: fresh
 
-Last attempted observation: 2026&#45;12&#45;20T00&#58;55&#58;07&#46;806890&#43;00&#58;00
+Last attempted observation: 2026&#45;12&#45;20T06&#58;17&#58;02&#46;074926&#43;00&#58;00
 
-Last complete observation: 2026&#45;12&#45;20T00&#58;55&#58;07&#46;806890&#43;00&#58;00
+Last complete observation: 2026&#45;12&#45;20T06&#58;17&#58;02&#46;074926&#43;00&#58;00
 
 Observation source: git&#58;bare
 
